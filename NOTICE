@@ -29,3 +29,6 @@ Rebrand from LocalSend to NeuSend:
   (app/lib/pages/about/contributors.dart and translators.dart).
 - Release: LocalSend's release, signing and WinGet workflows are turned off
   (.github/workflows/*.yml.disabled). README.md was replaced.
+- Repository files: removed .github/FUNDING.yml, the issue templates, fastlane/,
+  support/readme/ and AGENTS.md. CONTRIBUTING.md and app/assets/CHANGELOG.md
+  were replaced.

@@ -14,8 +14,8 @@ Flutter compares recorded build paths case-sensitively, so mixing `c:\` and `C:\
 client wrapper (`error C1083` in `cpp_client_wrapper`). After a build made without the script, delete `app/build`
 and `app/.dart_tool/flutter_build` once.
 
-Full guidance for this repository lives in AGENTS.md:
-
-@AGENTS.md
+Checks, from `app/`: `fvm dart format --set-exit-if-changed lib test` (150 columns), `fvm flutter analyze`,
+`fvm flutter test`. After changing translations run `fvm dart run slang`. In `packages/core`, always build and test
+with `--features full`.
 
 @neusend-kit/docs/neusend/SPEC.md
