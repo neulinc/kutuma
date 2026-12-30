@@ -418,7 +418,7 @@ class _Translations$receiveOptionsPage$gu extends Translations$receiveOptionsPag
   @override
   String get destination => _root.settingsTab.receive.destination;
   @override
-  String get appDirectory => '(લોકલસેન્ડ ફોલ્ડર)';
+  String get appDirectory => '(NeuSend ફોલ્ડર)';
   @override
   String get saveToGallery => _root.settingsTab.receive.saveToGallery;
   @override
@@ -497,7 +497,7 @@ class _Translations$webSharePage$gu extends Translations$webSharePage$en {
   @override
   String pinHint({required Object pin}) => 'પિન "${pin}" છે';
   @override
-  String get encryptionHint => 'લોકલસેન્ડ એ સ્વ-સાઇન્ડ સર્ટિફિકેટનો ઉપયોગ કરે છે. તમારે તેને તમારા બ્રાઉઝરમાં સ્વીકારવું પડશે.';
+  String get encryptionHint => 'NeuSend એ સ્વ-સાઇન્ડ સર્ટિફિકેટનો ઉપયોગ કરે છે. તમારે તેને તમારા બ્રાઉઝરમાં સ્વીકારવું પડશે.';
   @override
   String pendingRequests({required Object n}) => 'બાકી વિનંતિઓ: ${n}';
 }
@@ -521,10 +521,10 @@ class _Translations$aboutPage$gu extends Translations$aboutPage$en {
 
   // Translations
   @override
-  String get title => 'લોકલસેન્ડ વિશે';
+  String get title => 'NeuSend વિશે';
   @override
   List<String> get description => [
-    'લોકલસેન્ડ એક મફત, ઓપન-સોર્સ એપ છે જે તમને તમારા સ્થાનિક નેટવર્ક પર નજીકના ઉપકરણો સાથે સુરક્ષિત રીતે ફાઈલો અને સંદેશાઓ શેર કરવાની મંજૂરી આપે છે અને તે માટે ઈન્ટરનેટ કનેક્શનની જરૂર નથી.',
+    'NeuSend એક મફત એપ છે જે તમને તમારા સ્થાનિક નેટવર્ક પર નજીકના ઉપકરણો સાથે સુરક્ષિત રીતે ફાઈલો અને સંદેશાઓ શેર કરવાની મંજૂરી આપે છે અને તે માટે ઈન્ટરનેટ કનેક્શનની જરૂર નથી.',
     'આ એપ એન્ડ્રોઇડ, ios, મેકઓએસ, વિન્ડોઝ અને લિનક્સ પર ઉપલબ્ધ છે. તમે તમામ ડાઉનલોડ વિકલ્પો આધિકારીક હોમપેજ પર શોધી શકો છો.',
   ];
   @override
@@ -547,7 +547,7 @@ class _Translations$donationPage$gu extends Translations$donationPage$en {
   @override
   String get title => 'દાન આપો';
   @override
-  String get info => 'લોકલસેન્ડ મફત, ઓપન-સોર્સ છે અને તેમાં કોઈ જ જાહેરાતો નથી. જો તમને એપ ગમે, તો તમે દાન દ્વારા વિકાસને સપોર્ટ કરી શકો છો.';
+  String get info => 'NeuSend મફત, ઓપન-સોર્સ છે અને તેમાં કોઈ જ જાહેરાતો નથી. જો તમને એપ ગમે, તો તમે દાન દ્વારા વિકાસને સપોર્ટ કરી શકો છો.';
   @override
   String donate({required Object amount}) => 'દાન આપો ${amount}';
   @override
@@ -1066,7 +1066,7 @@ class _Translations$settingsTab$other$gu extends Translations$settingsTab$other$
   @override
   String get title => 'અન્ય';
   @override
-  String get support => 'લોકલસેન્ડને સપોર્ટ કરો';
+  String get support => 'NeuSendને સપોર્ટ કરો';
   @override
   String get donate => 'દાન આપો';
   @override
@@ -1451,7 +1451,7 @@ class _Translations$dialogs$localNetworkUnauthorized$gu extends Translations$dia
   @override
   String get title => _root.dialogs.noPermission.title;
   @override
-  String get description => 'લોકલસેન્ડને સ્થાનિક નેટવર્ક સ્કેન કરવાની પરવાનગી વિના અન્ય ઉપકરણો શોધી શકતા નથી. કૃપા કરીને સેટિંગ્સમાં આ પરવાનગી આપો.';
+  String get description => 'NeuSendને સ્થાનિક નેટવર્ક સ્કેન કરવાની પરવાનગી વિના અન્ય ઉપકરણો શોધી શકતા નથી. કૃપા કરીને સેટિંગ્સમાં આ પરવાનગી આપો.';
   @override
   String get gotoSettings => 'સેટિંગ્સ';
 }
