@@ -28,7 +28,7 @@ Reference images: `neusend-kit/design/`. Logo and icons: `neusend-kit/brand/`.
 Cards: radius 14, 1px border, no shadow. Buttons: radius 10, height 44. Sidebar: 208 wide. Font: Segoe UI.
 Color appears only in the logo.
 
-Sidebar: Send, Receive, PC Setup, History, Settings, About.
+Sidebar: Send, Receive, PC Setup, History, Settings, About. PC Setup is hidden until 0.2.
 
 ## PC Setup security rules (never relax these)
 1. A setup pack is data only. It never contains commands, scripts, paths to run, installer URLs or arguments.

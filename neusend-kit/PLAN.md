@@ -12,10 +12,12 @@ NeuSend is a fork of LocalSend (Apache-2.0). Discovery, encryption and transfer 
 
 Checked against upstream commit `0ec50e5` (Dec 25, 2026), app version 1.19.2.
 
-## Scope of v1
+## Scope of 0.1
+0.1.0 is file and text transfer on Windows. PC Setup (phases 4 and 5) moves to 0.2; until then its page is hidden from the navigation and its code stays.
+
 Windows is the first and only v1 release. Android and iOS are planned for later phases, after v1. Phase 2 already gives them the NeuSend name, icons and IDs (`com.neulinc.neusend`), but they are not built or released yet. Other platforms stay in the code, untouched and unreleased.
 
-PC Setup is Windows only. UI and setup work in phases 3 to 5 must not break the Android or iOS builds: put Windows-only code behind a platform check and add no dependency that fails to build on mobile.
+PC Setup is Windows only. UI and setup work in phases 3 to 5, including 0.2, must not break the Android or iOS builds: put Windows-only code behind a platform check and add no dependency that fails to build on mobile.
 
 ## Phases
 | # | Prompt | Done when |
@@ -23,9 +25,9 @@ PC Setup is Windows only. UI and setup work in phases 3 to 5 must not break the 
 | 1 | `01-baseline.md` | Unmodified app builds, and sends a file to stock LocalSend |
 | 2 | `02-rebrand.md` | No LocalSend name or icon in the UI; installs beside LocalSend |
 | 3 | `03-ui.md` | Matches `design/` in light and dark |
-| 4 | `04-setup-pack.md` | Old PC sends a pack; new PC shows the checklist |
-| 5 | `05-install.md` | Ticked apps install on a clean Windows VM |
-| 6 | `06-release.md` | Installer built and tested on a clean machine |
+| 6 | `06-release.md` | Installer built and tested on a clean machine. Done before 4 and 5, releases 0.1.0 |
+| 4 (0.2) | `04-setup-pack.md` | Old PC sends a pack; new PC shows the checklist |
+| 5 (0.2) | `05-install.md` | Ticked apps install on a clean Windows VM |
 | Later | not written yet | Android and iOS build, tested and released |
 
 Later, with the phase 6 release work: add NeuSend to the Windows share window, using our own package identity and code-signing certificate. Phase 2 removed LocalSend's share package from the Windows build.

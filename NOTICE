@@ -27,3 +27,5 @@ Rebrand from LocalSend to NeuSend:
   packager list and an unused Android vector icon.
 - Removed from the About page: the author, contributor and translator lists
   (app/lib/pages/about/contributors.dart and translators.dart).
+- Release: LocalSend's release, signing and WinGet workflows are turned off
+  (.github/workflows/*.yml.disabled). README.md was replaced.

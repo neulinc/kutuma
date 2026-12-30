@@ -16,7 +16,6 @@ import 'package:localsend_app/pages/tabs/send_tab.dart';
 import 'package:localsend_app/pages/tabs/settings_tab.dart';
 import 'package:localsend_app/provider/selection/selected_sending_files_provider.dart';
 import 'package:localsend_app/util/native/cross_file_converters.dart';
-import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_app/widget/responsive_builder.dart';
 import 'package:localsend_app/widget/tv_side_menu_focus.dart';
 import 'package:refena_flutter/refena_flutter.dart';
@@ -36,9 +35,10 @@ enum HomeTab {
   final IconData icon;
 
   /// The tabs shown on this platform, in the order of the sidebar and of the pages.
+  /// PC Setup is planned for 0.2 and hidden until then.
   static List<HomeTab> get visible => [
     for (final tab in HomeTab.values)
-      if (tab != HomeTab.pcSetup || checkPlatform([TargetPlatform.windows])) tab,
+      if (tab != HomeTab.pcSetup) tab,
   ];
 
   String get label {

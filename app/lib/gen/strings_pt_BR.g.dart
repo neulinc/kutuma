@@ -525,7 +525,7 @@ class Translations$aboutPage$pt_BR extends Translations$aboutPage$en {
   String get title => 'Sobre o NeuSend';
   @override
   List<String> get description => [
-    'O NeuSend é um aplicativo gratuito que permite compartilhar arquivos e mensagens com dispositivos próximos através da sua rede local, sem a necessidade de uma conexão à internet.',
+    'O NeuSend é um aplicativo gratuito, de código aberto, que permite compartilhar arquivos e mensagens com dispositivos próximos através da sua rede local, sem a necessidade de uma conexão à internet.',
     'Este aplicativo está disponível para Android, iOS, macOS, Windows e Linux. Você pode encontrar todas as opções de download na página oficial.',
   ];
   @override
