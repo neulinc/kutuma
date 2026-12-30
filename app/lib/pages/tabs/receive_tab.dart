@@ -1,9 +1,9 @@
 // Modified by Neulinc
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
-import 'package:localsend_app/gen/assets.gen.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/state/server/server_state.dart';
+import 'package:localsend_app/neusend/widgets/neusend_breathing_logo.dart';
 import 'package:localsend_app/neusend/widgets/neusend_page.dart';
 import 'package:localsend_app/pages/home_page.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
@@ -14,7 +14,6 @@ import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/util/ip_helper.dart';
 import 'package:localsend_app/widget/animations/initial_fade_transition.dart';
-import 'package:localsend_app/widget/rotating_widget.dart';
 import 'package:refena_flutter/addons.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
@@ -68,10 +67,9 @@ class _ReceiveTabState extends State<ReceiveTab> {
                           builder: (context, ref) {
                             final animations = ref.watch(animationProvider);
                             final activeTab = ref.watch(homePageControllerProvider.select((state) => state.currentTab));
-                            return RotatingWidget(
-                              duration: const Duration(seconds: 15),
-                              spinning: serverState != null && animations && activeTab == HomeTab.receive,
-                              child: Assets.img.logo512.image(width: 96, height: 96, filterQuality: FilterQuality.medium),
+                            return NeuSendBreathingLogo(
+                              animate: serverState != null && animations && activeTab == HomeTab.receive,
+                              size: 96,
                             );
                           },
                         ),

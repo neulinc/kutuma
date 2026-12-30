@@ -8,14 +8,11 @@ import 'package:localsend_isolates/model/device.dart';
 
 /// A nearby device on the Send page.
 ///
-/// Tapping the row sends to the device. The button does the same for a paired (favorite) device,
-/// and adds the favorite for a device that is not paired yet.
+/// Tapping the row sends to the device. A paired (favorite) device has a primary button that does the same,
+/// a device that is not paired yet has a button that adds the favorite.
 class NeuSendDeviceRow extends StatelessWidget {
   final Device device;
   final bool isFavorite;
-
-  /// Whether the button is the primary one.
-  final bool isPrimary;
 
   /// If not null, this name is used instead of [Device.alias].
   /// This is the case when the device is marked as favorite.
@@ -31,7 +28,6 @@ class NeuSendDeviceRow extends StatelessWidget {
   const NeuSendDeviceRow({
     required this.device,
     required this.isFavorite,
-    required this.isPrimary,
     this.nameOverride,
     this.hasSession = false,
     this.info,
@@ -58,7 +54,7 @@ class NeuSendDeviceRow extends StatelessWidget {
         },
         child: Text(t.neusend.pair),
       );
-    } else if (isPrimary && !hasSession) {
+    } else if (isFavorite && !hasSession) {
       button = FilledButton(onPressed: onTap, child: Text(t.sendTab.title));
     } else {
       button = OutlinedButton(onPressed: onTap, child: Text(hasSession ? t.general.open : t.sendTab.title));

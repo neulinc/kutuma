@@ -25,3 +25,5 @@ Rebrand from LocalSend to NeuSend:
   in-app purchase dependency.
 - Removed: donation and in-app purchase code, the StoreKit test file, the
   packager list and an unused Android vector icon.
+- Removed from the About page: the author, contributor and translator lists
+  (app/lib/pages/about/contributors.dart and translators.dart).

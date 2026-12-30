@@ -47,8 +47,6 @@ class SendTab extends StatelessWidget {
         final ref = context.ref;
         final colors = NeuSendColors.of(Theme.of(context).brightness);
         final encrypted = ref.watch(settingsProvider.select((s) => s.https));
-        // The first paired device gets the primary button.
-        final firstPaired = vm.nearbyDevices.firstWhereOrNull((d) => vm.favoriteDevices.findDevice(d) != null);
         return NeuSendPage(
           children: [
             NeuSendHeaderCard(
@@ -170,14 +168,12 @@ class SendTab extends StatelessWidget {
                         ? _MultiSendDeviceRow(
                             device: device,
                             isFavorite: favoriteEntry != null,
-                            isPrimary: identical(device, firstPaired),
                             nameOverride: favoriteEntry?.alias,
                             vm: vm,
                           )
                         : NeuSendDeviceRow(
                             device: device,
                             isFavorite: favoriteEntry != null,
-                            isPrimary: identical(device, firstPaired),
                             nameOverride: favoriteEntry?.alias,
                             onDetailsTap: () async => await context.push(() => DeviceDetailsPage(device: device)),
                             onTap: () async => await vm.onTapDevice(context, device),
@@ -471,13 +467,11 @@ class _MultiSendDeviceRow extends StatelessWidget {
   final Device device;
   final bool isFavorite;
   final String? nameOverride;
-  final bool isPrimary;
   final SendTabVm vm;
 
   const _MultiSendDeviceRow({
     required this.device,
     required this.isFavorite,
-    required this.isPrimary,
     required this.nameOverride,
     required this.vm,
   });
@@ -506,8 +500,8 @@ class _MultiSendDeviceRow extends StatelessWidget {
     }
     return NeuSendDeviceRow(
       device: device,
-      isPrimary: isPrimary,
-      hasSession: session != null,
+      // The sessions that tapping opens, any other one is replaced by a new transfer.
+      hasSession: const [SessionStatus.waiting, SessionStatus.sending, SessionStatus.finishedWithErrors].contains(session?.status),
       info: info,
       progress: progress,
       isFavorite: isFavorite,

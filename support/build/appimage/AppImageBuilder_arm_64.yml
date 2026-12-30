@@ -1,3 +1,4 @@
+# Modified by Neulinc
 # appimage-builder recipe see https://appimage-builder.readthedocs.io for details
 version: 1
 script:
@@ -11,7 +12,7 @@ AppDir:
     id: org.localsend.localsend_app
     name: LocalSend
     icon: localsend
-    version: 1.19.2
+    version: 0.1.0
     exec: localsend_app
     exec_args: $@
   apt:
