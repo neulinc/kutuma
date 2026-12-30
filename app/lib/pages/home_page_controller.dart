@@ -1,3 +1,4 @@
+// Modified by Neulinc
 import 'package:flutter/material.dart';
 import 'package:localsend_app/pages/home_page.dart';
 import 'package:refena_flutter/refena_flutter.dart';
@@ -22,7 +23,7 @@ class HomePageController extends ReduxNotifier<HomePageVm> {
   @override
   HomePageVm init() {
     return HomePageVm(
-      controller: PageController(),
+      controller: PageController(initialPage: HomeTab.visible.indexOf(HomeTab.receive)),
       currentTab: HomeTab.receive,
       changeTab: (tab) => redux.dispatch(ChangeTabAction(tab)),
     );
@@ -36,7 +37,7 @@ class ChangeTabAction extends ReduxAction<HomePageController, HomePageVm> {
 
   @override
   HomePageVm reduce() {
-    state.controller.jumpToPage(tab.index);
+    state.controller.jumpToPage(HomeTab.visible.indexOf(tab));
     return HomePageVm(
       controller: state.controller,
       currentTab: tab,

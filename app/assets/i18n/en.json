@@ -589,5 +589,22 @@
     "sActionUseCameraHint": "use camera",
     "sNameDurationLabel": "duration",
     "sUnitAssetCountLabel": "count"
+  },
+  "neusend": {
+    "chooseFiles": "Choose files",
+    "clipboard": "Clipboard",
+    "sendSubtitle": "Files go straight to devices on your network, encrypted. No account needed.",
+    "sendSubtitleUnencrypted": "Files go straight to devices on your network. Encryption is turned off. No account needed.",
+    "receiveSubtitle": "Keep NeuSend open to receive files from devices on your network.",
+    "selected": "Selected",
+    "clear": "Clear",
+    "paired": "paired",
+    "notPaired": "not paired",
+    "pair": "Pair",
+    "pcSetup": "PC Setup",
+    "beta": "BETA",
+    "pcSetupPlaceholder": "Move your apps and settings to another PC. This is not available yet.",
+    "about": "About",
+    "visibleAs": "Visible as \"{name}\""
   }
 }

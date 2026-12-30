@@ -1,5 +1,5 @@
+// Modified by Neulinc
 import 'package:flutter/material.dart';
-import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/widget/tv_focus_ring.dart';
 
 class CustomListTile extends StatelessWidget {
@@ -21,12 +21,10 @@ class CustomListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const borderRadius = BorderRadius.all(Radius.circular(10));
+    const borderRadius = BorderRadius.all(Radius.circular(14));
     const shape = RoundedRectangleBorder(borderRadius: borderRadius);
     return Card(
       margin: EdgeInsets.zero,
-      shape: shape,
-      color: Theme.of(context).colorScheme.secondaryContainerIfDark,
       child: InkWell(
         onTap: onTap,
         borderRadius: borderRadius,

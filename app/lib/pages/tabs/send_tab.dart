@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/send_mode.dart';
+import 'package:localsend_app/neusend/widgets/neusend_device_row.dart';
+import 'package:localsend_app/neusend/widgets/neusend_page.dart';
 import 'package:localsend_app/pages/device_details_page.dart';
 import 'package:localsend_app/pages/selected_files_page.dart';
 import 'package:localsend_app/pages/tabs/send_tab_vm.dart';
@@ -18,17 +20,11 @@ import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/util/favorites.dart';
 import 'package:localsend_app/util/native/file_picker.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
-import 'package:localsend_app/widget/big_button.dart';
 import 'package:localsend_app/widget/custom_icon_button.dart';
-import 'package:localsend_app/widget/dialogs/add_file_dialog.dart';
 import 'package:localsend_app/widget/dialogs/send_mode_help_dialog.dart';
 import 'package:localsend_app/widget/file_thumbnail.dart';
-import 'package:localsend_app/widget/list_tile/device_list_tile.dart';
 import 'package:localsend_app/widget/list_tile/device_placeholder_list_tile.dart';
 import 'package:localsend_app/widget/opacity_slideshow.dart';
-import 'package:localsend_app/widget/responsive_builder.dart';
-import 'package:localsend_app/widget/responsive_list_view.dart';
-import 'package:localsend_app/widget/responsive_wrap_view.dart';
 import 'package:localsend_app/widget/rotating_widget.dart';
 import 'package:localsend_app/widget/tv_focus_ring.dart';
 import 'package:localsend_isolates/model/device.dart';
@@ -37,7 +33,6 @@ import 'package:localsend_isolates/util/file_size_helper.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:routerino/routerino.dart';
 
-const _horizontalPadding = 15.0;
 final pickerOptions = FilePickerOption.getOptionsForPlatform();
 
 class SendTab extends StatelessWidget {
@@ -49,66 +44,67 @@ class SendTab extends StatelessWidget {
       provider: (ref) => sendTabVmProvider,
       init: (context) async => context.global.dispatchAsync(SendTabInitAction(context)), // ignore: discarded_futures
       builder: (context, vm) {
-        final sizingInformation = SizingInformation(MediaQuery.sizeOf(context).width);
-        final buttonWidth = sizingInformation.isDesktop ? BigButton.desktopWidth : BigButton.mobileWidth;
         final ref = context.ref;
-        return ResponsiveListView(
-          padding: EdgeInsets.zero,
+        final colors = NeuSendColors.of(Theme.of(context).brightness);
+        final encrypted = ref.watch(settingsProvider.select((s) => s.https));
+        // The first paired device gets the primary button.
+        final firstPaired = vm.nearbyDevices.firstWhereOrNull((d) => vm.favoriteDevices.findDevice(d) != null);
+        return NeuSendPage(
           children: [
-            const SizedBox(height: 20),
-            if (vm.selectedFiles.isEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
-                child: Text(
-                  t.sendTab.selection.title,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              ResponsiveWrapView(
-                outerHorizontalPadding: 15,
-                outerVerticalPadding: 10,
-                childPadding: 10,
-                minChildWidth: buttonWidth,
-                children: pickerOptions.map((option) {
-                  return BigButton(
-                    icon: option.icon,
-                    label: option.label,
-                    filled: false,
-                    onTap: () async => ref.global.dispatchAsync(
-                      PickFileAction(
-                        option: option,
-                        context: context,
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ] else ...[
+            NeuSendHeaderCard(
+              title: t.sendTab.title,
+              subtitle: encrypted ? t.neusend.sendSubtitle : t.neusend.sendSubtitleUnencrypted,
+              actions: pickerOptions.map((option) {
+                Future<void> onPressed() async => ref.global.dispatchAsync(PickFileAction(option: option, context: context));
+                if (option == FilePickerOption.file) {
+                  return FilledButton(onPressed: onPressed, child: Text(t.neusend.chooseFiles));
+                }
+                return OutlinedButton(
+                  onPressed: onPressed,
+                  child: Text(option == FilePickerOption.clipboard ? t.neusend.clipboard : option.label),
+                );
+              }).toList(),
+            ),
+            if (vm.selectedFiles.isNotEmpty) ...[
+              NeuSendSectionLabel(t.neusend.selected),
               Card(
-                margin: const EdgeInsets.only(bottom: 10, left: _horizontalPadding, right: _horizontalPadding),
+                margin: EdgeInsets.zero,
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 15, top: 5, bottom: 15),
+                  padding: const EdgeInsets.all(16),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Row(
                         children: [
-                          Text(
-                            t.sendTab.selection.title,
-                            style: Theme.of(context).textTheme.titleMedium,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  t.sendTab.selection.files(files: vm.selectedFiles.length),
+                                  style: const TextStyle(fontWeight: FontWeight.w700),
+                                ),
+                                Text(
+                                  t.sendTab.selection.size(size: vm.selectedFiles.fold(0, (prev, curr) => prev + curr.size).asReadableFileSize),
+                                  style: TextStyle(color: colors.mutedText),
+                                ),
+                              ],
+                            ),
                           ),
-                          const Spacer(),
-                          CustomIconButton(
+                          TextButton(
+                            onPressed: () async {
+                              await context.push(() => const SelectedFilesPage());
+                            },
+                            child: Text(t.general.edit),
+                          ),
+                          const SizedBox(width: 8),
+                          OutlinedButton(
                             onPressed: () => ref.redux(selectedSendingFilesProvider).dispatch(ClearSelectionAction()),
-                            child: Icon(Icons.close, color: Theme.of(context).colorScheme.secondary),
+                            child: Text(t.neusend.clear),
                           ),
-                          const SizedBox(width: 5),
                         ],
                       ),
-                      const SizedBox(height: 5),
-                      Text(t.sendTab.selection.files(files: vm.selectedFiles.length)),
-                      Text(t.sendTab.selection.size(size: vm.selectedFiles.fold(0, (prev, curr) => prev + curr.size).asReadableFileSize)),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
                       SizedBox(
                         height: defaultThumbnailSize,
                         child: ListView.builder(
@@ -123,62 +119,14 @@ class SendTab extends StatelessWidget {
                           },
                         ),
                       ),
-                      const SizedBox(height: 10),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          TextButton(
-                            style: TextButton.styleFrom(
-                              foregroundColor: Theme.of(context).colorScheme.onSurface,
-                            ),
-                            onPressed: () async {
-                              await context.push(() => const SelectedFilesPage());
-                            },
-                            child: Text(t.general.edit),
-                          ),
-                          const SizedBox(width: 15),
-                          ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Theme.of(context).colorScheme.primary,
-                              foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                            ),
-                            onPressed: () async {
-                              if (pickerOptions.length == 1) {
-                                // open directly
-                                await ref.global.dispatchAsync(
-                                  PickFileAction(
-                                    option: pickerOptions.first,
-                                    context: context,
-                                  ),
-                                );
-                                return;
-                              }
-                              await AddFileDialog.open(
-                                context: context,
-                                options: pickerOptions,
-                              );
-                            },
-                            icon: const Icon(Icons.add),
-                            label: Text(t.general.add),
-                          ),
-                          const SizedBox(width: 15),
-                        ],
-                      ),
                     ],
                   ),
                 ),
               ),
             ],
-            Row(
-              children: [
-                const SizedBox(width: _horizontalPadding),
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Text(t.sendTab.nearbyDevices, style: Theme.of(context).textTheme.titleMedium),
-                  ),
-                ),
-                const SizedBox(width: 10),
+            NeuSendSectionLabel(
+              t.sendTab.nearbyDevices,
+              actions: [
                 _ScanButton(
                   ips: vm.localIps,
                 ),
@@ -193,7 +141,7 @@ class SendTab extends StatelessWidget {
                   message: t.dialogs.favoriteDialog.title,
                   child: CustomIconButton(
                     onPressed: () async => await vm.onTapFavorite(context),
-                    child: const Icon(Icons.favorite),
+                    child: const Icon(Icons.favorite_border),
                   ),
                 ),
                 _SendModeButton(
@@ -202,36 +150,41 @@ class SendTab extends StatelessWidget {
               ],
             ),
             if (vm.nearbyDevices.isEmpty)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 10, left: _horizontalPadding, right: _horizontalPadding),
-                child: Opacity(
-                  opacity: 0.3,
-                  child: DevicePlaceholderListTile(),
-                ),
+              const Opacity(
+                opacity: 0.3,
+                child: DevicePlaceholderListTile(),
+              )
+            else
+              NeuSendRowsCard(
+                children: vm.nearbyDevices.map((device) {
+                  final favoriteEntry = vm.favoriteDevices.findDevice(device);
+                  return Hero(
+                    key: ValueKey('device-${device.ip}-${device.fingerprint}'),
+                    tag: 'device-${device.ip}',
+                    // The row is shorter than the tile on the send page, so let either of them overflow while flying.
+                    flightShuttleBuilder: (_, _, _, _, toContext) => SingleChildScrollView(
+                      physics: const NeverScrollableScrollPhysics(),
+                      child: (toContext.widget as Hero).child,
+                    ),
+                    child: vm.sendMode == SendMode.multiple
+                        ? _MultiSendDeviceRow(
+                            device: device,
+                            isFavorite: favoriteEntry != null,
+                            isPrimary: identical(device, firstPaired),
+                            nameOverride: favoriteEntry?.alias,
+                            vm: vm,
+                          )
+                        : NeuSendDeviceRow(
+                            device: device,
+                            isFavorite: favoriteEntry != null,
+                            isPrimary: identical(device, firstPaired),
+                            nameOverride: favoriteEntry?.alias,
+                            onDetailsTap: () async => await context.push(() => DeviceDetailsPage(device: device)),
+                            onTap: () async => await vm.onTapDevice(context, device),
+                          ),
+                  );
+                }).toList(),
               ),
-            ...vm.nearbyDevices.map((device) {
-              final favoriteEntry = vm.favoriteDevices.findDevice(device);
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 10, left: _horizontalPadding, right: _horizontalPadding),
-                child: Hero(
-                  tag: 'device-${device.ip}',
-                  child: vm.sendMode == SendMode.multiple
-                      ? _MultiSendDeviceListTile(
-                          device: device,
-                          isFavorite: favoriteEntry != null,
-                          nameOverride: favoriteEntry?.alias,
-                          vm: vm,
-                        )
-                      : DeviceListTile(
-                          device: device,
-                          isFavorite: favoriteEntry != null,
-                          nameOverride: favoriteEntry?.alias,
-                          onDetailsTap: () async => await context.push(() => DeviceDetailsPage(device: device)),
-                          onTap: () async => await vm.onTapDevice(context, device),
-                        ),
-                ),
-              );
-            }),
             const SizedBox(height: 10),
             Center(
               child: TextButton(
@@ -241,33 +194,29 @@ class SendTab extends StatelessWidget {
                 child: Text(t.troubleshootPage.title),
               ),
             ),
-            const SizedBox(height: 20),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
-              child: Consumer(
-                builder: (context, ref) {
-                  final animations = ref.watch(animationProvider);
-                  return OpacitySlideshow(
-                    durationMillis: 6000,
-                    running: animations,
-                    children: [
+            const SizedBox(height: 16),
+            Consumer(
+              builder: (context, ref) {
+                final animations = ref.watch(animationProvider);
+                return OpacitySlideshow(
+                  durationMillis: 6000,
+                  running: animations,
+                  children: [
+                    Text(
+                      t.sendTab.help,
+                      style: TextStyle(color: colors.mutedText),
+                      textAlign: TextAlign.center,
+                    ),
+                    if (checkPlatformCanReceiveShareIntent())
                       Text(
-                        t.sendTab.help,
-                        style: const TextStyle(color: Colors.grey),
+                        t.sendTab.shareIntentInfo,
+                        style: TextStyle(color: colors.mutedText),
                         textAlign: TextAlign.center,
                       ),
-                      if (checkPlatformCanReceiveShareIntent())
-                        Text(
-                          t.sendTab.shareIntentInfo,
-                          style: const TextStyle(color: Colors.grey),
-                          textAlign: TextAlign.center,
-                        ),
-                    ],
-                  );
-                },
-              ),
+                  ],
+                );
+              },
             ),
-            const SizedBox(height: 50),
           ],
         );
       },
@@ -518,15 +467,17 @@ class _SendModeButton extends StatelessWidget {
 }
 
 /// An advanced list tile which shows the progress of the file transfer.
-class _MultiSendDeviceListTile extends StatelessWidget {
+class _MultiSendDeviceRow extends StatelessWidget {
   final Device device;
   final bool isFavorite;
   final String? nameOverride;
+  final bool isPrimary;
   final SendTabVm vm;
 
-  const _MultiSendDeviceListTile({
+  const _MultiSendDeviceRow({
     required this.device,
     required this.isFavorite,
+    required this.isPrimary,
     required this.nameOverride,
     required this.vm,
   });
@@ -553,8 +504,10 @@ class _MultiSendDeviceListTile extends StatelessWidget {
       progress = null;
       info = null;
     }
-    return DeviceListTile(
+    return NeuSendDeviceRow(
       device: device,
+      isPrimary: isPrimary,
+      hasSession: session != null,
       info: info,
       progress: progress,
       isFavorite: isFavorite,

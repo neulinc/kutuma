@@ -1,9 +1,11 @@
+// Modified by Neulinc
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/receive_history_entry.dart';
+import 'package:localsend_app/neusend/widgets/neusend_page.dart';
 import 'package:localsend_app/pages/receive_page.dart';
 import 'package:localsend_app/provider/receive_history_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
@@ -14,7 +16,6 @@ import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_app/widget/dialogs/file_info_dialog.dart';
 import 'package:localsend_app/widget/dialogs/history_clear_dialog.dart';
 import 'package:localsend_app/widget/file_thumbnail.dart';
-import 'package:localsend_app/widget/responsive_list_view.dart';
 import 'package:localsend_app/widget/tv_focus_ring.dart';
 import 'package:localsend_isolates/model/device.dart';
 import 'package:localsend_isolates/model/session_status.dart';
@@ -65,71 +66,50 @@ class ReceiveHistoryPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final entries = context.watch(receiveHistoryProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(t.receiveHistoryPage.title),
-      ),
-      body: ResponsiveListView(
-        padding: const EdgeInsets.symmetric(vertical: 20),
-        children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                const SizedBox(width: 15),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.secondaryContainerIfDark,
-                    foregroundColor: Theme.of(context).colorScheme.onSecondaryContainerIfDark,
-                  ),
-                  onPressed: checkPlatform([TargetPlatform.iOS])
-                      ? null
-                      : () async {
-                          // ignore: use_build_context_synchronously
-                          final destination = context.read(settingsProvider).destination ?? await getDefaultDestinationDirectory();
-                          await openFolder(folderPath: destination);
-                        },
-                  icon: const Icon(Icons.folder),
-                  label: Text(t.receiveHistoryPage.openFolder),
-                ),
-                const SizedBox(width: 20),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).colorScheme.secondaryContainerIfDark,
-                    foregroundColor: Theme.of(context).colorScheme.onSecondaryContainerIfDark,
-                  ),
-                  onPressed: entries.isEmpty
-                      ? null
-                      : () async {
-                          final result = await showDialog(
-                            context: context,
-                            builder: (_) => const HistoryClearDialog(),
-                          );
-
-                          if (context.mounted && result == true) {
-                            await context.redux(receiveHistoryProvider).dispatchAsync(RemoveAllHistoryEntriesAction());
-                          }
-                        },
-                  icon: const Icon(Icons.delete),
-                  label: Text(t.receiveHistoryPage.deleteHistory),
-                ),
-              ],
+    return NeuSendPage(
+      children: [
+        NeuSendHeaderCard(
+          title: t.receiveHistoryPage.title,
+          actions: [
+            OutlinedButton(
+              onPressed: checkPlatform([TargetPlatform.iOS])
+                  ? null
+                  : () async {
+                      // ignore: use_build_context_synchronously
+                      final destination = context.read(settingsProvider).destination ?? await getDefaultDestinationDirectory();
+                      await openFolder(folderPath: destination);
+                    },
+              child: Text(t.receiveHistoryPage.openFolder),
             ),
-          ),
-          const SizedBox(height: 20),
-          if (entries.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 100),
-              child: Center(child: Text(t.receiveHistoryPage.empty, style: Theme.of(context).textTheme.headlineMedium)),
-            )
-          else
-            ...entries.map((entry) {
-              // The same corners as the thumbnail, which the focus highlight and ring hug.
-              const borderRadius = BorderRadius.all(Radius.circular(10));
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+            OutlinedButton(
+              onPressed: entries.isEmpty
+                  ? null
+                  : () async {
+                      final result = await showDialog(
+                        context: context,
+                        builder: (_) => const HistoryClearDialog(),
+                      );
+
+                      if (context.mounted && result == true) {
+                        await context.redux(receiveHistoryProvider).dispatchAsync(RemoveAllHistoryEntriesAction());
+                      }
+                    },
+              child: Text(t.receiveHistoryPage.deleteHistory),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        if (entries.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 60),
+            child: Center(child: Text(t.receiveHistoryPage.empty, style: Theme.of(context).textTheme.titleMedium)),
+          )
+        else
+          NeuSendRowsCard(
+            children: entries.map((entry) {
+              return Material(
+                type: MaterialType.transparency,
                 child: InkWell(
-                  borderRadius: borderRadius,
                   splashColor: Colors.transparent,
                   splashFactory: NoSplash.splashFactory,
                   highlightColor: Colors.transparent,
@@ -171,82 +151,85 @@ class ReceiveHistoryPage extends StatelessWidget {
                         }
                       : null,
                   child: TvFocusRing(
-                    shape: const RoundedRectangleBorder(borderRadius: borderRadius),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        FilePathThumbnail(
-                          path: entry.path,
-                          fileType: entry.fileType,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(height: 3),
-                              Text(
-                                entry.fileName,
-                                style: const TextStyle(fontSize: 16),
-                                maxLines: 1,
-                                overflow: TextOverflow.fade,
-                                softWrap: false,
-                              ),
-                              Text(
-                                '${entry.timestampString(context)} - ${entry.fileSize.asReadableFileSize} - ${entry.senderAlias}',
-                                maxLines: 1,
-                                overflow: TextOverflow.fade,
-                                softWrap: false,
-                                style: const TextStyle(color: Colors.grey),
-                              ),
-                            ],
+                    shape: const RoundedRectangleBorder(),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FilePathThumbnail(
+                            path: entry.path,
+                            fileType: entry.fileType,
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        PopupMenuButton<_EntryOption>(
-                          onSelected: (_EntryOption item) async {
-                            switch (item) {
-                              case _EntryOption.open:
-                                await _openFile(context, entry, context.redux(receiveHistoryProvider));
-                                break;
-                              case _EntryOption.showInFolder:
-                                if (entry.path != null) {
-                                  await openFolder(
-                                    folderPath: File(entry.path!).parent.path,
-                                    fileName: path.basename(entry.path!),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 3),
+                                Text(
+                                  entry.fileName,
+                                  style: const TextStyle(fontSize: 16),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.fade,
+                                  softWrap: false,
+                                ),
+                                Text(
+                                  '${entry.timestampString(context)} - ${entry.fileSize.asReadableFileSize} - ${entry.senderAlias}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.fade,
+                                  softWrap: false,
+                                  style: TextStyle(color: NeuSendColors.of(Theme.of(context).brightness).mutedText),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          PopupMenuButton<_EntryOption>(
+                            onSelected: (_EntryOption item) async {
+                              switch (item) {
+                                case _EntryOption.open:
+                                  await _openFile(context, entry, context.redux(receiveHistoryProvider));
+                                  break;
+                                case _EntryOption.showInFolder:
+                                  if (entry.path != null) {
+                                    await openFolder(
+                                      folderPath: File(entry.path!).parent.path,
+                                      fileName: path.basename(entry.path!),
+                                    );
+                                  }
+                                  break;
+                                case _EntryOption.info:
+                                  // ignore: use_build_context_synchronously
+                                  await showDialog(
+                                    context: context,
+                                    builder: (_) => FileInfoDialog(entry: entry),
                                   );
-                                }
-                                break;
-                              case _EntryOption.info:
-                                // ignore: use_build_context_synchronously
-                                await showDialog(
-                                  context: context,
-                                  builder: (_) => FileInfoDialog(entry: entry),
+                                  break;
+                                case _EntryOption.delete:
+                                  // ignore: use_build_context_synchronously
+                                  await context.redux(receiveHistoryProvider).dispatchAsync(RemoveHistoryEntryAction(entry.id));
+                                  break;
+                              }
+                            },
+                            itemBuilder: (BuildContext context) {
+                              return (entry.path != null ? _optionsAll : _optionsWithoutOpen).map((e) {
+                                return PopupMenuItem<_EntryOption>(
+                                  value: e,
+                                  child: Text(e.label),
                                 );
-                                break;
-                              case _EntryOption.delete:
-                                // ignore: use_build_context_synchronously
-                                await context.redux(receiveHistoryProvider).dispatchAsync(RemoveHistoryEntryAction(entry.id));
-                                break;
-                            }
-                          },
-                          itemBuilder: (BuildContext context) {
-                            return (entry.path != null ? _optionsAll : _optionsWithoutOpen).map((e) {
-                              return PopupMenuItem<_EntryOption>(
-                                value: e,
-                                child: Text(e.label),
-                              );
-                            }).toList();
-                          },
-                        ),
-                      ],
+                              }).toList();
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               );
-            }),
-        ],
-      ),
+            }).toList(),
+          ),
+      ],
     );
   }
 }

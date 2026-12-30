@@ -73,6 +73,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
   late final Translations$tray$en tray = Translations$tray$en.internal(_root);
   late final Translations$web$en web = Translations$web$en.internal(_root);
   late final Translations$assetPicker$en assetPicker = Translations$assetPicker$en.internal(_root);
+  late final Translations$neusend$en neusend = Translations$neusend$en.internal(_root);
 }
 
 // Path: general
@@ -946,6 +947,60 @@ class Translations$assetPicker$en {
 
   /// en: 'count'
   String get sUnitAssetCountLabel => 'count';
+}
+
+// Path: neusend
+class Translations$neusend$en {
+  Translations$neusend$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Choose files'
+  String get chooseFiles => 'Choose files';
+
+  /// en: 'Clipboard'
+  String get clipboard => 'Clipboard';
+
+  /// en: 'Files go straight to devices on your network, encrypted. No account needed.'
+  String get sendSubtitle => 'Files go straight to devices on your network, encrypted. No account needed.';
+
+  /// en: 'Files go straight to devices on your network. Encryption is turned off. No account needed.'
+  String get sendSubtitleUnencrypted => 'Files go straight to devices on your network. Encryption is turned off. No account needed.';
+
+  /// en: 'Keep NeuSend open to receive files from devices on your network.'
+  String get receiveSubtitle => 'Keep NeuSend open to receive files from devices on your network.';
+
+  /// en: 'Selected'
+  String get selected => 'Selected';
+
+  /// en: 'Clear'
+  String get clear => 'Clear';
+
+  /// en: 'paired'
+  String get paired => 'paired';
+
+  /// en: 'not paired'
+  String get notPaired => 'not paired';
+
+  /// en: 'Pair'
+  String get pair => 'Pair';
+
+  /// en: 'PC Setup'
+  String get pcSetup => 'PC Setup';
+
+  /// en: 'BETA'
+  String get beta => 'BETA';
+
+  /// en: 'Move your apps and settings to another PC. This is not available yet.'
+  String get pcSetupPlaceholder => 'Move your apps and settings to another PC. This is not available yet.';
+
+  /// en: 'About'
+  String get about => 'About';
+
+  /// en: 'Visible as "{name}"'
+  String visibleAs({required Object name}) => 'Visible as "${name}"';
 }
 
 // Path: receiveTab.infoBox
