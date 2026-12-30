@@ -12,7 +12,6 @@ import 'package:localsend_app/provider/animation_provider.dart';
 import 'package:localsend_app/provider/local_ip_provider.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
-import 'package:localsend_app/util/ip_helper.dart';
 import 'package:localsend_app/widget/animations/initial_fade_transition.dart';
 import 'package:refena_flutter/addons.dart';
 import 'package:refena_flutter/refena_flutter.dart';
@@ -82,7 +81,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
                       duration: const Duration(milliseconds: 300),
                       delay: const Duration(milliseconds: 500),
                       child: Text(
-                        serverState == null ? t.general.offline : localIps.map((ip) => '#${ip.visualId}').toSet().join(' '),
+                        serverState == null ? t.general.offline : localIps.toSet().join('\n'),
                         style: TextStyle(fontSize: 18, color: colors.mutedText),
                         textAlign: TextAlign.center,
                       ),
