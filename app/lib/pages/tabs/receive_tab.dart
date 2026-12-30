@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/state/server/server_state.dart';
-import 'package:localsend_app/neusend/widgets/neusend_breathing_logo.dart';
 import 'package:localsend_app/neusend/widgets/neusend_page.dart';
+import 'package:localsend_app/neusend/widgets/neusend_pulse_logo.dart';
 import 'package:localsend_app/pages/home_page.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
 import 'package:localsend_app/pages/web_share_page.dart';
@@ -55,7 +55,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
           child: Stack(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 28),
+                padding: const EdgeInsets.fromLTRB(22, 8, 22, 24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -67,15 +67,13 @@ class _ReceiveTabState extends State<ReceiveTab> {
                           builder: (context, ref) {
                             final animations = ref.watch(animationProvider);
                             final activeTab = ref.watch(homePageControllerProvider.select((state) => state.currentTab));
-                            return NeuSendBreathingLogo(
+                            return NeuSendPulseLogo(
                               animate: serverState != null && animations && activeTab == HomeTab.receive,
-                              size: 96,
                             );
                           },
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(serverState?.alias ?? alias, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),

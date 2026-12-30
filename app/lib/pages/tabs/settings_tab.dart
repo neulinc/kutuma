@@ -556,7 +556,7 @@ class SettingsTab extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Text(
-              '© ${DateTime.now().year} Neulinc LLC\nBased on LocalSend (Apache-2.0)',
+              '© ${DateTime.now().year} Neulinc LLC\nBuilt on LocalSend (Apache-2.0). Redesigned and modified by Neulinc LLC.',
               textAlign: TextAlign.center,
             ),
           ],
