@@ -51,6 +51,8 @@ class AboutPage extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
+        const _NeulincCard(),
+        const SizedBox(height: 14),
         Wrap(
           spacing: 10,
           runSpacing: 10,
@@ -76,6 +78,36 @@ class AboutPage extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Points to Neulinc's services. Only opens the browser, when the button is pressed.
+class _NeulincCard extends StatelessWidget {
+  const _NeulincCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(t.neusend.neulincTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text(t.neusend.neulincText),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () async {
+                await launchUrl(Uri.parse('https://neulinc.com/contact/?ref=neusend'), mode: LaunchMode.externalApplication);
+              },
+              child: Text(t.neusend.neulincButton),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

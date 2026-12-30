@@ -999,6 +999,16 @@ class Translations$neusend$en {
   /// en: 'About'
   String get about => 'About';
 
+  /// en: 'Need custom software or AI in your organization?'
+  String get neulincTitle => 'Need custom software or AI in your organization?';
+
+  /// en: 'NeuSend is made by Neulinc. We build custom apps, AI integrations and secure workflow systems that are useful and safe to rely on.'
+  String get neulincText =>
+      'NeuSend is made by Neulinc. We build custom apps, AI integrations and secure workflow systems that are useful and safe to rely on.';
+
+  /// en: 'Talk to Neulinc'
+  String get neulincButton => 'Talk to Neulinc';
+
   /// en: 'Visible as "{name}"'
   String visibleAs({required Object name}) => 'Visible as "${name}"';
 }

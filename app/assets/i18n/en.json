@@ -605,6 +605,9 @@
     "beta": "BETA",
     "pcSetupPlaceholder": "Move your apps and settings to another PC. This is not available yet.",
     "about": "About",
+    "neulincTitle": "Need custom software or AI in your organization?",
+    "neulincText": "NeuSend is made by Neulinc. We build custom apps, AI integrations and secure workflow systems that are useful and safe to rely on.",
+    "neulincButton": "Talk to Neulinc",
     "visibleAs": "Visible as \"{name}\""
   }
 }
