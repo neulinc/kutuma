@@ -1,0 +1,27 @@
+NeuSend
+Copyright (C) 2026 Neulinc LLC
+
+NeuSend is based on LocalSend (https://github.com/localsend/localsend),
+Copyright (C) Tien Nam Do and the LocalSend contributors, and is distributed
+under the Apache License, Version 2.0. See LICENSE.
+
+Changes made by Neulinc
+-----------------------
+Source files changed by Neulinc carry a "Modified by Neulinc" comment where the
+format allows it. The changed files that cannot carry one are listed here.
+
+Rebrand from LocalSend to NeuSend:
+
+- Translations (app/assets/i18n/*.json): product name changed to NeuSend. Code
+  generated from them (app/lib/gen/) changed with them.
+- Icons and images: app/assets/img/*, app/windows/runner/resources/app_icon.ico,
+  app/android/app/src/main/res/mipmap-*/*.png and drawable/banner.png,
+  app/ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png.
+- Windows resource script app/windows/runner/Runner.rc: names, company, exe name.
+- Xcode files under app/ios/ and app/macos/ (project.pbxproj, *.xcscheme,
+  contents.xcworkspacedata): app IDs, signing team, display names and removal of
+  the StoreKit test configuration.
+- pubspec.lock and generated plugin registrants: updated after removing the
+  in-app purchase dependency.
+- Removed: donation and in-app purchase code, the StoreKit test file, the
+  packager list and an unused Android vector icon.

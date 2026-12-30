@@ -1,3 +1,4 @@
+// Modified by Neulinc
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -111,7 +112,7 @@ Future<bool> isAutoStartHidden() async {
   }
 }
 
-const _windowsRegistryKeyValue = 'LocalSend';
+const _windowsRegistryKeyValue = 'NeuSend';
 
 RegistryKey _getWindowsRegistryKey() {
   return Registry.openPath(

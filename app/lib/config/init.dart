@@ -1,3 +1,4 @@
+// Modified by Neulinc
 import 'dart:async';
 
 import 'package:dart_mappable/dart_mappable.dart';
@@ -7,10 +8,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:localsend_app/config/refena.dart';
 import 'package:localsend_app/config/theme.dart';
-import 'package:localsend_app/gen/assets.gen.dart';
 import 'package:localsend_app/pages/home_page.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
-import 'package:localsend_app/pages/whats_new_page.dart';
 import 'package:localsend_app/provider/animation_provider.dart';
 import 'package:localsend_app/provider/app_arguments_provider.dart';
 import 'package:localsend_app/provider/device_info_provider.dart';
@@ -18,16 +17,10 @@ import 'package:localsend_app/provider/network/nearby_devices_provider.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/network/webrtc/signaling_provider.dart';
 import 'package:localsend_app/provider/persistence_provider.dart';
-// [FOSS_REMOVE_START]
-import 'package:localsend_app/provider/purchase_provider.dart';
-// [FOSS_REMOVE_END]
 import 'package:localsend_app/provider/selection/selected_sending_files_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/provider/tv_provider.dart';
-import 'package:localsend_app/provider/version_provider.dart';
-import 'package:localsend_app/provider/whats_new_provider.dart';
 import 'package:localsend_app/provider/window_dimensions_provider.dart';
-import 'package:localsend_app/util/changelog.dart';
 import 'package:localsend_app/util/i18n.dart';
 import 'package:localsend_app/util/native/autostart_helper.dart';
 import 'package:localsend_app/util/native/cache_helper.dart';
@@ -317,32 +310,6 @@ Future<void> postInit(BuildContext context, Ref ref, bool appStart) async {
     // If we received a share intent, then don't clear it, otherwise the shared file will be lost.
     ref.global.dispatchAsync(ClearCacheAction()); // ignore: unawaited_futures
   }
-
-  final version = (await ref.future(versionProvider)).version;
-  if (!ref.read(persistenceProvider).isFirstAppStart) {
-    final lastVersion = ref.read(persistenceProvider).getWhatsNew();
-    WhatsNewPage? whatsNew = WhatsNewPage.fromLastVersion(lastVersion: lastVersion);
-    if (whatsNew != null) {
-      // ignore: unawaited_futures
-      ref.global.dispatchAsync(NavigateAction.push(whatsNew));
-    } else if (lastVersion != null && isNewerVersion(version, lastVersion)) {
-      final releases = parseChangelog(await rootBundle.loadString(Assets.changelog));
-      final release = releases.where((release) => release.version == version).firstOrNull;
-      if (release != null) {
-        // Without a dedicated page, a banner in the receive tab is less intrusive than a popup.
-        ref.notifier(whatsNewBannerProvider).setState((_) => release);
-      }
-    }
-  }
-
-  await ref.read(persistenceProvider).setWhatsNew(version);
-
-  // [FOSS_REMOVE_START]
-  if (checkPlatformSupportPayment()) {
-    // ignore: unawaited_futures
-    ref.redux(purchaseProvider).dispatchAsync(InitPurchaseStream());
-  }
-  // [FOSS_REMOVE_END]
 }
 
 class _HandleShareIntentAction extends AsyncGlobalAction {

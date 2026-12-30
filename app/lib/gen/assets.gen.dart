@@ -38,13 +38,17 @@ class $AssetsImgGen {
   /// File path: assets/img/logo.ico
   String get logo => 'assets/img/logo.ico';
 
+  /// File path: assets/img/neusend-logo-dark.png
+  AssetGenImage get neusendLogoDark => const AssetGenImage('assets/img/neusend-logo-dark.png');
+
+  /// File path: assets/img/neusend-logo-light.png
+  AssetGenImage get neusendLogoLight => const AssetGenImage('assets/img/neusend-logo-light.png');
+
   /// List of all assets
-  List<dynamic> get values => [logo128, logo256, logo32Black, logo32White, logo32, logo512White, logo512, logo];
+  List<dynamic> get values => [logo128, logo256, logo32Black, logo32White, logo32, logo512White, logo512, logo, neusendLogoDark, neusendLogoLight];
 }
 
-class Assets {
-  const Assets._();
-
+abstract final class Assets {
   static const String changelog = 'assets/CHANGELOG.md';
   static const $AssetsImgGen img = $AssetsImgGen();
 

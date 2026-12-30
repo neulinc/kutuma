@@ -1,3 +1,4 @@
+// Modified by Neulinc
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -37,8 +38,8 @@ class TroubleshootPage extends StatelessWidget {
                   TargetPlatform.windows: _CommandFixAction(
                     adminPrivileges: true,
                     commands: [
-                      'netsh advfirewall firewall add rule name="LocalSend" dir=in action=allow protocol=TCP localport=${settings.port}',
-                      'netsh advfirewall firewall add rule name="LocalSend" dir=in action=allow protocol=UDP localport=${settings.port}',
+                      'netsh advfirewall firewall add rule name="NeuSend" dir=in action=allow protocol=TCP localport=${settings.port}',
+                      'netsh advfirewall firewall add rule name="NeuSend" dir=in action=allow protocol=UDP localport=${settings.port}',
                     ],
                   ),
                 },

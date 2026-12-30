@@ -1,6 +1,6 @@
 # NeuSend spec
 
-NeuSend is Neulinc's fork of LocalSend. Windows first. Domain: neusend.app.
+NeuSend is Neulinc's fork of LocalSend. Windows is the first release; Android and iOS are planned for later phases. Domain: neusend.app. App ID on Android and iOS: `com.neulinc.neusend`.
 
 ## Rules
 - Stay wire-compatible with LocalSend protocol v2. Do not change port 53317 or the multicast group.
@@ -8,6 +8,7 @@ NeuSend is Neulinc's fork of LocalSend. Windows first. Domain: neusend.app.
 - Keep upstream merges easy: do not rename Dart packages, Rust crates or internal classes. Put new code in new folders (`app/lib/neusend/`).
 - Keep the `[FOSS_REMOVE]` markers unless the code they wrap is being deleted.
 - Use `fvm flutter` and `fvm dart`.
+- PC Setup is Windows only. UI and setup code must not break Android or iOS builds: guard Windows-only code with a platform check and add no dependency that fails to build on mobile.
 
 ## Design
 Reference images: `neusend-kit/design/`. Logo and icons: `neusend-kit/brand/`.

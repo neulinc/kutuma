@@ -1,3 +1,4 @@
+// Modified by Neulinc
 import 'dart:io';
 
 import 'package:desktop_drop/desktop_drop.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:localsend_app/config/init.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/neusend/widgets/neusend_wordmark.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
 import 'package:localsend_app/pages/tabs/receive_tab.dart';
 import 'package:localsend_app/pages/tabs/send_tab.dart';
@@ -122,11 +124,7 @@ class _HomePageState extends State<HomePage> with Refena {
                           ? const Column(
                               children: [
                                 SizedBox(height: 20),
-                                Text(
-                                  'LocalSend',
-                                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
-                                  textAlign: TextAlign.center,
-                                ),
+                                NeuSendWordmark(width: 180),
                                 SizedBox(height: 20),
                               ],
                             )

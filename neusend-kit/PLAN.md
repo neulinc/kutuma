@@ -13,7 +13,9 @@ NeuSend is a fork of LocalSend (Apache-2.0). Discovery, encryption and transfer 
 Checked against upstream commit `0ec50e5` (Dec 25, 2026), app version 1.19.2.
 
 ## Scope of v1
-Windows only. Other platforms stay in the code, untouched and unreleased.
+Windows is the first and only v1 release. Android and iOS are planned for later phases, after v1. Phase 2 already gives them the NeuSend name, icons and IDs (`com.neulinc.neusend`), but they are not built or released yet. Other platforms stay in the code, untouched and unreleased.
+
+PC Setup is Windows only. UI and setup work in phases 3 to 5 must not break the Android or iOS builds: put Windows-only code behind a platform check and add no dependency that fails to build on mobile.
 
 ## Phases
 | # | Prompt | Done when |
@@ -24,6 +26,9 @@ Windows only. Other platforms stay in the code, untouched and unreleased.
 | 4 | `04-setup-pack.md` | Old PC sends a pack; new PC shows the checklist |
 | 5 | `05-install.md` | Ticked apps install on a clean Windows VM |
 | 6 | `06-release.md` | Installer built and tested on a clean machine |
+| Later | not written yet | Android and iOS build, tested and released |
+
+Later, with the phase 6 release work: add NeuSend to the Windows share window, using our own package identity and code-signing certificate. Phase 2 removed LocalSend's share package from the Windows build.
 
 App settings transfer (wallpaper, VS Code and so on) is v1.1. It needs its own design, because some settings files can point to programs to run.
 
