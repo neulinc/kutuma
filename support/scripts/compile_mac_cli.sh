@@ -1,3 +1,4 @@
+# Modified by Neulinc: set your own signing identity and team ID before use.
 VERSION=$(sed -n 's/^version: \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' app/pubspec.yaml)
 ARM_NAME="LocalSend-CLI-$VERSION-macos-arm-64"
 X64_NAME="LocalSend-CLI-$VERSION-macos-x86-64"
@@ -20,14 +21,14 @@ cp target/x86_64-apple-darwin/release/localsend-cli "$X64_NAME/localsend-cli"
 echo
 echo "Signing the CLI..."
 echo
-SIGN_ID="Developer ID Application: Tien Do Nam (3W7H4PYMCV)"
+SIGN_ID="Developer ID Application: YOUR_NAME (YOUR_TEAM_ID)"
 codesign --force --verbose --options runtime --sign "$SIGN_ID" "$ARM_NAME/localsend-cli"
 codesign --force --verbose --options runtime --sign "$SIGN_ID" "$X64_NAME/localsend-cli"
 
 # send to apple for notarization (the zip is only the submission transport)
 DEV_EMAIL=example@example.com
 APP_PASSWORD=abcd-efgh-ijkl-mnop
-TEAM_ID=3W7H4PYMCV
+TEAM_ID=YOUR_TEAM_ID
 
 echo
 echo "Sending to apple for notarization..."
