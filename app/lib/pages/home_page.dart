@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/init.dart';
-import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/neusend/widgets/neusend_wordmark.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
@@ -119,7 +118,6 @@ class _HomePageState extends State<HomePage> with Refena {
                       selectedIndex: vm.currentTab.index,
                       onDestinationSelected: (index) => vm.changeTab(HomeTab.values[index]),
                       extended: sizingInformation.isDesktop,
-                      backgroundColor: Theme.of(context).cardColorWithElevation,
                       leading: sizingInformation.isDesktop
                           ? const Column(
                               children: [

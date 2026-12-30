@@ -1,3 +1,4 @@
+# Modified by Neulinc
 cmake_minimum_required(VERSION 3.14)
 project(runner LANGUAGES CXX)
 
@@ -9,6 +10,7 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "main.cpp"
+  "neusend_title_bar.cpp"
   "utils.cpp"
   "win32_window.cpp"
   "winrt_ext.cpp"

@@ -1,3 +1,4 @@
+// Modified by Neulinc
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:localsend_app/gen/strings.g.dart';
@@ -10,9 +11,166 @@ import 'package:yaru/yaru.dart' as yaru;
 
 final _borderRadius = BorderRadius.circular(5);
 
+/// The NeuSend design tokens, see neusend-kit/docs/neusend/SPEC.md.
+/// Color appears only in the logo, so every token is a neutral.
+class NeuSendColors {
+  final Color background;
+  final Color sidebar;
+  final Color card;
+  final Color border;
+  final Color text;
+  final Color mutedText;
+  final Color selected;
+  final Color primary;
+  final Color onPrimary;
+  final Color badge;
+
+  const NeuSendColors._({
+    required this.background,
+    required this.sidebar,
+    required this.card,
+    required this.border,
+    required this.text,
+    required this.mutedText,
+    required this.selected,
+    required this.primary,
+    required this.onPrimary,
+    required this.badge,
+  });
+
+  static const light = NeuSendColors._(
+    background: Color(0xfff6f6f5),
+    sidebar: Color(0xffefefee),
+    card: Color(0xffffffff),
+    border: Color(0xffe2e2df),
+    text: Color(0xff18171a),
+    mutedText: Color(0xff5d5c63),
+    selected: Color(0xffe4e3e0),
+    primary: Color(0xff19181c),
+    onPrimary: Color(0xffffffff),
+    badge: Color(0xffebebe9),
+  );
+
+  static const dark = NeuSendColors._(
+    background: Color(0xff19181b),
+    sidebar: Color(0xff1d1c1f),
+    card: Color(0xff232226),
+    border: Color(0xff353439),
+    text: Color(0xfff1f0f3),
+    mutedText: Color(0xffaaa8b0),
+    selected: Color(0xff2e2d31),
+    primary: Color(0xffececee),
+    onPrimary: Color(0xff19181c),
+    badge: Color(0xff35343a),
+  );
+
+  static NeuSendColors of(Brightness brightness) => brightness == Brightness.light ? light : dark;
+}
+
+ColorScheme neuSendColorScheme(Brightness brightness) {
+  final c = NeuSendColors.of(brightness);
+  final error = brightness == Brightness.light ? const Color(0xffba1a1a) : const Color(0xffffb4ab);
+  return ColorScheme(
+    brightness: brightness,
+    primary: c.primary,
+    onPrimary: c.onPrimary,
+    primaryContainer: c.selected,
+    onPrimaryContainer: c.text,
+    secondary: c.mutedText,
+    onSecondary: c.card,
+    secondaryContainer: c.badge,
+    onSecondaryContainer: c.text,
+    tertiary: c.text,
+    onTertiary: c.background,
+    tertiaryContainer: c.badge,
+    onTertiaryContainer: c.text,
+    error: error,
+    onError: brightness == Brightness.light ? Colors.white : const Color(0xff690005),
+    surface: c.background,
+    onSurface: c.text,
+    onSurfaceVariant: c.mutedText,
+    surfaceContainerLowest: c.card,
+    surfaceContainerLow: c.card,
+    surfaceContainer: c.card,
+    surfaceContainerHigh: c.card,
+    surfaceContainerHighest: c.badge,
+    outline: c.mutedText,
+    outlineVariant: c.border,
+    inverseSurface: c.primary,
+    onInverseSurface: c.onPrimary,
+    inversePrimary: c.onPrimary,
+    surfaceTint: Colors.transparent,
+  );
+}
+
+/// Cards, buttons and navigation as in neusend-kit/design/.
+ThemeData _withNeuSendStyle(ThemeData theme) {
+  final c = NeuSendColors.of(theme.brightness);
+  final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
+  const buttonSize = Size(64, 44);
+  const buttonPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
+  const buttonText = TextStyle(fontWeight: FontWeight.w600);
+  final border = BorderSide(color: c.border);
+  final inputBorder = OutlineInputBorder(borderSide: border, borderRadius: BorderRadius.circular(10));
+  final cardShape = RoundedRectangleBorder(side: border, borderRadius: BorderRadius.circular(14));
+  final navShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
+
+  final secondaryButton = ButtonStyle(
+    backgroundColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.disabled) ? c.background : c.card),
+    foregroundColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.disabled) ? c.mutedText : c.text),
+    elevation: const WidgetStatePropertyAll(0),
+    side: WidgetStatePropertyAll(border),
+    shape: WidgetStatePropertyAll(buttonShape),
+    minimumSize: const WidgetStatePropertyAll(buttonSize),
+    padding: const WidgetStatePropertyAll(buttonPadding),
+    textStyle: WidgetStatePropertyAll(theme.textTheme.labelLarge?.merge(buttonText)),
+  );
+
+  return theme.copyWith(
+    scaffoldBackgroundColor: c.background,
+    cardColor: c.card,
+    dividerColor: c.border,
+    dividerTheme: DividerThemeData(color: c.border),
+    cardTheme: CardThemeData(color: c.card, elevation: 0, shape: cardShape),
+    dialogTheme: DialogThemeData(backgroundColor: c.card, elevation: 0, shape: cardShape),
+    popupMenuTheme: PopupMenuThemeData(color: c.card, elevation: 2, shape: cardShape),
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: c.card),
+    appBarTheme: AppBarTheme(backgroundColor: c.background, foregroundColor: c.text, elevation: 0, scrolledUnderElevation: 0),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: c.card,
+      border: inputBorder,
+      enabledBorder: inputBorder,
+      focusedBorder: inputBorder.copyWith(borderSide: BorderSide(color: c.text)),
+      contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(style: secondaryButton),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: secondaryButton),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(shape: buttonShape, minimumSize: buttonSize, padding: buttonPadding, textStyle: buttonText),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(shape: buttonShape, padding: buttonPadding, foregroundColor: c.text),
+    ),
+    checkboxTheme: CheckboxThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3))),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: c.sidebar,
+      indicatorColor: c.selected,
+      indicatorShape: navShape,
+      selectedIconTheme: IconThemeData(color: c.text),
+      unselectedIconTheme: IconThemeData(color: c.mutedText),
+      selectedLabelTextStyle: theme.textTheme.labelLarge?.copyWith(color: c.text, fontWeight: FontWeight.w600),
+      unselectedLabelTextStyle: theme.textTheme.labelLarge?.copyWith(color: c.mutedText),
+    ),
+    navigationBarTheme: NavigationBarThemeData(backgroundColor: c.sidebar, indicatorColor: c.selected, indicatorShape: navShape),
+  );
+}
+
 ThemeData getTheme(ColorMode colorMode, Color customColor, Brightness brightness, DynamicColors? dynamicColors, {required bool isTv}) {
   final theme = colorMode == ColorMode.yaru ? _getYaruTheme(brightness) : _getLocalSendTheme(colorMode, customColor, brightness, dynamicColors);
-  return isTv ? _withFocusRing(theme) : theme;
+  // ColorMode.localsend is the NeuSend look; the name is kept so saved settings and upstream merges still work.
+  final styled = colorMode == ColorMode.localsend || colorMode == ColorMode.oled ? _withNeuSendStyle(theme) : theme;
+  return isTv ? _withFocusRing(styled) : styled;
 }
 
 ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness brightness, DynamicColors? dynamicColors) {
@@ -36,7 +194,7 @@ ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness 
       AppLocale.ko => 'Malgun Gothic',
       AppLocale.zhCn => 'Microsoft YaHei UI',
       AppLocale.zhHk || AppLocale.zhTw => 'Microsoft JhengHei UI',
-      _ => 'Segoe UI Variable Display',
+      _ => 'Segoe UI',
     };
   } else if (checkPlatform([TargetPlatform.linux])) {
     fontFamily = switch (LocaleSettings.currentLocale) {
@@ -167,15 +325,12 @@ ThemeData _withFocusRing(ThemeData theme) {
 }
 
 ColorScheme _determineColorScheme(ColorMode mode, Color customColor, Brightness brightness, DynamicColors? dynamicColors) {
-  final defaultColorScheme = ColorScheme.fromSeed(
-    seedColor: Colors.teal,
-    brightness: brightness,
-  );
+  final defaultColorScheme = neuSendColorScheme(brightness);
 
   final colorScheme = switch (mode) {
     ColorMode.system => brightness == Brightness.light ? dynamicColors?.light : dynamicColors?.dark,
     ColorMode.localsend => null,
-    ColorMode.oled => (dynamicColors?.dark ?? defaultColorScheme).copyWith(
+    ColorMode.oled => neuSendColorScheme(Brightness.dark).copyWith(
       surface: Colors.black,
     ),
     ColorMode.yaru => throw 'Should reach here',

@@ -1,3 +1,4 @@
+// Modified by Neulinc
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
@@ -300,7 +301,7 @@ class _CircularPopupButton<T> extends StatelessWidget {
           type: MaterialType.transparency,
           child: DividerTheme(
             data: DividerThemeData(
-              color: Theme.of(context).brightness == Brightness.light ? Colors.teal.shade100 : Colors.grey.shade700,
+              color: Theme.of(context).colorScheme.outlineVariant,
             ),
             child: PopupMenuButton(
               offset: const Offset(0, 40),

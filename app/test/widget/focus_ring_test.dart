@@ -1,3 +1,4 @@
+// Modified by Neulinc
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,7 +61,8 @@ void main() {
 
   testWidgets('Non-TV devices keep the default focus look', (tester) async {
     await pumpButtons(tester, colorMode: ColorMode.localsend, isTv: false);
-    expect(side(tester, 'elevated'), BorderSide.none);
+    // NeuSend buttons have a 1px border of their own, but not the 2px focus ring.
+    expect(side(tester, 'elevated').width, isNot(2));
   });
 
   /// Pumps [body] and moves focus to the first focusable control.
