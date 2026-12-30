@@ -30,6 +30,14 @@ PC Setup is Windows only. UI and setup work in phases 3 to 5 must not break the 
 
 Later, with the phase 6 release work: add NeuSend to the Windows share window, using our own package identity and code-signing certificate. Phase 2 removed LocalSend's share package from the Windows build.
 
+## Phase 6: going open source
+NeuSend will be fully open source under Apache-2.0. The repo stays private until the first release, then goes public. Before that, in this order:
+
+1. Scan the full git history, all branches and tags, for secrets and personal details, including commit authors and messages. Report what is found. Deleting a file does not remove it from history.
+2. Review which internal files should be public (`neusend-kit/`, `CLAUDE.md`, `AGENTS.md`, `.github/` and so on).
+3. Restore "free, open-source" in the About text in every language. Commit `050a3995` shows the wording it removed; keep that commit's Gujarati name fix.
+4. The owner makes the repo public. Claude does not change its visibility.
+
 App settings transfer (wallpaper, VS Code and so on) is v1.1. It needs its own design, because some settings files can point to programs to run.
 
 ## You need on the build PC
