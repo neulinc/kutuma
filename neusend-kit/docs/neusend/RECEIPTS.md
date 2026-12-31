@@ -126,7 +126,7 @@ One call is enough, because neither side signs the other's data.
 - No automatic limit on stored receipts. Delete one, or "Delete all receipts", from History. This deletes this PC's
   copy only.
 - **History off:** nothing is stored. The device still signs, so the other side's receipt can be complete. The setting moves out of the Receive group, since it now covers sending too.
-- **PDF export** writes `name.pdf` and `name.neureceipt` side by side. If any character cannot be printed, it is
+- **PDF export** (Windows only) writes `name.pdf` and `name.neureceipt` side by side. If any character cannot be printed, it is
   shown as `[?]` and the PDF says, visibly, that the exact names are in the record file. The PDF says: "This PDF is not signed. The .neureceipt file saved with it is signed by both devices" (or "by this device only"). It shows full SHA-256 values and this sentence: "Records what two NeuSend devices exchanged, using each device's own clock. It does not show who was at the keyboard or whether a file was opened."
 - **Check a receipt file:** a button in History opens a `.neureceipt` and shows the signature result, each device ID with **this PC**, **paired** or **unknown**, and the contents.
 - **CSV export:** date, direction, other device, file name, size, SHA-256, result. Cells beginning with `=`, `+`, `-`, `@`, tab or carriage return (including full-width forms) get a leading `'`; all cells are quoted; UTF-8 with BOM.
@@ -134,9 +134,9 @@ One call is enough, because neither side signs the other's data.
 
 ## Untrusted input
 
-Applies to the two calls and to opened receipt files.
+Applies to the receipt call, its answer and opened receipt files.
 
-- Size limits: 4 MB per statement, 10 MB per receipt file, 10,000 files.
+- Size limits: 4 MB per statement, 6 MB per message, 10 MB per receipt file, 10,000 files.
 - Lengths: names 64 characters, file names 1,024. Hashes exactly 64 hex characters. Sizes non-negative and below 2^53. Times must parse.
 - Unknown `version` or `format`, unknown or duplicate fields in a statement: rejected.
 - Control and text-direction characters in names are shown escaped, so a name cannot disguise itself.
@@ -152,17 +152,20 @@ Applies to the two calls and to opened receipt files.
 
 | Package | Used for | License |
 |---|---|---|
-| `pdf` 3.14.0 (Dart) | Writing the PDF | Apache-2.0 |
-| `barcode` (comes with `pdf`) | Not used directly | Apache-2.0 |
-| `bidi` (comes with `pdf`) | Right-to-left text | MIT |
-| `path_parsing`, `qr`, `xml`, `archive`, `image` (come with `pdf`) | Already in the project | |
+| `pdf` 3.12.0 (Dart) | Writing the PDF. Newer versions need a newer Dart than the project's | Apache-2.0 |
+| `barcode` 2.2.9 (comes with `pdf`) | Not used directly | Apache-2.0 |
+| `bidi` 2.0.13 (comes with `pdf`) | Not used: right-to-left text prints as `[?]` | MIT |
+| `path_parsing` (comes with `pdf`) | Not used directly | MIT |
 | `ring` 0.17 (Rust) | Signing and checking | Apache-2.0 and ISC; already built into the app |
+
+**Version changes this forces:** `pdf` 3.12.0 needs `xml` 6, so `image` goes from 4.9.1 to 4.8.0 (used only to turn BMP
+images into PNG), `xml` from 7.0.1 to 6.6.1 and `dbus` from 0.7.13 to 0.7.15.
 
 Licenses for `pdf`, `barcode`, `bidi` and `path_parsing` were read from pub.dev; `ring`'s is to be confirmed by the installer's Rust license step.
 
-**Build tool to install:** changing the Rust bridge needs `flutter_rust_bridge_codegen` 2.12.0, which is not on this PC.
+**Build tool:** changing the Rust bridge needs `flutter_rust_bridge_codegen` 2.12.0, the version the project uses.
 
-**Font:** the PDF uses Segoe UI read from Windows at export time, so no font is shipped. Characters it lacks (for example Chinese) print as `[?]` with a visible note; the `.neureceipt` file keeps the exact names.
+**Font:** the PDF uses Segoe UI read from Windows at export time, so no font is shipped. Characters it lacks (for example Chinese), and right-to-left text, print as `[?]` with a visible note; the `.neureceipt` file keeps the exact names.
 
 ## Tests
 

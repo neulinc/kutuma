@@ -448,6 +448,27 @@ class IsolateHttpServerPrepareUploadDecisionAction extends ReduxAction<IsolateCo
   }
 }
 
+/// Answers a [HttpServerReceiptEvent].
+class IsolateHttpServerReceiptReplyAction extends ReduxAction<IsolateController, ParentIsolateState> {
+  final String sessionId;
+  final String? envelope;
+
+  IsolateHttpServerReceiptReplyAction({required this.sessionId, required this.envelope});
+
+  @override
+  ParentIsolateState reduce() {
+    state.httpServer?.sendToIsolate(
+      SendToIsolateData(
+        syncState: null,
+        data: IsolateTask(
+          data: HttpServerReceiptReplyTask(sessionId: sessionId, envelope: envelope),
+        ),
+      ),
+    );
+    return state;
+  }
+}
+
 /// Cancels the active upload session of the HTTP server, e.g. because the
 /// user aborted the transfer on the receiving side.
 /// No [HttpServerSessionEndEvent] is emitted.

@@ -13,7 +13,7 @@ import 'package:localsend_isolates/rust/frb_generated.dart';
 part 'http.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `resolve_file_content`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `from`
 
 /// Creates an HTTP client.
 ///
@@ -38,6 +38,16 @@ RsHttpClient createClient({
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RsHttpClient>>
 abstract class RsHttpClient implements RustOpaqueInterface {
   Future<void> cancel({required ProtocolType protocol, required String ip, required int port, required String sessionId});
+
+  /// NeuSend: sends this device's signed receipt statement and returns the
+  /// receiver's. The answer is unchecked, see `accept_receipt`.
+  Future<String> postReceipt({
+    required ProtocolType protocol,
+    required String ip,
+    required int port,
+    required String sessionId,
+    required String body,
+  });
 
   Future<PrepareUploadResult> prepareUpload({
     required ProtocolType protocol,
@@ -169,6 +179,12 @@ sealed class RsUploadEvent with _$RsUploadEvent {
   const factory RsUploadEvent.progress({
     required double progress,
   }) = RsUploadEvent_Progress;
+
+  /// The file was accepted by the receiver. Carries the SHA-256 (lowercase
+  /// hex) of the bytes that were sent. Always the last event of the stream.
+  const factory RsUploadEvent.sent({
+    required String sha256,
+  }) = RsUploadEvent_Sent;
 
   /// The upload failed. Always the last event of the stream.
   const factory RsUploadEvent.failed({

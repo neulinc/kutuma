@@ -47,6 +47,12 @@ class HttpServerService {
     return server.listen();
   }
 
+  /// Answers a transfer receipt statement with this device's signed one;
+  /// `null` answers with an error.
+  Future<void> respondReceipt({required String sessionId, required String? envelope}) async {
+    await _requireServer().respondReceipt(sessionId: sessionId, envelope: envelope);
+  }
+
   /// Answers a pending prepare-upload request.
   /// [acceptedFileIds] is the subset of the offered files to accept; `null` declines the request.
   Future<void> respondPrepareUpload({required List<String>? acceptedFileIds}) async {

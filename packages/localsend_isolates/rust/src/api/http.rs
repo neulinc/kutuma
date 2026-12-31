@@ -4,8 +4,8 @@ use crate::frb_generated::StreamSink;
 use flutter_rust_bridge::frb;
 pub use localsend::http::client::{ClientError, LsHttpClientVersion};
 pub use localsend::http::dto::{
-    PrepareUploadRequestDto, PrepareUploadResponseDto, PrepareUploadResult,
-    RegisterDto, RegisterResponseDto,
+    PrepareUploadRequestDto, PrepareUploadResponseDto, PrepareUploadResult, RegisterDto,
+    RegisterResponseDto,
 };
 use localsend::model::discovery::ProtocolType;
 use localsend::util::error::ErrorChain;
@@ -133,7 +133,8 @@ impl RsHttpClient {
                 let _ = progress_sink.add(RsUploadEvent::Progress { progress });
             };
 
-            self.inner
+            let sha256 = self
+                .inner
                 .upload(
                     protocol,
                     ip,
@@ -149,13 +150,30 @@ impl RsHttpClient {
                 .await
                 .map_err(RsHttpClientError::from)?;
 
-            Ok(())
+            Ok(sha256)
         }
         .await;
 
-        if let Err(error) = result {
-            let _ = sink.add(RsUploadEvent::Failed { error });
-        }
+        let _ = sink.add(match result {
+            Ok(sha256) => RsUploadEvent::Sent { sha256 },
+            Err(error) => RsUploadEvent::Failed { error },
+        });
+    }
+
+    /// NeuSend: sends this device's signed receipt statement and returns the
+    /// receiver's. The answer is unchecked, see `accept_receipt`.
+    pub async fn post_receipt(
+        &self,
+        protocol: ProtocolType,
+        ip: &str,
+        port: u16,
+        session_id: &str,
+        body: String,
+    ) -> Result<String, RsHttpClientError> {
+        self.inner
+            .post_receipt(protocol, ip, port, session_id, body)
+            .await
+            .map_err(RsHttpClientError::from)
     }
 
     pub async fn cancel(
@@ -208,6 +226,10 @@ fn resolve_file_content(
 pub enum RsUploadEvent {
     /// The upload progress as a fraction (0.0 to 1.0). Throttled.
     Progress { progress: f64 },
+
+    /// The file was accepted by the receiver. Carries the SHA-256 (lowercase
+    /// hex) of the bytes that were sent. Always the last event of the stream.
+    Sent { sha256: String },
 
     /// The upload failed. Always the last event of the stream.
     Failed { error: RsHttpClientError },

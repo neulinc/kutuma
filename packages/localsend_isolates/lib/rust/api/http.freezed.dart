@@ -637,11 +637,12 @@ extension RsUploadEventPatterns on RsUploadEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RsUploadEvent_Progress value)?  progress,TResult Function( RsUploadEvent_Failed value)?  failed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RsUploadEvent_Progress value)?  progress,TResult Function( RsUploadEvent_Sent value)?  sent,TResult Function( RsUploadEvent_Failed value)?  failed,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case RsUploadEvent_Progress() when progress != null:
-return progress(_that);case RsUploadEvent_Failed() when failed != null:
+return progress(_that);case RsUploadEvent_Sent() when sent != null:
+return sent(_that);case RsUploadEvent_Failed() when failed != null:
 return failed(_that);case _:
   return orElse();
 
@@ -660,11 +661,12 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RsUploadEvent_Progress value)  progress,required TResult Function( RsUploadEvent_Failed value)  failed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RsUploadEvent_Progress value)  progress,required TResult Function( RsUploadEvent_Sent value)  sent,required TResult Function( RsUploadEvent_Failed value)  failed,}){
 final _that = this;
 switch (_that) {
 case RsUploadEvent_Progress():
-return progress(_that);case RsUploadEvent_Failed():
+return progress(_that);case RsUploadEvent_Sent():
+return sent(_that);case RsUploadEvent_Failed():
 return failed(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -679,11 +681,12 @@ return failed(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RsUploadEvent_Progress value)?  progress,TResult? Function( RsUploadEvent_Failed value)?  failed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RsUploadEvent_Progress value)?  progress,TResult? Function( RsUploadEvent_Sent value)?  sent,TResult? Function( RsUploadEvent_Failed value)?  failed,}){
 final _that = this;
 switch (_that) {
 case RsUploadEvent_Progress() when progress != null:
-return progress(_that);case RsUploadEvent_Failed() when failed != null:
+return progress(_that);case RsUploadEvent_Sent() when sent != null:
+return sent(_that);case RsUploadEvent_Failed() when failed != null:
 return failed(_that);case _:
   return null;
 
@@ -701,10 +704,11 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( double progress)?  progress,TResult Function( RsHttpClientError error)?  failed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( double progress)?  progress,TResult Function( String sha256)?  sent,TResult Function( RsHttpClientError error)?  failed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case RsUploadEvent_Progress() when progress != null:
-return progress(_that.progress);case RsUploadEvent_Failed() when failed != null:
+return progress(_that.progress);case RsUploadEvent_Sent() when sent != null:
+return sent(_that.sha256);case RsUploadEvent_Failed() when failed != null:
 return failed(_that.error);case _:
   return orElse();
 
@@ -723,10 +727,11 @@ return failed(_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( double progress)  progress,required TResult Function( RsHttpClientError error)  failed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( double progress)  progress,required TResult Function( String sha256)  sent,required TResult Function( RsHttpClientError error)  failed,}) {final _that = this;
 switch (_that) {
 case RsUploadEvent_Progress():
-return progress(_that.progress);case RsUploadEvent_Failed():
+return progress(_that.progress);case RsUploadEvent_Sent():
+return sent(_that.sha256);case RsUploadEvent_Failed():
 return failed(_that.error);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -741,10 +746,11 @@ return failed(_that.error);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( double progress)?  progress,TResult? Function( RsHttpClientError error)?  failed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( double progress)?  progress,TResult? Function( String sha256)?  sent,TResult? Function( RsHttpClientError error)?  failed,}) {final _that = this;
 switch (_that) {
 case RsUploadEvent_Progress() when progress != null:
-return progress(_that.progress);case RsUploadEvent_Failed() when failed != null:
+return progress(_that.progress);case RsUploadEvent_Sent() when sent != null:
+return sent(_that.sha256);case RsUploadEvent_Failed() when failed != null:
 return failed(_that.error);case _:
   return null;
 
@@ -813,6 +819,72 @@ class _$RsUploadEvent_ProgressCopyWithImpl<$Res>
   return _then(RsUploadEvent_Progress(
 progress: null == progress ? _self.progress : progress // ignore: cast_nullable_to_non_nullable
 as double,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RsUploadEvent_Sent extends RsUploadEvent {
+  const RsUploadEvent_Sent({required this.sha256}): super._();
+  
+
+ final  String sha256;
+
+/// Create a copy of RsUploadEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RsUploadEvent_SentCopyWith<RsUploadEvent_Sent> get copyWith => _$RsUploadEvent_SentCopyWithImpl<RsUploadEvent_Sent>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsUploadEvent_Sent&&(identical(other.sha256, sha256) || other.sha256 == sha256));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,sha256);
+
+@override
+String toString() {
+  return 'RsUploadEvent.sent(sha256: $sha256)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RsUploadEvent_SentCopyWith<$Res> implements $RsUploadEventCopyWith<$Res> {
+  factory $RsUploadEvent_SentCopyWith(RsUploadEvent_Sent value, $Res Function(RsUploadEvent_Sent) _then) = _$RsUploadEvent_SentCopyWithImpl;
+@useResult
+$Res call({
+ String sha256
+});
+
+
+
+
+}
+/// @nodoc
+class _$RsUploadEvent_SentCopyWithImpl<$Res>
+    implements $RsUploadEvent_SentCopyWith<$Res> {
+  _$RsUploadEvent_SentCopyWithImpl(this._self, this._then);
+
+  final RsUploadEvent_Sent _self;
+  final $Res Function(RsUploadEvent_Sent) _then;
+
+/// Create a copy of RsUploadEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? sha256 = null,}) {
+  return _then(RsUploadEvent_Sent(
+sha256: null == sha256 ? _self.sha256 : sha256 // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

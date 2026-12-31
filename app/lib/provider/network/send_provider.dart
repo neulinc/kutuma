@@ -4,6 +4,8 @@ import 'package:localsend_app/model/cross_file.dart';
 import 'package:localsend_app/model/send_mode.dart';
 import 'package:localsend_app/model/state/send/send_session_state.dart';
 import 'package:localsend_app/model/state/send/sending_file.dart';
+import 'package:localsend_app/neusend/receipts/receipt_recorder.dart';
+import 'package:localsend_app/neusend/receipts/receipt_store.dart';
 import 'package:localsend_app/pages/home_page.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
 import 'package:localsend_app/pages/progress_page.dart';
@@ -311,6 +313,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
               }
               break;
             case 403:
+              unawaited(ref.read(receiptRecorderProvider).declined(peerName: target.alias, fileCount: requestState.files.length));
               state = state.updateSession(
                 sessionId: sessionId,
                 state: (s) => s?.copyWith(
@@ -433,6 +436,26 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       for (final file in requestState.files.values)
         file.file.id: fileMap.containsKey(file.file.id) ? file.copyWith(token: fileMap[file.file.id]) : file,
     };
+
+    final receiptSessionId = response.response?.sessionId;
+    if (receiptSessionId != null) {
+      ref
+          .read(receiptRecorderProvider)
+          .begin(
+            sessionId: receiptSessionId,
+            outgoing: true,
+            ownId: originDevice.fingerprint,
+            ownName: originDevice.alias,
+            peerId: target.fingerprint,
+            peerName: target.alias,
+            encrypted: target.https,
+            peerSupports: response.response?.neusendReceipt == 1,
+            files: [
+              for (final file in sendingFiles.values)
+                RecordedFile(id: file.file.id, name: file.file.fileName, size: file.file.size, accepted: file.token != null),
+            ],
+          );
+    }
 
     // Recreate the transfer state: the hash progress is no longer needed and must not be
     // mistaken for upload progress, which starts at zero for every file.
@@ -572,6 +595,8 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       _logger.info('Transfer was canceled.');
     } else {
       final hasError = ref.read(fileTransferProvider).getStatuses(sessionId).any((status) => status == FileStatus.failed);
+      // With failed files the user may still retry: the exchange then waits until the session is closed.
+      _finishReceipt(sessionState, isFinal: !hasError);
       if (!hasError && sessionState.background == true) {
         // close session because everything is fine and it is in background
         closeSession(sessionId);
@@ -710,6 +735,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
                 );
             _updateForegroundServiceProgress(sessionId);
           case HttpUploadFileFinishedEvent():
+            _recordFile(sessionId, event.fileId, success: true, sha256: event.sha256);
             // set progress to 100% when successfully finished
             ref
                 .notifier(fileTransferProvider)
@@ -721,6 +747,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
             _updateForegroundServiceProgress(sessionId);
             ref.notifier(fileTransferProvider).setStatus(sessionId: sessionId, fileId: event.fileId, status: FileStatus.finished);
           case HttpUploadFileFailedEvent():
+            _recordFile(sessionId, event.fileId, success: false);
             _logger.warning('Error while sending file ${state[sessionId]?.files[event.fileId]?.file.fileName}: ${event.error}');
             ref.notifier(fileTransferProvider).setStatus(sessionId: sessionId, fileId: event.fileId, status: FileStatus.failed);
             state = state.updateSession(
@@ -742,6 +769,9 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
         sessionId: sessionId,
         statuses: {for (final id in failedFileIds) id: FileStatus.failed},
       );
+      for (final id in failedFileIds) {
+        _recordFile(sessionId, id, success: false);
+      }
       state = state.updateSession(
         sessionId: sessionId,
         state: (s) => s?.copyWith(
@@ -761,6 +791,35 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
         ),
       );
     }
+  }
+
+  void _recordFile(String sessionId, String fileId, {required bool success, String? sha256}) {
+    final remoteSessionId = state[sessionId]?.remoteSessionId;
+    if (remoteSessionId != null) {
+      unawaited(
+        ref.read(receiptRecorderProvider).fileResult(sessionId: remoteSessionId, fileId: fileId, success: success, sha256: sha256),
+      );
+    }
+  }
+
+  void _finishReceipt(SendSessionState session, {required bool isFinal}) {
+    final remoteSessionId = session.remoteSessionId;
+    if (remoteSessionId == null) {
+      return;
+    }
+    final target = session.target;
+    unawaited(
+      ref
+          .read(receiptRecorderProvider)
+          .finishOutgoing(
+            sessionId: remoteSessionId,
+            isFinal: isFinal,
+            send: (envelope) => ref
+                .read(httpProvider)
+                .pinnedTo(target.fingerprint)
+                .postReceipt(protocol: target.getProtocolType(), ip: target.ip!, port: target.port, sessionId: remoteSessionId, body: envelope),
+          ),
+    );
   }
 
   /// Closes the send-session and sends a cancel event to the receiver.
@@ -810,6 +869,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     }
     TransferNotification.stop(sessionId);
     _cancelRunningRequests(sessionState);
+    _finishReceipt(sessionState, isFinal: true);
 
     state = state.updateSession(
       sessionId: sessionId,
@@ -844,6 +904,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     TransferNotification.stop(sessionId);
     _hashCancelTokens.remove(sessionId)?.cancel();
     _prepareUploadCancelTokens.remove(sessionId)?.cancel();
+    _finishReceipt(sessionState, isFinal: true);
     state = state.removeSession(ref, sessionId);
     if (sessionState.status == SessionStatus.finished && ref.read(settingsProvider).sendMode == SendMode.single) {
       // clear selected files

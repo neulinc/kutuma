@@ -152,8 +152,8 @@ impl LsHttpClient {
         content: model::transfer::FileContent,
         progress: impl Fn(u64) + Send + 'static,
         cancel: tokio_util::sync::CancellationToken,
-    ) -> Result<(), ClientError> {
-        let body = upload_body(content, progress);
+    ) -> Result<String, ClientError> {
+        let (body, hasher) = upload_body(content, progress);
         match self {
             LsHttpClient::V2(client) => {
                 client
@@ -169,6 +169,29 @@ impl LsHttpClient {
                     )
                     .await
             }
+        }?;
+
+        // The hash of the bytes that went into the accepted request.
+        let hasher = hasher.lock().expect("not poisoned").clone();
+        Ok(crypto::hash::to_hex(&sha2::Digest::finalize(hasher)))
+    }
+
+    /// Sends this device's signed receipt statement and returns the receiver's.
+    pub async fn post_receipt(
+        &self,
+        protocol: model::discovery::ProtocolType,
+        ip: &str,
+        port: u16,
+        session_id: &str,
+        body: String,
+    ) -> Result<String, ClientError> {
+        match self {
+            LsHttpClient::V2(client) => {
+                client
+                    .post_receipt(protocol, ip, port, session_id, body)
+                    .await
+            }
+            LsHttpClient::V3(_) => Err(anyhow::anyhow!("Receipts need the v2 protocol").into()),
         }
     }
 
@@ -195,15 +218,18 @@ impl LsHttpClient {
 pub(super) fn upload_body(
     content: model::transfer::FileContent,
     progress: impl Fn(u64) + Send + 'static,
-) -> reqwest::Body {
+) -> (reqwest::Body, Arc<std::sync::Mutex<sha2::Sha256>>) {
     let mut sent = 0_u64;
+    let hasher = Arc::new(std::sync::Mutex::new(<sha2::Sha256 as sha2::Digest>::new()));
+    let hashed = hasher.clone();
     let stream = content.into_stream().map(move |chunk| {
         let chunk = chunk?;
+        sha2::Digest::update(&mut *hashed.lock().expect("not poisoned"), &chunk);
         sent += chunk.len() as u64;
         progress(sent);
         Ok::<Bytes, anyhow::Error>(chunk)
     });
-    reqwest::Body::wrap_stream(stream)
+    (reqwest::Body::wrap_stream(stream), hasher)
 }
 
 /// Connect timeout of pinned clients, i.e. clients talking to a device the

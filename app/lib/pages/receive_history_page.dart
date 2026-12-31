@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/receive_history_entry.dart';
+import 'package:localsend_app/neusend/receipts/receipt_list.dart';
+import 'package:localsend_app/neusend/receipts/receipt_store.dart';
 import 'package:localsend_app/neusend/widgets/neusend_page.dart';
 import 'package:localsend_app/pages/receive_page.dart';
 import 'package:localsend_app/provider/receive_history_provider.dart';
@@ -65,11 +67,15 @@ class ReceiveHistoryPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final entries = context.watch(receiveHistoryProvider);
+    final receipts = context.watch(receiptStoreProvider);
+    // ignore: discarded_futures
+    context.ref.notifier(receiptStoreProvider).load();
 
     return NeuSendPage(
       children: [
         NeuSendHeaderCard(
           title: t.receiveHistoryPage.title,
+          subtitle: context.watch(settingsProvider.select((s) => s.saveToHistory)) ? t.neusend.receipts.historySubtitle : null,
           actions: [
             OutlinedButton(
               onPressed: checkPlatform([TargetPlatform.iOS])
@@ -96,15 +102,18 @@ class ReceiveHistoryPage extends StatelessWidget {
                     },
               child: Text(t.receiveHistoryPage.deleteHistory),
             ),
+            ...receiptActions(context, receipts: receipts, others: entries),
           ],
         ),
         const SizedBox(height: 14),
-        if (entries.isEmpty)
+        ReceiptList(receipts: receipts),
+        if (entries.isNotEmpty && receipts.isNotEmpty) NeuSendSectionLabel(t.neusend.receipts.otherHistory),
+        if (entries.isEmpty && receipts.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 60),
             child: Center(child: Text(t.receiveHistoryPage.empty, style: Theme.of(context).textTheme.titleMedium)),
           )
-        else
+        else if (entries.isNotEmpty)
           NeuSendRowsCard(
             children: entries.map((entry) {
               return Material(

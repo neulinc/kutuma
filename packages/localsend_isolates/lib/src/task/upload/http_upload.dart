@@ -16,7 +16,8 @@ class HttpUploadService {
   /// to a peer other than the one the session was negotiated with. It is
   /// passed in rather than resolved here so that all files of one task share
   /// a connection.
-  Future<void> upload({
+  /// Returns the SHA-256 (lowercase hex) of the bytes that were sent.
+  Future<String?> upload({
     required RsHttpClient client,
     required Stream<List<int>>? stream,
     required String? path,
@@ -29,6 +30,7 @@ class HttpUploadService {
     required void Function(double progress) onSendProgress,
     required RsCancellationToken cancelToken,
   }) async {
+    String? sha256Sent;
     final (sink, receiver) = stream != null ? await createStream() : (null, null);
 
     final uploadFuture = client
@@ -52,6 +54,8 @@ class HttpUploadService {
           switch (event) {
             case RsUploadEvent_Progress(:final progress):
               onSendProgress(progress);
+            case RsUploadEvent_Sent(:final sha256):
+              sha256Sent = sha256;
             case RsUploadEvent_Failed(:final error):
               // Fails [uploadFuture] with the typed client error.
               throw error;
@@ -82,5 +86,6 @@ class HttpUploadService {
     }
 
     await uploadFuture;
+    return sha256Sent;
   }
 }

@@ -6,6 +6,7 @@ import 'package:localsend_isolates/constants.dart';
 import 'package:localsend_isolates/model/dto/multicast_dto.dart';
 import 'package:localsend_isolates/model/file_type.dart';
 import 'package:localsend_isolates/rust/api/model.dart' show FileDto;
+import 'package:localsend_isolates/rust/api/receipt.dart';
 import 'package:localsend_isolates/rust/api/server.dart';
 import 'package:localsend_isolates/src/isolate/child/main.dart';
 import 'package:localsend_isolates/src/isolate/child/sync_provider.dart';
@@ -118,6 +119,24 @@ class HttpServerCancelSessionTask implements BaseHttpServerTask {
   HttpServerCancelSessionTask({
     required this.sessionId,
   });
+}
+
+/// Answers a [HttpServerReceiptEvent] with this device's signed statement.
+/// `null` answers with an error.
+class HttpServerReceiptReplyTask implements BaseHttpServerTask {
+  final String sessionId;
+  final String? envelope;
+
+  HttpServerReceiptReplyTask({required this.sessionId, required this.envelope});
+}
+
+/// The sender of a session posted its signed receipt statement. It is already
+/// checked against the sender's certificate and the session.
+class HttpServerReceiptEvent extends HttpServerEvent {
+  final String sessionId;
+  final String envelope;
+
+  HttpServerReceiptEvent({required this.sessionId, required this.envelope});
 }
 
 /// Answers a pending [HttpServerWebPrepareDownloadEvent].
@@ -261,7 +280,12 @@ class HttpServerFileUploadResultEvent extends HttpServerEvent {
   /// `null` if the file has been saved successfully.
   final String? error;
 
+  /// SHA-256 of the file as read back from disk, for the transfer receipt.
+  /// `null` if it could not be read.
+  final String? sha256;
+
   HttpServerFileUploadResultEvent({
+    this.sha256,
     required this.sessionId,
     required this.fileId,
     required this.path,
@@ -509,6 +533,8 @@ Future<void> setupHttpServerIsolate(
                       emit: emit,
                     );
                   });
+                case RsServerEvent_Receipt(:final sessionId, :final envelope):
+                  emit(HttpServerReceiptEvent(sessionId: sessionId, envelope: envelope));
                 case RsServerEvent_SessionEnd(:final sessionId, :final reason):
                   if (holder.session?.config.sessionId == sessionId) {
                     holder.session = null;
@@ -586,6 +612,9 @@ Future<void> setupHttpServerIsolate(
             holder.session = null;
           }
           await ref.read(httpServerProvider).cancelSession(sessionId: cancelTask.sessionId);
+          return;
+        case HttpServerReceiptReplyTask replyTask:
+          await ref.read(httpServerProvider).respondReceipt(sessionId: replyTask.sessionId, envelope: replyTask.envelope);
           return;
         case HttpServerPrepareDownloadDecisionTask decisionTask:
           await ref
@@ -734,8 +763,22 @@ Future<void> _handleFileUpload({
     }
 
     _logger.info('Saved ${dartFile.fileName}.');
+
+    // Hash what is on disk now. A file that moved to the gallery or is only
+    // reachable through a content URI has no hash and is never "verified".
+    String? sha256;
+    final savedPath = target.path;
+    if (!shouldSaveToGallery && savedPath != null) {
+      try {
+        sha256 = await hashSavedFile(path: savedPath);
+      } catch (e) {
+        _logger.warning('Could not hash the saved file', e);
+      }
+    }
+
     emit(
       HttpServerFileUploadResultEvent(
+        sha256: sha256,
         sessionId: sessionId,
         fileId: fileId,
         path: filePath,

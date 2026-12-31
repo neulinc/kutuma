@@ -88,7 +88,10 @@ class HttpUploadFileProgressEvent extends HttpUploadEvent {
 
 /// The file has been uploaded successfully.
 class HttpUploadFileFinishedEvent extends HttpUploadEvent {
-  HttpUploadFileFinishedEvent({required super.fileId});
+  /// SHA-256 of the bytes that were sent, for the transfer receipt.
+  final String? sha256;
+
+  HttpUploadFileFinishedEvent({required super.fileId, this.sha256});
 }
 
 /// The upload of the file has failed. The next file is still uploaded.
@@ -160,13 +163,14 @@ Future<void> setupHttpUploadIsolate(
             final filePath = file.filePath;
             final isContentUri = filePath?.startsWith('content://') ?? false;
 
+            String? sha256;
             for (var attempt = 1; ; attempt++) {
               // The file descriptor is consumed by the upload, so a fresh one
               // is needed for every attempt.
               final fileDescriptor = isContentUri ? await getFileDescriptorAndroid(uri: filePath!) : null;
 
               try {
-                await ref
+                sha256 = await ref
                     .read(httpUploadProvider)
                     .upload(
                       client: client,
@@ -204,7 +208,7 @@ Future<void> setupHttpUploadIsolate(
             sendToMain(
               IsolateTaskStreamResult.event(
                 id: task.id,
-                data: HttpUploadFileFinishedEvent(fileId: file.fileId),
+                data: HttpUploadFileFinishedEvent(fileId: file.fileId, sha256: sha256),
               ),
             );
           } catch (e) {

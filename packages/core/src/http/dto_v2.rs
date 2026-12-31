@@ -108,6 +108,10 @@ pub struct PrepareUploadResponseDtoV2 {
     /// Map of file ID to file token.
     /// Only contains files that were accepted by the receiver.
     pub files: HashMap<String, String>,
+
+    /// Set by NeuSend receivers that exchange signed transfer receipts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub neusend_receipt: Option<u32>,
 }
 
 pub struct PrepareUploadResultV2 {

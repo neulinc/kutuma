@@ -285,6 +285,55 @@ impl LsHttpClientV2 {
         }
     }
 
+    /// NeuSend: exchanges signed receipt statements.
+    ///
+    /// POST /api/neusend/v1/receipt?sessionId=...
+    pub async fn post_receipt(
+        &self,
+        protocol: ProtocolType,
+        ip: &str,
+        port: u16,
+        session_id: &str,
+        body: String,
+    ) -> Result<String, ClientError> {
+        let url = TargetUrl {
+            version: ApiVersion::NeuSend,
+            protocol: protocol.as_str(),
+            host: ip.to_string(),
+            port,
+            path: "/receipt",
+            params: &[("sessionId", session_id)],
+        }
+        .to_string();
+
+        let request = async {
+            let mut res = self
+                .client
+                .post(&url)
+                .header("Content-Type", "application/json")
+                .body(body)
+                .send()
+                .await?;
+
+            if res.status() != StatusCode::OK {
+                return res.into_error().await;
+            }
+
+            let mut answer = Vec::new();
+            while let Some(chunk) = res.chunk().await? {
+                if answer.len() + chunk.len() > crate::receipt::MAX_ENVELOPE_BYTES {
+                    return Err(anyhow::anyhow!("The receipt answer is too large").into());
+                }
+                answer.extend_from_slice(&chunk);
+            }
+            String::from_utf8(answer).map_err(|e| anyhow::anyhow!(e).into())
+        };
+
+        tokio::time::timeout(std::time::Duration::from_secs(90), request)
+            .await
+            .map_err(|_| anyhow::anyhow!("The receipt request timed out"))?
+    }
+
     /// Cancels an ongoing file transfer session.
     ///
     /// POST /api/localsend/v2/cancel?sessionId=...
