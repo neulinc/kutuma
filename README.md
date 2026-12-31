@@ -22,6 +22,7 @@ Download the installer from the releases page of this repository and run it.
 
 - The installer is not code-signed yet, so Windows SmartScreen shows "Windows protected your PC".
   Choose **More info**, then **Run anyway**, if you downloaded it from this repository.
+- Smart App Control, a Windows 11 feature, may block the unsigned installer, with no "Run anyway" option.
 - On first start, allow NeuSend through the Windows firewall on private networks. Otherwise other devices cannot reach it.
 
 ## Build from source
