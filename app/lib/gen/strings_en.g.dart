@@ -2180,6 +2180,9 @@ class Translations$kutuma$update$en {
   /// en: 'Install and restart'
   String get install => 'Install and restart';
 
+  /// en: 'Available when the transfer is done'
+  String get installAfterTransfer => 'Available when the transfer is done';
+
   /// en: 'Install failed'
   String get installFailed => 'Install failed';
 }

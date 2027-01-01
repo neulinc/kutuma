@@ -9,7 +9,13 @@ import 'package:localsend_app/kutuma/update/update_backend.dart';
 import 'package:localsend_app/kutuma/update/update_controller.dart';
 import 'package:localsend_app/kutuma/update/update_line.dart';
 
-final _release = UpdateRelease(version: '0.1.1', url: Uri.parse('https://example.com'), size: 1, sha256: '');
+final _release = UpdateRelease(
+  version: '0.1.1',
+  url: Uri.parse('https://example.com'),
+  size: 1,
+  sha256: '',
+  signatureUrl: Uri.parse('https://example.com'),
+);
 
 class _FakeBackend implements UpdateBackend {
   late Completer<UpdateRelease?> checking;
@@ -31,21 +37,23 @@ class _FakeBackend implements UpdateBackend {
   }
 
   @override
-  Future<void> install(UpdateRelease release, File installer) async => installs++;
+  Future<void> install(UpdateRelease release, File installer, {required bool Function() isBusy}) async => installs++;
 }
 
 void main() {
   late _FakeBackend backend;
+  late bool transferRunning;
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(WidgetTester tester, {bool busy = false}) async {
     backend = _FakeBackend();
-    final controller = UpdateController(backend);
+    transferRunning = busy;
+    final controller = UpdateController(backend, isBusy: () => transferRunning);
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       TranslationProvider(
         child: MaterialApp(
           home: Scaffold(
-            body: UpdateLine(controller: controller, version: '0.1.0'),
+            body: UpdateLine(controller: controller, version: '0.1.0', busy: busy),
           ),
         ),
       ),
@@ -77,6 +85,34 @@ void main() {
     await tester.pump();
     await tap(tester, 'Install and restart');
     expect(backend.installs, 1);
+  });
+
+  Future<void> downloadUpdate(WidgetTester tester) async {
+    await tap(tester, 'Check for updates');
+    backend.checking.complete(_release);
+    await tester.pump();
+    await tap(tester, 'Update to v0.1.1');
+    backend.downloading.complete(File('installer.exe'));
+    await tester.pump();
+    await tester.pump();
+  }
+
+  testWidgets('installing is disabled while a transfer runs', (tester) async {
+    await pump(tester, busy: true);
+    await downloadUpdate(tester);
+
+    expect(find.byTooltip('Available when the transfer is done'), findsOneWidget);
+    await tester.tap(find.text('Install and restart'), warnIfMissed: false);
+    expect(backend.installs, 0);
+  });
+
+  testWidgets('does not install if a transfer started since the line was drawn', (tester) async {
+    await pump(tester);
+    await downloadUpdate(tester);
+    transferRunning = true;
+
+    await tap(tester, 'Install and restart');
+    expect(backend.installs, 0);
   });
 
   testWidgets('says "Up to date" and then returns to the normal line', (tester) async {

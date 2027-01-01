@@ -4,6 +4,9 @@
 #   powershell -ExecutionPolicy Bypass -File support\scripts\kutuma_installer.ps1
 #
 # The result is in app\build\installer\result. Nothing is signed or uploaded.
+# The parameters are only for test builds (an update test against a local server). Releases pass none.
+param([string[]]$FlutterArgs = @(), [string[]]$IsccArgs = @())
+
 $ErrorActionPreference = 'Stop'
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -26,7 +29,7 @@ $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory |
     Sort-Object { [version]$_.Parent.Parent.Name } | Select-Object -Last 1
 if (-not $crt) { throw 'The Visual C++ redistributable files were not found.' }
 
-& (Join-Path $PSScriptRoot 'kutuma_build_windows.ps1') -Release
+& (Join-Path $PSScriptRoot 'kutuma_build_windows.ps1') -Release -FlutterArgs $FlutterArgs
 if ($LASTEXITCODE -ne 0) { throw 'The app did not build.' }
 
 if (Test-Path $payload) { Remove-Item $payload -Recurse -Force }
@@ -49,5 +52,5 @@ try {
     Pop-Location
 }
 
-& $iscc (Join-Path $PSScriptRoot 'compile_windows_exe-inno.iss')
+& $iscc @IsccArgs (Join-Path $PSScriptRoot 'compile_windows_exe-inno.iss')
 exit $LASTEXITCODE

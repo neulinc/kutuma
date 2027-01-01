@@ -683,6 +683,7 @@
       "updateTo": "Update to v{version}",
       "downloadFailed": "Download failed",
       "install": "Install and restart",
+      "installAfterTransfer": "Available when the transfer is done",
       "installFailed": "Install failed"
     }
   }

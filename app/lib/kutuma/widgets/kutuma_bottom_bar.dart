@@ -2,8 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/kutuma/update/transfer_running.dart';
 import 'package:localsend_app/kutuma/update/update_controller.dart';
 import 'package:localsend_app/kutuma/update/update_line.dart';
+import 'package:localsend_app/provider/network/send_provider.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/provider/version_provider.dart';
@@ -19,6 +21,7 @@ class KutumaBottomBar extends StatelessWidget {
     final alias = context.watch(settingsProvider.select((s) => s.alias));
     final serverState = context.watch(serverProvider);
     final version = context.watch(versionProvider).maybeWhen(data: (v) => v.version, orElse: () => null);
+    final busy = isTransferRunning(context.watch(sendProvider), serverState);
     // Updates are installers for Windows.
     final canUpdate = !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
     final style = TextStyle(fontSize: 12.5, color: colors.mutedText);
@@ -50,7 +53,10 @@ class KutumaBottomBar extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               if (version != null)
-                if (canUpdate) UpdateLine(controller: context.read(updateControllerProvider), version: version) else Text('v$version', style: style),
+                if (canUpdate)
+                  UpdateLine(controller: context.read(updateControllerProvider), version: version, busy: busy)
+                else
+                  Text('v$version', style: style),
             ],
           ),
         ),

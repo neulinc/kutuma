@@ -5,6 +5,19 @@ pub fn verify_cert(cert: String, public_key: String) -> anyhow::Result<()> {
     localsend::crypto::cert::verify_cert_from_pem(cert, Some(&public_key))
 }
 
+/// Kutuma: fails unless the signature of a downloaded installer matches the update key.
+pub fn verify_update_signature(
+    public_key_der: Vec<u8>,
+    message: String,
+    signature: Vec<u8>,
+) -> anyhow::Result<()> {
+    localsend::crypto::update::verify_update_signature(
+        &public_key_der,
+        message.as_bytes(),
+        &signature,
+    )
+}
+
 pub fn generate_key_pair() -> anyhow::Result<KeyPair> {
     let signing_key = localsend::crypto::token::generate_key();
     let private_key = localsend::crypto::token::export_private_key(&signing_key)?;

@@ -11,7 +11,10 @@ class UpdateLine extends StatelessWidget {
   /// The running version, without build number.
   final String version;
 
-  const UpdateLine({required this.controller, required this.version});
+  /// While a transfer runs, installing is disabled.
+  final bool busy;
+
+  const UpdateLine({required this.controller, required this.version, required this.busy});
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +59,14 @@ class UpdateLine extends StatelessWidget {
           ],
         ),
         UpdateDownloadFailed(:final release) => _Link(t.kutuma.update.downloadFailed, style: muted, onTap: () => controller.download(release)),
+        UpdateReady() || UpdateInstallFailed() when busy => Tooltip(
+          message: t.kutuma.update.installAfterTransfer,
+          child: Semantics(
+            button: true,
+            enabled: false,
+            child: Text(t.kutuma.update.install, style: muted.copyWith(color: colors.mutedText.withValues(alpha: 0.5))),
+          ),
+        ),
         UpdateReady(:final release, :final installer) => _Link(
           t.kutuma.update.install,
           style: strong,

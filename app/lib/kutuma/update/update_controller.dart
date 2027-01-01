@@ -3,14 +3,19 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:localsend_app/kutuma/update/transfer_running.dart';
 import 'package:localsend_app/kutuma/update/update_backend.dart';
+import 'package:localsend_app/provider/network/send_provider.dart';
+import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:logging/logging.dart';
 import 'package:refena_flutter/refena_flutter.dart' show Provider;
 
 final _logger = Logger('Update');
 
 /// Kept outside of the widget, so that a download goes on when the window layout changes.
-final updateControllerProvider = Provider((ref) => UpdateController(GitHubUpdateBackend()));
+final updateControllerProvider = Provider(
+  (ref) => UpdateController(GitHubUpdateBackend(), isBusy: () => isTransferRunning(ref.read(sendProvider), ref.read(serverProvider))),
+);
 
 sealed class UpdateState {
   const UpdateState();
@@ -69,7 +74,10 @@ class UpdateController extends ChangeNotifier {
   final UpdateBackend backend;
   final Duration upToDateDuration;
 
-  UpdateController(this.backend, {this.upToDateDuration = const Duration(seconds: 4)});
+  /// Whether a transfer is running, which installing would cut off.
+  final bool Function() isBusy;
+
+  UpdateController(this.backend, {required this.isBusy, this.upToDateDuration = const Duration(seconds: 4)});
 
   UpdateState _state = const UpdateIdle();
   UpdateState get state => _state;
@@ -123,12 +131,14 @@ class UpdateController extends ChangeNotifier {
   }
 
   Future<void> install(UpdateRelease release, File installer) async {
-    if (_installing) {
+    if (_installing || isBusy()) {
       return;
     }
     _installing = true;
     try {
-      await backend.install(release, installer);
+      await backend.install(release, installer, isBusy: isBusy);
+    } on UpdateBusyException {
+      // Stays as it is; the line is disabled until the transfer is done.
     } on UpdateVerificationException catch (e, st) {
       _logger.warning('The installer changed after it was downloaded', e, st);
       _set(UpdateDownloadFailed(release));

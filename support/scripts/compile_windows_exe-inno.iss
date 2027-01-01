@@ -9,16 +9,24 @@
   #define ResultDir "..\..\app\build\installer\result"
 #endif
 
+; The name, version and ID can be set on the ISCC command line, for a test installation next to the real one.
+#ifndef MyAppName
 #define MyAppName "Kutuma"
+#endif
+#ifndef MyAppVersion
 #define MyAppVersion "0.2.0"
+#endif
 #define MyAppPublisher "Neulinc LLC"
 #define MyAppURL "https://neulinc.com/kutuma"
 #define MyAppExeName "kutuma.exe"
+#ifndef MyAppId
+#define MyAppId "{{2F4B9AB7-37F7-4C43-AF6F-A4A0581E6183}"
+#endif
 
 [Setup]
 ; NOTE: AppId identifies the application, so that an update replaces the installed version. Never change it,
 ; and never use LocalSend's: both must be installable next to each other.
-AppId={{2F4B9AB7-37F7-4C43-AF6F-A4A0581E6183}
+AppId={#MyAppId}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}

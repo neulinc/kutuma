@@ -77,7 +77,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.12.0';
 
   @override
-  int get rustContentHash => 1912697439;
+  int get rustContentHash => 1332629655;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'rust_lib_localsend_app',
@@ -348,6 +348,8 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<void> crateApiCryptoVerifyCert({required String cert, required String publicKey});
+
+  Future<void> crateApiCryptoVerifyUpdateSignature({required List<int> publicKeyDer, required String message, required List<int> signature});
 
   RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_Dart2RustStreamReceiver;
 
@@ -2409,6 +2411,33 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiCryptoVerifyCertConstMeta => const TaskConstMeta(
     debugName: 'verify_cert',
     argNames: ['cert', 'publicKey'],
+  );
+
+  @override
+  Future<void> crateApiCryptoVerifyUpdateSignature({required List<int> publicKeyDer, required String message, required List<int> signature}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_prim_u_8_loose(publicKeyDer, serializer);
+          sse_encode_String(message, serializer);
+          sse_encode_list_prim_u_8_loose(signature, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 66, port: port_);
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+        constMeta: kCrateApiCryptoVerifyUpdateSignatureConstMeta,
+        argValues: [publicKeyDer, message, signature],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCryptoVerifyUpdateSignatureConstMeta => const TaskConstMeta(
+    debugName: 'verify_update_signature',
+    argNames: ['publicKeyDer', 'message', 'signature'],
   );
 
   Future<void> Function(int, dynamic)

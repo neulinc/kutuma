@@ -8,7 +8,7 @@
 # deletes the previous outputs that are not in the new list. It compares the paths as case-sensitive text,
 # so after a build from C:\ a build from c:\ deletes files it needs, such as the C++ client wrapper.
 # This script always builds from the path as it is spelled on disk, with an upper case drive letter.
-param([switch]$Release)
+param([switch]$Release, [string[]]$FlutterArgs = @())
 
 $ErrorActionPreference = 'Stop'
 
@@ -40,7 +40,7 @@ try {
     [Environment]::CurrentDirectory = $app
     Write-Host "Building in $app ($mode)"
     $ErrorActionPreference = 'Continue'
-    & fvm flutter build windows $mode
+    & fvm flutter build windows $mode @FlutterArgs
     $code = $LASTEXITCODE
 } finally {
     Pop-Location
