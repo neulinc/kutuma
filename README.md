@@ -11,6 +11,8 @@ Version 0.3.0 is for Windows 10 and 11 (64-bit).
 - Receive with a confirmation, or save automatically from the devices you choose. A PIN can be required.
 - Send to devices without the app through a link opened in their browser.
 - Keep a history of sent and received files, with a receipt for each transfer (see below).
+- Continue an interrupted transfer where it stopped (see "Resuming").
+- Show the data moving between the two devices on the transfer screen, with the current speed.
 - Encrypts transfers with HTTPS by default.
 - Updates itself when you ask it to: **Check for updates** contacts GitHub, and nothing is checked before you click it.
 
@@ -33,11 +35,22 @@ When both devices run Kutuma 0.2.0 or later and encryption is on, both sign it.
 
 ## Resuming
 
-If a transfer between two PCs with Kutuma 0.3.0 or later breaks off (network, closed app, sleep, restart), open
-**History** on the sending PC and click **Resume**. Finished files are not sent again, and a half-sent file continues
-where it stopped. If a file changed since it was accepted,
-the receiving PC is asked to accept it again. Resume needs encryption. Until a file is complete and checked, it is named `.kutumapart`.
-Unfinished files are deleted after 7 days; you can discard them sooner in History.
+If a transfer breaks off (network, closed app, sleep, restart), open **History** on the sending PC and click
+**Resume**. Finished files are not sent again, and a half-sent file continues where it stopped.
+
+- The receiving PC is not asked again, unless a file changed since it was accepted. Declining leaves that file out
+  and deletes its unfinished copy.
+- Only the device that started a transfer can resume it.
+- Until a file is complete and checked, it is named `.kutumapart`. Existing files are never overwritten.
+- Unfinished files are deleted after 7 days; you can discard them sooner in History.
+
+Limits:
+
+- Both devices need Kutuma 0.3.0 or later. With LocalSend or an older Kutuma, transfers work without resume.
+- Encryption has to be on.
+- Desktop only: not Android or iOS.
+- Text messages, "receive via link" transfers and the command-line tool cannot resume.
+- Kutuma 0.2.0 cannot check the receipt of a resumed transfer.
 
 ## Install
 
