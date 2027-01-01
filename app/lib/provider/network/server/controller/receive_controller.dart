@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:localsend_app/kutuma/flow/session_flow.dart';
 import 'package:localsend_app/kutuma/receipts/receipt_recorder.dart';
 import 'package:localsend_app/kutuma/receipts/receipt_store.dart';
 import 'package:localsend_app/kutuma/resume/changed_dialog.dart';
@@ -357,6 +358,11 @@ class ReceiveController {
     for (final id in done.keys) {
       server.ref.notifier(fileTransferProvider).setProgress(sessionId: sessionId, fileId: id, progress: 1);
     }
+
+    resumedParts.addAll([
+      for (final resumed in event.files)
+        if (pending.containsKey(resumed.file.id) && resumed.offset > BigInt.zero) '$sessionId/${resumed.file.id}',
+    ]);
 
     // One History entry per transfer, also after a restart.
     final store = server.ref.notifier(receiptStoreProvider);

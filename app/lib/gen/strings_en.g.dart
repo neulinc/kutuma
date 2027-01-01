@@ -1015,6 +1015,7 @@ class Translations$kutuma$en {
   String visibleAs({required Object name}) => 'Visible as "${name}"';
 
   late final Translations$kutuma$resume$en resume = Translations$kutuma$resume$en.internal(_root);
+  late final Translations$kutuma$flow$en flow = Translations$kutuma$flow$en.internal(_root);
   late final Translations$kutuma$receipts$en receipts = Translations$kutuma$receipts$en.internal(_root);
   late final Translations$kutuma$update$en update = Translations$kutuma$update$en.internal(_root);
 }
@@ -2036,14 +2037,32 @@ class Translations$kutuma$resume$en {
   /// en: 'Decline'
   String get declineChanged => 'Decline';
 
-  /// en: 'Checking files…'
-  String get checkingFiles => 'Checking files…';
-
   /// en: 'Waiting for {name} to accept the changed files…'
   String waitingForAccept({required Object name}) => 'Waiting for ${name} to accept the changed files…';
 
   /// en: 'the other device did not accept the changed file, so it is not sent.'
   String get declined => 'the other device did not accept the changed file, so it is not sent.';
+}
+
+// Path: kutuma.flow
+class Translations$kutuma$flow$en {
+  Translations$kutuma$flow$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'This PC'
+  String get thisPc => 'This PC';
+
+  /// en: 'Verifying file…'
+  String get verifying => 'Verifying file…';
+
+  /// en: 'Stalled'
+  String get stalled => 'Stalled';
+
+  /// en: 'Not completed'
+  String get broken => 'Not completed';
 }
 
 // Path: kutuma.receipts

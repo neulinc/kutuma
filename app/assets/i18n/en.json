@@ -636,9 +636,14 @@
       "changedContent": "Changed. Same size ({size}), different content",
       "acceptChanged": "Accept",
       "declineChanged": "Decline",
-      "checkingFiles": "Checking files…",
       "waitingForAccept": "Waiting for {name} to accept the changed files…",
       "declined": "the other device did not accept the changed file, so it is not sent."
+    },
+    "flow": {
+      "thisPc": "This PC",
+      "verifying": "Verifying file…",
+      "stalled": "Stalled",
+      "broken": "Not completed"
     },
     "receipts": {
       "title": "Transfer receipt",

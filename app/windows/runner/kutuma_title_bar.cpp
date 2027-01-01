@@ -38,6 +38,13 @@ void RegisterTitleBarChannel(flutter::BinaryMessenger* messenger, HWND window) {
           messenger, "com.neulinc.kutuma/titlebar",
           &flutter::StandardMethodCodec::GetInstance());
   channel->SetMethodCallHandler([window](const auto& call, auto result) {
+    // Windows "Animation effects", which Flutter does not report.
+    if (call.method_name() == "animationsEnabled") {
+      BOOL enabled = TRUE;
+      SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &enabled, 0);
+      result->Success(flutter::EncodableValue(enabled != FALSE));
+      return;
+    }
     const auto* args = std::get_if<flutter::EncodableMap>(call.arguments());
     if (call.method_name() != "setColors" || !args) {
       result->NotImplemented();

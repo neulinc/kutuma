@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/kutuma/flow/session_flow.dart';
 import 'package:localsend_app/kutuma/receipts/receipt_recorder.dart';
 import 'package:localsend_app/kutuma/receipts/receipt_store.dart';
 import 'package:localsend_app/kutuma/resume/outgoing_store.dart';
@@ -248,6 +249,10 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     }
 
     _resumable[sessionId] = _Resumable(transfer.transferId, accepted: accepted, parts: parts);
+    resumedParts.addAll([
+      for (final MapEntry(:key, :value) in parts.entries)
+        if (value.offset > 0) '$sessionId/$key',
+    ]);
     state = state.updateSession(
       sessionId: sessionId,
       state: (_) => SendSessionState(

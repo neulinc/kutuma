@@ -2,10 +2,12 @@
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/kutuma/flow/transfer_flow.dart';
 import 'package:localsend_app/kutuma/receipts/receipt_text.dart';
 import 'package:localsend_app/kutuma/resume/outgoing_store.dart';
 import 'package:localsend_app/kutuma/resume/resume_provider.dart';
 import 'package:localsend_app/kutuma/widgets/kutuma_page.dart';
+import 'package:localsend_app/provider/animation_provider.dart';
 import 'package:localsend_app/provider/network/nearby_devices_provider.dart';
 import 'package:localsend_app/provider/network/send_provider.dart';
 import 'package:localsend_isolates/rust/api/cancel.dart' as rust_cancel;
@@ -126,8 +128,9 @@ class _ResumeSectionState extends State<ResumeSection> with Refena {
             for (final transfer in outgoing)
               _Row(
                 title: r.sending(name: visibleText(transfer.peerName)),
-                detail: _busy == transfer.transferId
-                    ? (_waiting ? r.waitingForAccept(name: visibleText(transfer.peerName)) : r.checkingFiles)
+                checking: _busy == transfer.transferId && !_waiting,
+                detail: _busy == transfer.transferId && _waiting
+                    ? r.waitingForAccept(name: visibleText(transfer.peerName))
                     : [
                         r.progressFiles(done: transfer.doneFiles, total: transfer.fileCount),
                         transfer.totalBytes.asReadableFileSize,
@@ -179,7 +182,10 @@ class _Row extends StatelessWidget {
   final String detail;
   final List<Widget> actions;
 
-  const _Row({required this.title, required this.detail, required this.actions});
+  /// The sources are being read: shown instead of [detail].
+  final bool checking;
+
+  const _Row({required this.title, required this.detail, required this.actions, this.checking = false});
 
   @override
   Widget build(BuildContext context) {
@@ -193,7 +199,10 @@ class _Row extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-                Text(detail, style: TextStyle(fontSize: 13, color: colors.mutedText)),
+                if (checking)
+                  VerifyingLabel(animate: context.ref.watch(animationProvider))
+                else
+                  Text(detail, style: TextStyle(fontSize: 13, color: colors.mutedText)),
               ],
             ),
           ),

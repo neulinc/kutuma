@@ -26,7 +26,7 @@ Reference images: `neusend-kit/design/`. Logo and icons: `neusend-kit/brand/`.
 | badge | #ebebe9 | #35343a |
 
 Cards: radius 14, 1px border, no shadow. Buttons: radius 10, height 44. Sidebar: 208 wide. Font: Segoe UI.
-Color appears only in the logo.
+Color appears only in the logo and, in the logo's blue (#0066ff), in the transfer animation.
 
 Sidebar: Send, Receive, PC Setup, History, Settings, About. PC Setup is hidden until 0.2.
 
