@@ -37,6 +37,9 @@ powershell -ExecutionPolicy Bypass -File support\scripts\kutuma_build_windows.ps
 powershell -ExecutionPolicy Bypass -File support\scripts\kutuma_installer.ps1
 ```
 
+A release is made with `support\scripts\kutuma_release.ps1`, which builds, signs and uploads the installer to a
+draft release; the script says what it needs.
+
 Use the build script instead of `fvm flutter build windows`; the script explains why.
 Tests run with `fvm flutter test` in `app/`.
 

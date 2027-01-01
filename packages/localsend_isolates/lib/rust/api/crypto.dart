@@ -15,6 +15,10 @@ part 'crypto.freezed.dart';
 Future<void> verifyCert({required String cert, required String publicKey}) =>
     RustLib.instance.api.crateApiCryptoVerifyCert(cert: cert, publicKey: publicKey);
 
+/// Kutuma: fails unless the signature of a downloaded installer matches the update key.
+Future<void> verifyUpdateSignature({required List<int> publicKeyDer, required String message, required List<int> signature}) =>
+    RustLib.instance.api.crateApiCryptoVerifyUpdateSignature(publicKeyDer: publicKeyDer, message: message, signature: signature);
+
 Future<KeyPair> generateKeyPair() => RustLib.instance.api.crateApiCryptoGenerateKeyPair();
 
 /// Generates a new device identity: an RSA-2048 key pair and a self-signed

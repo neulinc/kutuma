@@ -3,14 +3,16 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:localsend_app/kutuma/update/update_config.dart';
 import 'package:localsend_app/util/native/exit_helper.dart';
 import 'package:localsend_app/util/native/tray_helper.dart';
+import 'package:localsend_isolates/rust/api/crypto.dart' as rust_crypto;
 import 'package:logging/logging.dart';
 
 final _logger = Logger('Update');
 
-const _latestReleaseUrl = 'https://api.github.com/repos/neulinc/kutuma/releases/latest';
-const _downloadPrefix = 'https://github.com/neulinc/kutuma/releases/download/';
+/// An Ed25519 signature has this many bytes.
+const _signatureLength = 64;
 const _timeout = Duration(seconds: 30);
 const _tempPrefix = 'kutuma-update-';
 
@@ -23,7 +25,24 @@ class UpdateRelease {
   /// Lower case hex, as reported by GitHub for the release file.
   final String sha256;
 
-  const UpdateRelease({required this.version, required this.url, required this.size, required this.sha256});
+  /// The signature of the installer, made with the update key.
+  final Uri signatureUrl;
+
+  const UpdateRelease({required this.version, required this.url, required this.size, required this.sha256, required this.signatureUrl});
+
+  String get fileName => installerName(version);
+
+  /// What the update key signs. The name holds the version, so an old installer cannot be offered as a newer one.
+  String get signedMessage => 'kutuma-update-v1\n$fileName\n$size\n$sha256\n';
+}
+
+String installerName(String version) => 'Kutuma-$version-windows-x86-64-setup.exe';
+
+/// Fails unless [signature] is the signature of [message] made with the private key of [publicKey].
+typedef SignatureVerifier = Future<void> Function(List<int> publicKey, String message, List<int> signature);
+
+Future<void> _verifyWithRust(List<int> publicKey, String message, List<int> signature) async {
+  await rust_crypto.verifyUpdateSignature(publicKeyDer: publicKey, message: message, signature: signature);
 }
 
 abstract class UpdateBackend {
@@ -33,8 +52,9 @@ abstract class UpdateBackend {
   /// Returns the installer. Throws if it could not be downloaded or is not the file of the release.
   Future<File> download(UpdateRelease release, void Function(double progress) onProgress);
 
-  /// Starts the installer and quits the app. Throws if the installer could not be started.
-  Future<void> install(UpdateRelease release, File installer);
+  /// Starts the installer and quits the app. Throws if the installer could not be started, and an
+  /// [UpdateBusyException] if [isBusy] says that quitting would cut off a transfer.
+  Future<void> install(UpdateRelease release, File installer, {required bool Function() isBusy});
 }
 
 /// Whether [a] is a higher version than [b]. Both are "major.minor.patch".
@@ -57,34 +77,41 @@ List<int> _parseVersion(String version) {
   return [for (var i = 1; i <= 3; i++) int.parse(match.group(i)!)];
 }
 
-/// Reads GitHub's "latest release" answer. A newer release without a verifiable installer is an error.
-UpdateRelease? parseRelease(Map<String, dynamic> json, {required String currentVersion, String downloadPrefix = _downloadPrefix}) {
+/// Reads GitHub's "latest release" answer. A newer release without a verifiable and signed installer is an error.
+UpdateRelease? parseRelease(Map<String, dynamic> json, {required String currentVersion, required String downloadPrefix}) {
   final tag = json['tag_name'] as String;
   final version = tag.startsWith('v') ? tag.substring(1) : tag;
   if (!isNewerVersion(version, currentVersion)) {
     return null;
   }
 
-  final name = 'Kutuma-$version-windows-x86-64-setup.exe';
+  final name = installerName(version);
   final assets = (json['assets'] as List).cast<Map<String, dynamic>>();
-  final asset = assets.firstWhere((a) => a['name'] == name, orElse: () => throw FormatException('Release $tag has no $name'));
+  Map<String, dynamic> find(String file) =>
+      assets.firstWhere((a) => a['name'] == file, orElse: () => throw FormatException('Release $tag has no $file'));
+  final asset = find(name);
+  final signatureUrl = find('$name.sig')['browser_download_url'] as String;
   final url = asset['browser_download_url'] as String;
   final digest = RegExp(r'^sha256:([0-9a-f]{64})$').firstMatch((asset['digest'] as String?) ?? '');
   final size = asset['size'] as int;
 
-  if (!url.startsWith(downloadPrefix) || digest == null || size <= 0) {
+  if (!url.startsWith(downloadPrefix) || !signatureUrl.startsWith(downloadPrefix) || digest == null || size <= 0) {
     throw FormatException('Release $tag has no verifiable installer');
   }
 
-  return UpdateRelease(version: version, url: Uri.parse(url), size: size, sha256: digest.group(1)!);
+  return UpdateRelease(version: version, url: Uri.parse(url), size: size, sha256: digest.group(1)!, signatureUrl: Uri.parse(signatureUrl));
 }
 
 class GitHubUpdateBackend implements UpdateBackend {
   final Uri latestReleaseUrl;
   final String downloadPrefix;
+  final List<int> publicKey;
+  final SignatureVerifier verifySignature;
 
-  GitHubUpdateBackend({Uri? latestReleaseUrl, this.downloadPrefix = _downloadPrefix})
-    : latestReleaseUrl = latestReleaseUrl ?? Uri.parse(_latestReleaseUrl);
+  GitHubUpdateBackend({Uri? latestReleaseUrl, String? downloadPrefix, List<int>? publicKey, this.verifySignature = _verifyWithRust})
+    : latestReleaseUrl = latestReleaseUrl ?? updateFeedUrl,
+      downloadPrefix = downloadPrefix ?? updateDownloadPrefix,
+      publicKey = publicKey ?? base64Decode(updatePublicKey);
 
   @override
   Future<UpdateRelease?> check(String currentVersion) async {
@@ -110,7 +137,7 @@ class GitHubUpdateBackend implements UpdateBackend {
   Future<File> download(UpdateRelease release, void Function(double progress) onProgress) async {
     await _deleteOldDownloads();
     final directory = await Directory.systemTemp.createTemp(_tempPrefix);
-    final file = File('${directory.path}${Platform.pathSeparator}Kutuma-${release.version}-windows-x86-64-setup.exe');
+    final file = File('${directory.path}${Platform.pathSeparator}${release.fileName}');
     final client = _client();
     try {
       final response = await _get(client, release.url);
@@ -135,6 +162,8 @@ class GitHubUpdateBackend implements UpdateBackend {
         await sink.close();
       }
 
+      // Kept next to the installer, to be checked again before it runs.
+      await _signatureFile(file).writeAsBytes(await _downloadSignature(client, release));
       await _verify(release, file);
       return file;
     } catch (_) {
@@ -146,9 +175,13 @@ class GitHubUpdateBackend implements UpdateBackend {
   }
 
   @override
-  Future<void> install(UpdateRelease release, File installer) async {
+  Future<void> install(UpdateRelease release, File installer, {required bool Function() isBusy}) async {
     // The file has been waiting on disk since it was verified.
     await _verify(release, installer);
+    // A transfer may have started during the check.
+    if (isBusy()) {
+      throw const UpdateBusyException();
+    }
     await Process.start(
       installer.path,
       // /RELAUNCH is read by the installer script, which then starts the new version.
@@ -157,6 +190,23 @@ class GitHubUpdateBackend implements UpdateBackend {
     );
     await destroyTray();
     await exitApp();
+  }
+
+  File _signatureFile(File installer) => File('${installer.path}.sig');
+
+  Future<List<int>> _downloadSignature(HttpClient client, UpdateRelease release) async {
+    final response = await _get(client, release.signatureUrl);
+    if (response.statusCode != HttpStatus.ok) {
+      throw HttpException('Status ${response.statusCode}', uri: release.signatureUrl);
+    }
+    final bytes = <int>[];
+    await for (final chunk in response.timeout(_timeout)) {
+      bytes.addAll(chunk);
+      if (bytes.length > _signatureLength) {
+        throw const UpdateVerificationException();
+      }
+    }
+    return bytes;
   }
 
   HttpClient _client() => HttpClient()
@@ -175,6 +225,12 @@ class GitHubUpdateBackend implements UpdateBackend {
     final length = await file.length();
     final digest = await sha256.bind(file.openRead()).first;
     if (length != release.size || digest.toString() != release.sha256) {
+      throw const UpdateVerificationException();
+    }
+    try {
+      await verifySignature(publicKey, release.signedMessage, await _signatureFile(file).readAsBytes());
+    } catch (e) {
+      _logger.warning('The signature of the installer does not verify', e);
       throw const UpdateVerificationException();
     }
   }
@@ -206,5 +262,10 @@ class UpdateVerificationException implements Exception {
   const UpdateVerificationException();
 
   @override
-  String toString() => 'The downloaded installer does not match the release';
+  String toString() => 'The downloaded installer does not match the release or its signature';
+}
+
+/// A transfer is running, so the app must not quit now.
+class UpdateBusyException implements Exception {
+  const UpdateBusyException();
 }
