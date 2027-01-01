@@ -1,6 +1,8 @@
 ## 0.3.0
 
 - feat: an interrupted transfer continues where it stopped, from History on the sending PC
+- feat: a file that changed since it was accepted is only sent after the receiver accepts it again
+- note: Kutuma 0.2.0 cannot check the receipt of a resumed transfer
 
 ## 0.2.0
 

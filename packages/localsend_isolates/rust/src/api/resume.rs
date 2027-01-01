@@ -17,20 +17,22 @@ pub struct RsUnfinishedTransfer {
 pub fn list_unfinished_incoming(dir: String) -> Vec<RsUnfinishedTransfer> {
     resume::list(std::path::Path::new(&dir))
         .into_iter()
-        .filter(|r| r.files.values().any(|f| !f.done))
-        .map(|r| RsUnfinishedTransfer {
-            total_files: r.files.len() as u32,
-            done_files: r.files.values().filter(|f| f.done).count() as u32,
-            total_bytes: r.files.values().map(|f| f.size).sum(),
-            received_bytes: r
-                .files
-                .values()
-                .map(|f| if f.done { f.size } else { f.offset })
-                .sum(),
-            transfer_id: r.transfer_id,
-            peer_id: r.peer_id,
-            peer_alias: r.peer_alias,
-            updated_at: r.updated_at,
+        .filter(|r| r.files.values().any(|f| !f.done && !f.declined))
+        .map(|r| {
+            // Declined files are no longer part of the transfer.
+            let files = || r.files.values().filter(|f| !f.declined);
+            RsUnfinishedTransfer {
+                total_files: files().count() as u32,
+                done_files: files().filter(|f| f.done).count() as u32,
+                total_bytes: files().map(|f| f.size).sum(),
+                received_bytes: files()
+                    .map(|f| if f.done { f.size } else { f.offset })
+                    .sum(),
+                transfer_id: r.transfer_id,
+                peer_id: r.peer_id,
+                peer_alias: r.peer_alias,
+                updated_at: r.updated_at,
+            }
         })
         .collect()
 }

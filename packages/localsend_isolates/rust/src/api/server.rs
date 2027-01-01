@@ -142,6 +142,10 @@ pub struct RsResumeFile {
     pub sha256: Option<String>,
     pub offset: u64,
     pub restart_reason: Option<String>,
+    /// Set if the source changed since it was accepted: the size accepted then. Needs a new decision.
+    pub old_size: Option<u64>,
+    /// Changed and not accepted in an earlier session.
+    pub declined: bool,
 }
 
 impl From<ResumeFileV2> for RsResumeFile {
@@ -153,6 +157,8 @@ impl From<ResumeFileV2> for RsResumeFile {
             sha256: file.sha256,
             offset: file.offset,
             restart_reason: file.restart_reason,
+            old_size: file.old_size,
+            declined: file.declined,
         }
     }
 }

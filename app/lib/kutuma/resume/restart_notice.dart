@@ -11,6 +11,7 @@ String restartReasonText(String reason) {
     'partialAltered' => r.partialAltered,
     'partialMissing' => r.partialMissing,
     'sourceMissing' => r.sourceMissing,
+    'declined' => r.declined,
     _ => reason,
   };
 }

@@ -197,6 +197,18 @@ class ReceiptRecorder {
   Future<void> restore({required String sessionId, required String fileId, String? sha256, String? path}) =>
       fileResult(sessionId: sessionId, fileId: fileId, success: true, sha256: sha256, path: path);
 
+  /// For a resumed transfer with nothing left to wait for, e.g. because every remaining file was declined.
+  Future<void> settleIfReported(String sessionId) async {
+    final transfer = _transfers[sessionId];
+    if (transfer == null || !transfer.allReported) {
+      return;
+    }
+    _settle(transfer);
+    if (!transfer.outgoing) {
+      await _write(transfer);
+    }
+  }
+
   Future<void> cancel(String sessionId) async {
     final transfer = _transfers[sessionId];
     if (transfer == null || transfer.allReported) {

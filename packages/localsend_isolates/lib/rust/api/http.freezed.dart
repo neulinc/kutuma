@@ -704,11 +704,11 @@ return failed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( double progress)?  progress,TResult Function( String sha256,  String? restarted)?  sent,TResult Function( RsHttpClientError error)?  failed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( double progress)?  progress,TResult Function( String sha256)?  sent,TResult Function( RsHttpClientError error)?  failed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case RsResumableUploadEvent_Progress() when progress != null:
 return progress(_that.progress);case RsResumableUploadEvent_Sent() when sent != null:
-return sent(_that.sha256,_that.restarted);case RsResumableUploadEvent_Failed() when failed != null:
+return sent(_that.sha256);case RsResumableUploadEvent_Failed() when failed != null:
 return failed(_that.error);case _:
   return orElse();
 
@@ -727,11 +727,11 @@ return failed(_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( double progress)  progress,required TResult Function( String sha256,  String? restarted)  sent,required TResult Function( RsHttpClientError error)  failed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( double progress)  progress,required TResult Function( String sha256)  sent,required TResult Function( RsHttpClientError error)  failed,}) {final _that = this;
 switch (_that) {
 case RsResumableUploadEvent_Progress():
 return progress(_that.progress);case RsResumableUploadEvent_Sent():
-return sent(_that.sha256,_that.restarted);case RsResumableUploadEvent_Failed():
+return sent(_that.sha256);case RsResumableUploadEvent_Failed():
 return failed(_that.error);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -746,11 +746,11 @@ return failed(_that.error);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( double progress)?  progress,TResult? Function( String sha256,  String? restarted)?  sent,TResult? Function( RsHttpClientError error)?  failed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( double progress)?  progress,TResult? Function( String sha256)?  sent,TResult? Function( RsHttpClientError error)?  failed,}) {final _that = this;
 switch (_that) {
 case RsResumableUploadEvent_Progress() when progress != null:
 return progress(_that.progress);case RsResumableUploadEvent_Sent() when sent != null:
-return sent(_that.sha256,_that.restarted);case RsResumableUploadEvent_Failed() when failed != null:
+return sent(_that.sha256);case RsResumableUploadEvent_Failed() when failed != null:
 return failed(_that.error);case _:
   return null;
 
@@ -829,11 +829,10 @@ as double,
 
 
 class RsResumableUploadEvent_Sent extends RsResumableUploadEvent {
-  const RsResumableUploadEvent_Sent({required this.sha256, this.restarted}): super._();
+  const RsResumableUploadEvent_Sent({required this.sha256}): super._();
   
 
  final  String sha256;
- final  String? restarted;
 
 /// Create a copy of RsResumableUploadEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -845,16 +844,16 @@ $RsResumableUploadEvent_SentCopyWith<RsResumableUploadEvent_Sent> get copyWith =
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsResumableUploadEvent_Sent&&(identical(other.sha256, sha256) || other.sha256 == sha256)&&(identical(other.restarted, restarted) || other.restarted == restarted));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsResumableUploadEvent_Sent&&(identical(other.sha256, sha256) || other.sha256 == sha256));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sha256,restarted);
+int get hashCode => Object.hash(runtimeType,sha256);
 
 @override
 String toString() {
-  return 'RsResumableUploadEvent.sent(sha256: $sha256, restarted: $restarted)';
+  return 'RsResumableUploadEvent.sent(sha256: $sha256)';
 }
 
 
@@ -865,7 +864,7 @@ abstract mixin class $RsResumableUploadEvent_SentCopyWith<$Res> implements $RsRe
   factory $RsResumableUploadEvent_SentCopyWith(RsResumableUploadEvent_Sent value, $Res Function(RsResumableUploadEvent_Sent) _then) = _$RsResumableUploadEvent_SentCopyWithImpl;
 @useResult
 $Res call({
- String sha256, String? restarted
+ String sha256
 });
 
 
@@ -882,11 +881,10 @@ class _$RsResumableUploadEvent_SentCopyWithImpl<$Res>
 
 /// Create a copy of RsResumableUploadEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? sha256 = null,Object? restarted = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? sha256 = null,}) {
   return _then(RsResumableUploadEvent_Sent(
 sha256: null == sha256 ? _self.sha256 : sha256 // ignore: cast_nullable_to_non_nullable
-as String,restarted: freezed == restarted ? _self.restarted : restarted // ignore: cast_nullable_to_non_nullable
-as String?,
+as String,
   ));
 }
 

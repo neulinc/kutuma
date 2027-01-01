@@ -56,15 +56,45 @@ void main() {
       expect(temp.listSync(recursive: true), isEmpty);
     });
 
-    test('notice a changed or deleted source', () async {
+    test('notice a changed or deleted source by its content', () async {
       final source = File('${temp.path}/a.bin')..writeAsStringSync('abc');
       final modified = source.statSync().modified.millisecondsSinceEpoch;
+      Future<String> hash(String path) async => File(path).readAsStringSync();
+      OutgoingFile accepted({String? sha256, int? at}) => OutgoingFile(
+        id: '1',
+        name: 'a.bin',
+        path: source.path,
+        size: 3,
+        modified: at ?? modified,
+        fileType: 'other',
+        acceptedSha256: sha256,
+      );
 
-      expect(await sourceUnchanged(file(source.path, modified: modified)), true);
-      expect(await sourceUnchanged(file(source.path, modified: modified - 5000)), false);
-      expect(await sourceUnchanged(file(source.path, size: 4, modified: modified)), false);
+      // Only touched: the same content needs no new Accept.
+      expect((await checkSource(accepted(sha256: 'abc', at: modified - 5000), hash))!.changed, false);
+      // Same size and time, other content.
+      expect((await checkSource(accepted(sha256: 'abd'), hash))!.changed, true);
+      // Nothing to compare the content with.
+      expect((await checkSource(accepted(), hash))!.changed, false);
+      expect((await checkSource(accepted(at: modified - 5000), hash))!.changed, true);
+
+      source.writeAsStringSync('abcd');
+      final grown = await checkSource(accepted(sha256: 'abc'), hash);
+      expect((grown!.changed, grown.size, grown.sha256), (true, 4, 'abcd'));
       source.deleteSync();
-      expect(await sourceUnchanged(file(source.path, modified: modified)), null);
+      expect(await checkSource(accepted(), hash), null);
+    });
+
+    test('remember a declined file, which no longer counts', () async {
+      final store = OutgoingStore(Directory('${temp.path}/out'));
+      final declined = file('x', size: 7).declinedAt(9);
+      final other = OutgoingFile(id: '2', name: 'b', path: 'y', size: 5, modified: null, fileType: 'other');
+      await store.put(OutgoingTransfer(transferId: 'abc', peerId: 'B', peerName: 'P', updatedAt: DateTime.now(), files: [declined, other]));
+
+      final loaded = (await store.load()).single;
+      expect((loaded.files.first.declined, loaded.files.first.size), (true, 9));
+      expect((loaded.fileCount, loaded.totalBytes, loaded.complete), (1, 5, false));
+      expect(loaded.withFile(other.finished('s'), DateTime.now()).complete, true);
     });
   });
 
@@ -77,7 +107,7 @@ void main() {
       recorder = ReceiptRecorder(signer: _Signer.new, save: (receipt) async => saved.add(receipt));
     });
 
-    void begin(String sessionId, {String? transferId, bool resumed = false, String? localId}) => recorder.begin(
+    void begin(String sessionId, {String? transferId, bool resumed = false, String? localId, Set<String> declined = const {}}) => recorder.begin(
       sessionId: sessionId,
       transferId: transferId,
       resumed: resumed,
@@ -89,8 +119,8 @@ void main() {
       peerName: 'Peer',
       encrypted: true,
       files: [
-        RecordedFile(id: '1', name: 'a.bin', size: 1, accepted: true),
-        RecordedFile(id: '2', name: 'b.bin', size: 2, accepted: true),
+        RecordedFile(id: '1', name: 'a.bin', size: 1, accepted: !declined.contains('1')),
+        RecordedFile(id: '2', name: 'b.bin', size: 2, accepted: !declined.contains('2')),
       ],
     );
 
@@ -121,6 +151,23 @@ void main() {
       await recorder.restore(sessionId: 'second', fileId: '1', sha256: 'a' * 64);
       await recorder.cancel('second');
       expect(saved.single.id, 'stored');
+    });
+
+    test('lists a declined file as not accepted', () async {
+      begin('second', transferId: 'first', resumed: true, declined: {'2'});
+      await recorder.restore(sessionId: 'second', fileId: '1', sha256: 'a' * 64);
+
+      final last = statement(saved.last);
+      expect([for (final f in last['files'] as List) (f as Map)['status']], ['done', 'notAccepted']);
+      expect(last['result'], 'partial');
+    });
+
+    test('is written and countersigned when every remaining file was declined', () async {
+      begin('second', transferId: 'first', resumed: true, declined: {'1', '2'});
+      await recorder.settleIfReported('second');
+      expect([for (final f in statement(saved.single)['files'] as List) (f as Map)['status']], ['notAccepted', 'notAccepted']);
+      // Without waiting for results that will never come.
+      expect(await recorder.onSenderStatement('second', '{}').timeout(const Duration(seconds: 2)), isNotNull);
     });
 
     test('is not overwritten by the attempt it replaced', () async {

@@ -228,7 +228,7 @@ abstract class RustLibApi extends BaseApi {
     required String path,
     required BigInt offset,
     String? prefixSha256,
-    required bool sourceChanged,
+    String? sha256,
     required BigInt contentLength,
     required RsCancellationToken cancelToken,
   });
@@ -1211,7 +1211,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required String path,
     required BigInt offset,
     String? prefixSha256,
-    required bool sourceChanged,
+    String? sha256,
     required BigInt contentLength,
     required RsCancellationToken cancelToken,
   }) {
@@ -1232,7 +1232,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             sse_encode_String(path, serializer);
             sse_encode_u_64(offset, serializer);
             sse_encode_opt_String(prefixSha256, serializer);
-            sse_encode_bool(sourceChanged, serializer);
+            sse_encode_opt_String(sha256, serializer);
             sse_encode_u_64(contentLength, serializer);
             sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerRsCancellationToken(cancelToken, serializer);
             pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 23, port: port_);
@@ -1242,22 +1242,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             decodeErrorData: null,
           ),
           constMeta: kCrateApiHttpRsHttpClientUploadResumableConstMeta,
-          argValues: [
-            that,
-            sink,
-            protocol,
-            ip,
-            port,
-            sessionId,
-            fileId,
-            token,
-            path,
-            offset,
-            prefixSha256,
-            sourceChanged,
-            contentLength,
-            cancelToken,
-          ],
+          argValues: [that, sink, protocol, ip, port, sessionId, fileId, token, path, offset, prefixSha256, sha256, contentLength, cancelToken],
           apiImpl: this,
         ),
       ),
@@ -1279,7 +1264,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       'path',
       'offset',
       'prefixSha256',
-      'sourceChanged',
+      'sha256',
       'contentLength',
       'cancelToken',
     ],
@@ -3969,7 +3954,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 1:
         return RsResumableUploadEvent_Sent(
           sha256: dco_decode_String(raw[1]),
-          restarted: dco_decode_opt_String(raw[2]),
         );
       case 2:
         return RsResumableUploadEvent_Failed(
@@ -3996,7 +3980,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   RsResumeFile dco_decode_rs_resume_file(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6) throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 8) throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
     return RsResumeFile(
       file: dco_decode_file_dto(arr[0]),
       done: dco_decode_bool(arr[1]),
@@ -4004,6 +3988,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       sha256: dco_decode_opt_String(arr[3]),
       offset: dco_decode_u_64(arr[4]),
       restartReason: dco_decode_opt_String(arr[5]),
+      oldSize: dco_decode_opt_box_autoadd_u_64(arr[6]),
+      declined: dco_decode_bool(arr[7]),
     );
   }
 
@@ -4011,10 +3997,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   RsResumeSource dco_decode_rs_resume_source(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    if (arr.length != 3) throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
     return RsResumeSource(
       id: dco_decode_String(arr[0]),
       size: dco_decode_u_64(arr[1]),
+      changed: dco_decode_bool(arr[2]),
     );
   }
 
@@ -4022,14 +4009,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   RsResumeState dco_decode_rs_resume_state(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6) throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 7) throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return RsResumeState(
       id: dco_decode_String(arr[0]),
       done: dco_decode_bool(arr[1]),
-      token: dco_decode_opt_String(arr[2]),
-      offset: dco_decode_u_64(arr[3]),
-      prefixSha256: dco_decode_opt_String(arr[4]),
-      restartReason: dco_decode_opt_String(arr[5]),
+      declined: dco_decode_bool(arr[2]),
+      token: dco_decode_opt_String(arr[3]),
+      offset: dco_decode_u_64(arr[4]),
+      prefixSha256: dco_decode_opt_String(arr[5]),
+      restartReason: dco_decode_opt_String(arr[6]),
     );
   }
 
@@ -5645,8 +5633,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         return RsResumableUploadEvent_Progress(progress: var_progress);
       case 1:
         var var_sha256 = sse_decode_String(deserializer);
-        var var_restarted = sse_decode_opt_String(deserializer);
-        return RsResumableUploadEvent_Sent(sha256: var_sha256, restarted: var_restarted);
+        return RsResumableUploadEvent_Sent(sha256: var_sha256);
       case 2:
         var var_error = sse_decode_box_autoadd_rs_http_client_error(deserializer);
         return RsResumableUploadEvent_Failed(error: var_error);
@@ -5673,7 +5660,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_sha256 = sse_decode_opt_String(deserializer);
     var var_offset = sse_decode_u_64(deserializer);
     var var_restartReason = sse_decode_opt_String(deserializer);
-    return RsResumeFile(file: var_file, done: var_done, path: var_path, sha256: var_sha256, offset: var_offset, restartReason: var_restartReason);
+    var var_oldSize = sse_decode_opt_box_autoadd_u_64(deserializer);
+    var var_declined = sse_decode_bool(deserializer);
+    return RsResumeFile(
+      file: var_file,
+      done: var_done,
+      path: var_path,
+      sha256: var_sha256,
+      offset: var_offset,
+      restartReason: var_restartReason,
+      oldSize: var_oldSize,
+      declined: var_declined,
+    );
   }
 
   @protected
@@ -5681,7 +5679,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
     var var_size = sse_decode_u_64(deserializer);
-    return RsResumeSource(id: var_id, size: var_size);
+    var var_changed = sse_decode_bool(deserializer);
+    return RsResumeSource(id: var_id, size: var_size, changed: var_changed);
   }
 
   @protected
@@ -5689,6 +5688,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
     var var_done = sse_decode_bool(deserializer);
+    var var_declined = sse_decode_bool(deserializer);
     var var_token = sse_decode_opt_String(deserializer);
     var var_offset = sse_decode_u_64(deserializer);
     var var_prefixSha256 = sse_decode_opt_String(deserializer);
@@ -5696,6 +5696,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return RsResumeState(
       id: var_id,
       done: var_done,
+      declined: var_declined,
       token: var_token,
       offset: var_offset,
       prefixSha256: var_prefixSha256,
@@ -7319,10 +7320,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case RsResumableUploadEvent_Progress(progress: final progress):
         sse_encode_i_32(0, serializer);
         sse_encode_f_64(progress, serializer);
-      case RsResumableUploadEvent_Sent(sha256: final sha256, restarted: final restarted):
+      case RsResumableUploadEvent_Sent(sha256: final sha256):
         sse_encode_i_32(1, serializer);
         sse_encode_String(sha256, serializer);
-        sse_encode_opt_String(restarted, serializer);
       case RsResumableUploadEvent_Failed(error: final error):
         sse_encode_i_32(2, serializer);
         sse_encode_box_autoadd_rs_http_client_error(error, serializer);
@@ -7346,6 +7346,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.sha256, serializer);
     sse_encode_u_64(self.offset, serializer);
     sse_encode_opt_String(self.restartReason, serializer);
+    sse_encode_opt_box_autoadd_u_64(self.oldSize, serializer);
+    sse_encode_bool(self.declined, serializer);
   }
 
   @protected
@@ -7353,6 +7355,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
     sse_encode_u_64(self.size, serializer);
+    sse_encode_bool(self.changed, serializer);
   }
 
   @protected
@@ -7360,6 +7363,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.id, serializer);
     sse_encode_bool(self.done, serializer);
+    sse_encode_bool(self.declined, serializer);
     sse_encode_opt_String(self.token, serializer);
     sse_encode_u_64(self.offset, serializer);
     sse_encode_opt_String(self.prefixSha256, serializer);
@@ -8039,7 +8043,7 @@ class RsHttpClientImpl extends RustOpaque implements RsHttpClient {
     required String path,
     required BigInt offset,
     String? prefixSha256,
-    required bool sourceChanged,
+    String? sha256,
     required BigInt contentLength,
     required RsCancellationToken cancelToken,
   }) => RustLib.instance.api.crateApiHttpRsHttpClientUploadResumable(
@@ -8053,7 +8057,7 @@ class RsHttpClientImpl extends RustOpaque implements RsHttpClient {
     path: path,
     offset: offset,
     prefixSha256: prefixSha256,
-    sourceChanged: sourceChanged,
+    sha256: sha256,
     contentLength: contentLength,
     cancelToken: cancelToken,
   );

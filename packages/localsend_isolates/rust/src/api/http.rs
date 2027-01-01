@@ -182,6 +182,7 @@ impl RsHttpClient {
                 .map(|f| ResumeRequestFileDto {
                     id: f.id,
                     size: f.size,
+                    changed: f.changed,
                 })
                 .collect(),
         };
@@ -199,6 +200,7 @@ impl RsHttpClient {
                 .map(|(id, state)| RsResumeState {
                     id,
                     done: state.done,
+                    declined: state.declined,
                     token: state.token,
                     offset: state.offset,
                     prefix_sha256: state.prefix_sha256,
@@ -221,7 +223,7 @@ impl RsHttpClient {
         path: String,
         offset: u64,
         prefix_sha256: Option<String>,
-        source_changed: bool,
+        sha256: Option<String>,
         content_length: u64,
         cancel_token: &RsCancellationToken,
     ) {
@@ -253,7 +255,7 @@ impl RsHttpClient {
                     path: std::path::Path::new(&path),
                     offset,
                     prefix_sha256: prefix_sha256.as_deref(),
-                    source_changed,
+                    sha256: sha256.as_deref(),
                 },
                 progress,
                 cancel_token.inner.clone(),
@@ -262,7 +264,6 @@ impl RsHttpClient {
         let _ = sink.add(match result {
             Ok(sent) => RsResumableUploadEvent::Sent {
                 sha256: sent.sha256,
-                restarted: sent.restarted.map(str::to_string),
             },
             Err(error) => RsResumableUploadEvent::Failed {
                 error: error.into(),
@@ -335,6 +336,8 @@ fn resolve_file_content(
 pub struct RsResumeSource {
     pub id: String,
     pub size: u64,
+    /// Not what the receiver accepted: it has to accept the file again.
+    pub changed: bool,
 }
 
 pub struct RsResumeAnswer {
@@ -346,6 +349,8 @@ pub struct RsResumeAnswer {
 pub struct RsResumeState {
     pub id: String,
     pub done: bool,
+    /// The changed file was not accepted: it is no longer part of the transfer.
+    pub declined: bool,
     pub token: Option<String>,
     pub offset: u64,
     pub prefix_sha256: Option<String>,
@@ -355,7 +360,7 @@ pub struct RsResumeState {
 #[derive(Clone)]
 pub enum RsResumableUploadEvent {
     Progress { progress: f64 },
-    Sent { sha256: String, restarted: Option<String> },
+    Sent { sha256: String },
     Failed { error: RsHttpClientError },
 }
 

@@ -33,16 +33,15 @@ pub struct ResumableUpload<'a> {
     /// Where the receiver's partial ends, and the hash of those bytes.
     pub offset: u64,
     pub prefix_sha256: Option<&'a str>,
-    /// The source was modified since the transfer started.
-    pub source_changed: bool,
+    /// SHA-256 of the whole source as the receiver accepted it. A source that no longer matches is not completed:
+    /// the receiver has to accept the new version first.
+    pub sha256: Option<&'a str>,
 }
 
 #[derive(Debug)]
 pub struct ResumableSent {
     /// Of the whole file.
     pub sha256: String,
-    /// Set if the file was sent from its first byte although the receiver had a part of it.
-    pub restarted: Option<&'static str>,
 }
 
 pub enum LsHttpClientVersion {
@@ -260,11 +259,8 @@ impl LsHttpClient {
         };
         let progress = Arc::new(progress);
         let mut offset = file.offset;
-        let mut restarted = None;
-        if offset > 0 && file.source_changed {
-            offset = 0;
-            restarted = Some(resume::restart::SOURCE_CHANGED);
-        }
+        let changed =
+            || ClientError::from(anyhow::anyhow!("The file changed since it was accepted"));
 
         // A checksum mismatch makes the receiver empty its partial: send the whole file again.
         for attempt in 1.. {
@@ -281,10 +277,8 @@ impl LsHttpClient {
                     Ok(prefix) if Some(resume::hex_of(&prefix).as_str()) == file.prefix_sha256 => {
                         hasher = prefix;
                     }
-                    _ => {
-                        offset = 0;
-                        restarted = Some(resume::restart::SOURCE_CHANGED);
-                    }
+                    // The receiver checked its partial, so it is the source that differs.
+                    _ => return Err(changed()),
                 }
             }
             source.seek(std::io::SeekFrom::Start(offset)).await?;
@@ -321,6 +315,9 @@ impl LsHttpClient {
                 .await?;
 
             let sha256 = resume::hex_of(&hasher.lock().expect("not poisoned"));
+            if file.sha256.is_some_and(|accepted| accepted != sha256) {
+                return Err(changed());
+            }
             match client
                 .finish(
                     protocol,
@@ -334,7 +331,7 @@ impl LsHttpClient {
                 )
                 .await
             {
-                Ok(()) => return Ok(ResumableSent { sha256, restarted }),
+                Ok(()) => return Ok(ResumableSent { sha256 }),
                 Err(ClientError::StatusCode(e)) if e.status == 422 && attempt < 3 => offset = 0,
                 Err(e) => return Err(e),
             }

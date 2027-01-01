@@ -109,7 +109,7 @@ abstract class RsHttpClient implements RustOpaqueInterface {
     required String path,
     required BigInt offset,
     String? prefixSha256,
-    required bool sourceChanged,
+    String? sha256,
     required BigInt contentLength,
     required RsCancellationToken cancelToken,
   });
@@ -207,7 +207,6 @@ sealed class RsResumableUploadEvent with _$RsResumableUploadEvent {
   }) = RsResumableUploadEvent_Progress;
   const factory RsResumableUploadEvent.sent({
     required String sha256,
-    String? restarted,
   }) = RsResumableUploadEvent_Sent;
   const factory RsResumableUploadEvent.failed({
     required RsHttpClientError error,
@@ -243,22 +242,30 @@ class RsResumeSource {
   final String id;
   final BigInt size;
 
+  /// Not what the receiver accepted: it has to accept the file again.
+  final bool changed;
+
   const RsResumeSource({
     required this.id,
     required this.size,
+    required this.changed,
   });
 
   @override
-  int get hashCode => id.hashCode ^ size.hashCode;
+  int get hashCode => id.hashCode ^ size.hashCode ^ changed.hashCode;
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) || other is RsResumeSource && runtimeType == other.runtimeType && id == other.id && size == other.size;
+      identical(this, other) ||
+      other is RsResumeSource && runtimeType == other.runtimeType && id == other.id && size == other.size && changed == other.changed;
 }
 
 class RsResumeState {
   final String id;
   final bool done;
+
+  /// The changed file was not accepted: it is no longer part of the transfer.
+  final bool declined;
   final String? token;
   final BigInt offset;
   final String? prefixSha256;
@@ -267,6 +274,7 @@ class RsResumeState {
   const RsResumeState({
     required this.id,
     required this.done,
+    required this.declined,
     this.token,
     required this.offset,
     this.prefixSha256,
@@ -274,7 +282,8 @@ class RsResumeState {
   });
 
   @override
-  int get hashCode => id.hashCode ^ done.hashCode ^ token.hashCode ^ offset.hashCode ^ prefixSha256.hashCode ^ restartReason.hashCode;
+  int get hashCode =>
+      id.hashCode ^ done.hashCode ^ declined.hashCode ^ token.hashCode ^ offset.hashCode ^ prefixSha256.hashCode ^ restartReason.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -283,6 +292,7 @@ class RsResumeState {
           runtimeType == other.runtimeType &&
           id == other.id &&
           done == other.done &&
+          declined == other.declined &&
           token == other.token &&
           offset == other.offset &&
           prefixSha256 == other.prefixSha256 &&

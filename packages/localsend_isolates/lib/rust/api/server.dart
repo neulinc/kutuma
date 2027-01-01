@@ -210,6 +210,12 @@ class RsResumeFile {
   final BigInt offset;
   final String? restartReason;
 
+  /// Set if the source changed since it was accepted: the size accepted then. Needs a new decision.
+  final BigInt? oldSize;
+
+  /// Changed and not accepted in an earlier session.
+  final bool declined;
+
   const RsResumeFile({
     required this.file,
     required this.done,
@@ -217,10 +223,20 @@ class RsResumeFile {
     this.sha256,
     required this.offset,
     this.restartReason,
+    this.oldSize,
+    required this.declined,
   });
 
   @override
-  int get hashCode => file.hashCode ^ done.hashCode ^ path.hashCode ^ sha256.hashCode ^ offset.hashCode ^ restartReason.hashCode;
+  int get hashCode =>
+      file.hashCode ^
+      done.hashCode ^
+      path.hashCode ^
+      sha256.hashCode ^
+      offset.hashCode ^
+      restartReason.hashCode ^
+      oldSize.hashCode ^
+      declined.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -232,7 +248,9 @@ class RsResumeFile {
           path == other.path &&
           sha256 == other.sha256 &&
           offset == other.offset &&
-          restartReason == other.restartReason;
+          restartReason == other.restartReason &&
+          oldSize == other.oldSize &&
+          declined == other.declined;
 }
 
 @freezed

@@ -136,6 +136,9 @@ pub struct ResumeRequestFileDto {
     pub id: String,
     /// The size of the source file now.
     pub size: u64,
+    /// The source is not what the receiver accepted: it has to accept the file again.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub changed: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -152,6 +155,9 @@ pub struct ResumeResponseDto {
 pub struct ResumeFileStateDto {
     /// Complete at the receiver: not to be sent again.
     pub done: bool,
+    /// The receiver did not accept the changed file: it is no longer part of the transfer.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub declined: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub token: Option<String>,
     /// The upload continues from this byte.

@@ -91,10 +91,10 @@ class HttpUploadService {
 
   /// Kutuma: sends a file of a resumable session from where the receiver's copy ends, and has the receiver check it.
   /// Returns the SHA-256 of the whole file, and why it was sent from the start if it was.
-  Future<(String, String?)> uploadResumable({
+  Future<String> uploadResumable({
     required RsHttpClient client,
     required String path,
-    required ({int offset, String? prefixSha256, bool sourceChanged}) resume,
+    required ({int offset, String? prefixSha256, String? sha256}) resume,
     required int contentLength,
     required Device target,
     required String remoteSessionId,
@@ -113,7 +113,7 @@ class HttpUploadService {
       path: path,
       offset: BigInt.from(resume.offset),
       prefixSha256: resume.prefixSha256,
-      sourceChanged: resume.sourceChanged,
+      sha256: resume.sha256,
       contentLength: BigInt.from(contentLength),
       cancelToken: cancelToken,
     );
@@ -121,8 +121,8 @@ class HttpUploadService {
       switch (event) {
         case RsResumableUploadEvent_Progress(:final progress):
           onSendProgress(progress);
-        case RsResumableUploadEvent_Sent(:final sha256, :final restarted):
-          return (sha256, restarted);
+        case RsResumableUploadEvent_Sent(:final sha256):
+          return sha256;
         case RsResumableUploadEvent_Failed(:final error):
           throw error;
       }

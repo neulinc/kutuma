@@ -64,6 +64,15 @@ struct Seen {
     asked: usize,
     resumed: usize,
     restarts: Vec<String>,
+    /// Changed files the user was asked about: ID, accepted size, offered size.
+    changed: Vec<(String, u64, u64)>,
+    /// What the receiver remembered while it was still asking.
+    records_while_asking: Vec<resume::IncomingTransfer>,
+    /// The user declines changed files.
+    decline_changed: bool,
+    /// The user does not answer.
+    no_answer: bool,
+    aborted: usize,
     results: Vec<ResumableResult>,
 }
 
@@ -89,10 +98,12 @@ async fn server(dirs: &Dirs, identity: Option<SelfSignedCert>) -> Server {
     let (event_tx, mut events) = mpsc::channel(16);
     let (stop_tx, stop_rx) = oneshot::channel();
     let save = dirs.root.join("save");
+    let state = dirs.state();
     let log = seen.clone();
 
     tokio::spawn(async move {
         let mut resumable_sessions = std::collections::HashSet::new();
+        let mut unanswered = Vec::new();
         while let Some(event) = events.recv().await {
             match event {
                 ServerEventV2::PrepareUpload {
@@ -120,10 +131,25 @@ async fn server(dirs: &Dirs, identity: Option<SelfSignedCert>) -> Server {
                     log.restarts
                         .extend(files.iter().filter_map(|f| f.restart_reason.clone()));
                     resumable_sessions.insert(session_id);
+                    for file in &files {
+                        if let Some(old) = file.old_size {
+                            log.changed.push((file.dto.id.clone(), old, file.dto.size));
+                            log.records_while_asking = resume::list(&state);
+                        }
+                    }
+                    if log.no_answer {
+                        unanswered.push(decision_tx);
+                        continue;
+                    }
                     // The server refuses files without a source, whatever the application says.
-                    let ids = files.iter().filter(|f| !f.done).map(|f| f.dto.id.clone());
+                    let decline = log.decline_changed;
+                    let ids = files
+                        .iter()
+                        .filter(|f| !f.done && !(decline && f.old_size.is_some()))
+                        .map(|f| f.dto.id.clone());
                     let _ = decision_tx.send(PrepareUploadDecisionV2::Accept(ids.collect()));
                 }
+                ServerEventV2::PrepareUploadAborted { .. } => log.lock().unwrap().aborted += 1,
                 ServerEventV2::FileUpload {
                     session_id,
                     file,
@@ -235,13 +261,17 @@ fn payload(sender: &SelfSignedCert, size: usize) -> PrepareUploadRequestDto {
 
 /// Starts a transfer; returns the session ID and the token of the file.
 async fn start(client: &LsHttpClient, sender: &SelfSignedCert, port: u16, size: usize) -> (String, String) {
+    start_request(client, port, payload(sender, size)).await
+}
+
+async fn start_request(client: &LsHttpClient, port: u16, request: PrepareUploadRequestDto) -> (String, String) {
     let response = client
         .prepare_upload_resumable(
             HTTPS,
             "127.0.0.1",
             port,
             None,
-            payload(sender, size),
+            request,
             None,
             CancellationToken::new(),
         )
@@ -261,13 +291,19 @@ async fn interrupt(
     data: &[u8],
     sent: usize,
 ) -> String {
-    let (session, token) = start(
-        &client(sender, server),
-        sender,
-        server.handle.port(),
-        data.len(),
-    )
-    .await;
+    interrupt_request(sender, server, dirs, payload(sender, data.len()), data, sent).await
+}
+
+/// [interrupt] of the file "f" of `request`.
+async fn interrupt_request(
+    sender: &SelfSignedCert,
+    server: &Server,
+    dirs: &Dirs,
+    request: PrepareUploadRequestDto,
+    data: &[u8],
+    sent: usize,
+) -> String {
+    let (session, token) = start_request(&client(sender, server), server.handle.port(), request).await;
     let v2 = LsHttpClientV2::try_new(
         &sender.private_key_pem,
         &sender.certificate_pem,
@@ -321,6 +357,34 @@ async fn wait_for(done: impl Fn() -> bool) {
     panic!("timed out");
 }
 
+fn requested(id: &str, size: usize, changed: bool) -> ResumeRequestFileDto {
+    ResumeRequestFileDto {
+        id: id.to_string(),
+        size: size as u64,
+        changed,
+    }
+}
+
+async fn ask(
+    sender: &SelfSignedCert,
+    server: &Server,
+    transfer_id: &str,
+    files: Vec<ResumeRequestFileDto>,
+) -> Result<ResumeResponseDto, ClientError> {
+    client(sender, server)
+        .resume(
+            HTTPS,
+            "127.0.0.1",
+            server.handle.port(),
+            &ResumeRequestDto {
+                transfer_id: transfer_id.to_string(),
+                files,
+            },
+            CancellationToken::new(),
+        )
+        .await
+}
+
 async fn ask_resume(
     sender: &SelfSignedCert,
     server: &Server,
@@ -334,45 +398,42 @@ async fn ask_resume(
             server.handle.port(),
             &ResumeRequestDto {
                 transfer_id: transfer_id.to_string(),
-                files: vec![ResumeRequestFileDto {
-                    id: "f".to_string(),
-                    size: size as u64,
-                }],
+                files: vec![requested("f", size, false)],
             },
             CancellationToken::new(),
         )
         .await
 }
 
-/// Uploads what is left; returns the restart reason the sender saw and the number of bytes counted as sent before it.
-async fn finish_upload(
+/// Uploads what is left of a file; `accepted` is the hash of the source the receiver agreed to.
+async fn upload(
     sender: &SelfSignedCert,
     server: &Server,
     response: &ResumeResponseDto,
+    id: &str,
     source: &Path,
-    source_changed: bool,
-) -> (String, Option<&'static str>) {
-    let state = &response.files["f"];
-    let sent = client(sender, server)
+    accepted: Option<&str>,
+) -> Result<String, ClientError> {
+    let state = &response.files[id];
+    client(sender, server)
         .upload_resumable(
             HTTPS,
             "127.0.0.1",
             server.handle.port(),
             &response.session_id,
             ResumableUpload {
-                file_id: "f",
+                file_id: id,
                 token: state.token.as_deref().unwrap(),
                 path: source,
                 offset: state.offset,
                 prefix_sha256: state.prefix_sha256.as_deref(),
-                source_changed,
+                sha256: accepted,
             },
             |_| {},
             CancellationToken::new(),
         )
         .await
-        .unwrap();
-    (sent.sha256, sent.restarted)
+        .map(|sent| sent.sha256)
 }
 
 fn status(result: Result<ResumeResponseDto, ClientError>) -> u16 {
@@ -410,7 +471,7 @@ async fn an_uninterrupted_transfer_never_replaces_a_file() {
                 path: &dirs.source(&data),
                 offset: 0,
                 prefix_sha256: None,
-                source_changed: false,
+                sha256: None,
             },
             |_| {},
             CancellationToken::new(),
@@ -444,9 +505,9 @@ async fn an_interrupted_transfer_continues_after_a_restart_without_asking_again(
     assert_ne!(response.session_id, transfer);
     assert_eq!(response.files["f"].offset, 2_000_000);
 
-    let (hash, restarted) =
-        finish_upload(&sender, &second, &response, &dirs.source(&data), false).await;
-    assert_eq!(restarted, None);
+    let hash = upload(&sender, &second, &response, "f", &dirs.source(&data), Some(&sha256_hex(&data)))
+        .await
+        .unwrap();
     assert_eq!(hash, sha256_hex(&data));
     assert_eq!(std::fs::read(dirs.saved("video.bin")).unwrap(), data);
     assert!(no_partials(&dirs));
@@ -481,39 +542,140 @@ async fn a_tampered_or_deleted_partial_starts_over() {
         assert_eq!(response.files["f"].restart_reason.as_deref(), Some(reason));
         assert_eq!(server.seen.lock().unwrap().restarts, [reason]);
 
-        finish_upload(&sender, &server, &response, &dirs.source(&data), false).await;
+        upload(&sender, &server, &response, "f", &dirs.source(&data), None).await.unwrap();
         assert_eq!(std::fs::read(dirs.saved("video.bin")).unwrap(), data);
         assert!(no_partials(&dirs));
     }
 }
 
 #[tokio::test]
-async fn a_changed_source_starts_over() {
-    // Same size and other content, a newer modification time, and another size.
-    for (size, flagged) in [(4_000_000, false), (4_000_000, true), (4_500_000, false)] {
+async fn a_changed_source_needs_a_new_accept() {
+    // The same size with other content, and another size.
+    for size in [4_000_000, 4_500_000] {
         let dirs = Dirs::new();
         let server = server(&dirs, None).await;
         let sender = generate_self_signed().unwrap();
         let old = content(4_000_000, 3);
         let transfer = interrupt(&sender, &server, &dirs, &old, 1_000_000).await;
-        let new = match flagged {
-            true => old.clone(),
-            false => content(size, 4),
-        };
+        let new = content(size, 4);
 
-        let response = ask_resume(&sender, &server, &transfer, new.len()).await.unwrap();
-        let (hash, restarted) =
-            finish_upload(&sender, &server, &response, &dirs.source(&new), flagged).await;
-
-        // A new size is noticed by the receiver, anything else by the sender.
-        let by_receiver = response.files["f"].restart_reason.as_deref();
+        let files = vec![requested("f", size, size == old.len())];
+        let response = ask(&sender, &server, &transfer, files).await.unwrap();
+        {
+            let seen = server.seen.lock().unwrap();
+            assert_eq!(seen.changed, [("f".to_string(), 4_000_000, size as u64)]);
+            // Nothing is given up before the answer.
+            let asking = &seen.records_while_asking[0].files["f"];
+            assert_eq!((asking.size, asking.offset), (4_000_000, 1_000_000));
+        }
+        assert_eq!(response.files["f"].offset, 0);
         assert_eq!(
-            restarted.or(by_receiver),
+            response.files["f"].restart_reason.as_deref(),
             Some(resume::restart::SOURCE_CHANGED)
         );
-        assert_eq!(hash, sha256_hex(&new));
+        assert!(no_partials(&dirs));
+
+        let accepted = sha256_hex(&new);
+        let hash = upload(&sender, &server, &response, "f", &dirs.source(&new), Some(&accepted))
+            .await
+            .unwrap();
+        assert_eq!(hash, accepted);
         assert_eq!(std::fs::read(dirs.saved("video.bin")).unwrap(), new);
         assert!(no_partials(&dirs));
+    }
+}
+
+#[tokio::test]
+async fn a_declined_change_discards_the_partial_and_the_other_files_continue() {
+    let dirs = Dirs::new();
+    let server = server(&dirs, None).await;
+    let sender = generate_self_signed().unwrap();
+    let data = content(3_000_000, 10);
+    let other = content(1_000_000, 11);
+    let mut request = payload(&sender, data.len());
+    let mut second = request.files["f"].clone();
+    second.id = "g".to_string();
+    second.file_name = "notes.bin".to_string();
+    second.size = other.len() as u64;
+    request.files.insert("g".to_string(), second);
+    let transfer = interrupt_request(&sender, &server, &dirs, request, &data, 1_000_000).await;
+
+    server.seen.lock().unwrap().decline_changed = true;
+    let files = vec![requested("f", 3_100_000, false), requested("g", other.len(), false)];
+    let response = ask(&sender, &server, &transfer, files).await.unwrap();
+    assert!(response.files["f"].declined && response.files["f"].token.is_none());
+    assert!(!response.files["g"].declined);
+    assert!(no_partials(&dirs));
+    // The unchanged file was never a question.
+    assert_eq!(server.seen.lock().unwrap().changed.len(), 1);
+
+    let source = dirs.root.join("other.bin");
+    std::fs::write(&source, &other).unwrap();
+    upload(&sender, &server, &response, "g", &source, Some(&sha256_hex(&other)))
+        .await
+        .unwrap();
+    assert_eq!(std::fs::read(dirs.saved("notes.bin")).unwrap(), other);
+    assert!(!dirs.saved("video.bin").exists());
+
+    // It stays declined: not asked again.
+    let files = vec![requested("f", 3_100_000, false), requested("g", other.len(), false)];
+    let again = ask(&sender, &server, &transfer, files).await.unwrap();
+    assert!(again.files["f"].declined && again.files["g"].done);
+    assert_eq!(server.seen.lock().unwrap().changed.len(), 1);
+}
+
+#[tokio::test]
+async fn an_abandoned_question_changes_nothing() {
+    let dirs = Dirs::new();
+    let server = server(&dirs, None).await;
+    let sender = generate_self_signed().unwrap();
+    let data = content(2_000_000, 12);
+    let transfer = interrupt(&sender, &server, &dirs, &data, 500_000).await;
+    let before = resume::load(&dirs.state(), &transfer).unwrap();
+    server.seen.lock().unwrap().no_answer = true;
+
+    let cancel = CancellationToken::new();
+    let request = ResumeRequestDto {
+        transfer_id: transfer.clone(),
+        files: vec![requested("f", 2_500_000, false)],
+    };
+    let client = client(&sender, &server);
+    let waiting = client.resume(HTTPS, "127.0.0.1", server.handle.port(), &request, cancel.clone());
+    let give_up = async {
+        wait_for(|| server.seen.lock().unwrap().resumed == 1).await;
+        cancel.cancel();
+    };
+    let (answer, ()) = tokio::join!(waiting, give_up);
+    assert!(answer.is_err());
+    wait_for(|| server.seen.lock().unwrap().aborted == 1).await;
+
+    let after = resume::load(&dirs.state(), &transfer).unwrap();
+    assert_eq!(after.files, before.files);
+    assert_eq!(std::fs::read(dirs.saved("video.bin.kutumapart")).unwrap(), data[..500_000]);
+
+    // The receiver is free again, and an unchanged source still resumes.
+    server.seen.lock().unwrap().no_answer = false;
+    let response = ask_resume(&sender, &server, &transfer, data.len()).await.unwrap();
+    assert_eq!(response.files["f"].offset, 500_000);
+}
+
+#[tokio::test]
+async fn a_file_that_changes_while_it_is_sent_is_not_completed() {
+    let dirs = Dirs::new();
+    let server = server(&dirs, None).await;
+    let sender = generate_self_signed().unwrap();
+    let data = content(2_000_000, 13);
+    let transfer = interrupt(&sender, &server, &dirs, &data, 500_000).await;
+    let accepted = sha256_hex(&data);
+
+    // Changed after the check: after the part already sent, then within it.
+    for changed_byte in [1_500_000, 10] {
+        let mut new = data.clone();
+        new[changed_byte] ^= 1;
+        let response = ask_resume(&sender, &server, &transfer, data.len()).await.unwrap();
+        let sent = upload(&sender, &server, &response, "f", &dirs.source(&new), Some(&accepted)).await;
+        assert!(sent.is_err());
+        assert!(!dirs.saved("video.bin").exists());
     }
 }
 
@@ -575,7 +737,7 @@ async fn resuming_replaces_the_session_that_hangs() {
     .await;
 
     let response = ask_resume(&sender, &server, &transfer, data.len()).await.unwrap();
-    finish_upload(&sender, &server, &response, &dirs.source(&data), false).await;
+    upload(&sender, &server, &response, "f", &dirs.source(&data), None).await.unwrap();
     assert_eq!(std::fs::read(dirs.saved("video.bin")).unwrap(), data);
 }
 

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/kutuma/receipts/receipt_recorder.dart';
 import 'package:localsend_app/kutuma/receipts/receipt_store.dart';
+import 'package:localsend_app/kutuma/resume/changed_dialog.dart';
 import 'package:localsend_app/kutuma/resume/restart_notice.dart';
 import 'package:localsend_app/model/state/server/receive_session_state.dart';
 import 'package:localsend_app/model/state/server/receiving_file.dart';
@@ -245,6 +246,8 @@ class ReceiveController {
 
   /// Kutuma: the sender of an unfinished transfer continues it. Its certificate was checked by the server, and the user
   /// accepted these files before: nothing is asked.
+  final _changedQuestion = ChangedFilesQuestion();
+
   Future<void> onResume(HttpServerResumeEvent event) async {
     if (server.getStateOrNull()?.session != null) {
       closeSession();
@@ -261,6 +264,31 @@ class ReceiveController {
       for (final resumed in event.files)
         if (resumed.done) resumed.file.id: resumed,
     };
+    // Files that changed since they were accepted are only received after another Accept.
+    final changed = event.files.where((resumed) => resumed.oldSize != null).toList();
+    var approved = <String>{};
+    if (changed.isNotEmpty) {
+      if (checkPlatformHasTray() && (await windowManager.isMinimized() || !(await windowManager.isVisible()) || !(await windowManager.isFocused()))) {
+        await showFromTray();
+      }
+      final answer = await _changedQuestion.ask(
+        sessionId: sessionId,
+        sender: alias,
+        files: [
+          for (final resumed in changed)
+            ChangedFile(id: resumed.file.id, name: resumed.file.fileName, oldSize: resumed.oldSize!.toInt(), size: resumed.file.size.toInt()),
+        ],
+      );
+      if (answer == null) {
+        // The sender gave up waiting: nothing changed.
+        return;
+      }
+      approved = answer;
+    }
+    final declined = {
+      for (final resumed in event.files)
+        if (resumed.declined || (resumed.oldSize != null && !approved.contains(resumed.file.id))) resumed.file.id,
+    };
     // The sender can no longer offer these.
     final gone = {
       for (final resumed in event.files)
@@ -268,7 +296,7 @@ class ReceiveController {
     };
     final pending = {
       for (final file in files.values)
-        if (!done.containsKey(file.id) && !gone.contains(file.id)) file.id: file.fileName,
+        if (!done.containsKey(file.id) && !gone.contains(file.id) && !declined.contains(file.id)) file.id: file.fileName,
     };
 
     server.setState(
@@ -319,6 +347,8 @@ class ReceiveController {
             for (final file in files.values)
               file.id: done.containsKey(file.id)
                   ? FileStatus.finished
+                  : declined.contains(file.id)
+                  ? FileStatus.skipped
                   : gone.contains(file.id)
                   ? FileStatus.failed
                   : FileStatus.queue,
@@ -346,7 +376,9 @@ class ReceiveController {
       encrypted: true,
       // The first session was accepted; by whom is what its own record says.
       acceptedBy: previous?.verdict?.acceptedBy ?? 'person',
-      files: [for (final file in files.values) RecordedFile(id: file.id, name: file.fileName, size: file.size, accepted: true)],
+      files: [
+        for (final file in files.values) RecordedFile(id: file.id, name: file.fileName, size: file.size, accepted: !declined.contains(file.id)),
+      ],
     );
     for (final entry in done.entries) {
       await recorder.restore(sessionId: sessionId, fileId: entry.key, sha256: entry.value.sha256, path: entry.value.path);
@@ -354,6 +386,7 @@ class ReceiveController {
     for (final id in gone) {
       await recorder.fileResult(sessionId: sessionId, fileId: id, success: false);
     }
+    await recorder.settleIfReported(sessionId);
 
     if (pending.isNotEmpty) {
       TransferNotification.start(sessionId: sessionId, receiving: true);
@@ -639,6 +672,10 @@ class ReceiveController {
 
   /// The sender aborted the request while the user was still deciding.
   void onPrepareUploadAborted(HttpServerPrepareUploadAbortedEvent event) {
+    if (_changedQuestion.abort(event.sessionId)) {
+      return;
+    }
+
     final receiveSession = server.getStateOrNull()?.session;
     if (receiveSession == null || receiveSession.sessionId != event.sessionId || receiveSession.status != SessionStatus.waiting) {
       return;
@@ -666,7 +703,8 @@ class ReceiveController {
       return;
     }
 
-    if (selectedSession.status != SessionStatus.sending) {
+    // Kutuma: accepted, but the sources are still being read.
+    if (selectedSession.status != SessionStatus.sending && selectedSession.status != SessionStatus.waiting) {
       return;
     }
 

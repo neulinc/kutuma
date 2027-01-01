@@ -61,8 +61,19 @@ class OutgoingNotifier extends Notifier<List<OutgoingTransfer>> {
     if (transfer == null || file == null) {
       return;
     }
-    final next = transfer.withFile(file.finished(sha256), DateTime.now());
-    await (next.complete ? remove(transferId) : put(next));
+    await update(transferId, [file.finished(sha256)]);
+  }
+
+  /// Replaces files of a transfer. The record goes once nothing is left to send.
+  Future<void> update(String transferId, List<OutgoingFile> files) async {
+    var next = state.where((t) => t.transferId == transferId).firstOrNull;
+    if (next == null) {
+      return;
+    }
+    for (final file in files) {
+      next = next!.withFile(file, DateTime.now());
+    }
+    await (next!.complete ? remove(transferId) : put(next));
   }
 
   Future<void> remove(String transferId) {

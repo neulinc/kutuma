@@ -629,7 +629,16 @@
       "partialAltered": "the unfinished file was altered, so it is sent from the start.",
       "partialMissing": "the unfinished file was deleted, so it is sent from the start.",
       "sourceMissing": "the source file is gone, so it is not sent.",
-      "resumed": "Resumed after an interruption"
+      "resumed": "Resumed after an interruption",
+      "changedTitle": "Files changed",
+      "changedQuestion": "{name} wants to send files that changed since you accepted them. A declined file is not sent, and its unfinished copy is deleted.",
+      "changedSizes": "Changed. Old size {old}, new size {current}",
+      "changedContent": "Changed. Same size ({size}), different content",
+      "acceptChanged": "Accept",
+      "declineChanged": "Decline",
+      "checkingFiles": "Checking files…",
+      "waitingForAccept": "Waiting for {name} to accept the changed files…",
+      "declined": "the other device did not accept the changed file, so it is not sent."
     },
     "receipts": {
       "title": "Transfer receipt",

@@ -1516,7 +1516,7 @@ fn wire__crate__api__http__RsHttpClient_upload_resumable_impl(
             let api_path = <String>::sse_decode(&mut deserializer);
             let api_offset = <u64>::sse_decode(&mut deserializer);
             let api_prefix_sha256 = <Option<String>>::sse_decode(&mut deserializer);
-            let api_source_changed = <bool>::sse_decode(&mut deserializer);
+            let api_sha256 = <Option<String>>::sse_decode(&mut deserializer);
             let api_content_length = <u64>::sse_decode(&mut deserializer);
             let api_cancel_token = <RustOpaqueMoi<
                 flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RsCancellationToken>,
@@ -1568,7 +1568,7 @@ fn wire__crate__api__http__RsHttpClient_upload_resumable_impl(
                                 api_path,
                                 api_offset,
                                 api_prefix_sha256,
-                                api_source_changed,
+                                api_sha256,
                                 api_content_length,
                                 &*api_cancel_token_guard,
                             )
@@ -5735,11 +5735,7 @@ impl SseDecode for crate::api::http::RsResumableUploadEvent {
             }
             1 => {
                 let mut var_sha256 = <String>::sse_decode(deserializer);
-                let mut var_restarted = <Option<String>>::sse_decode(deserializer);
-                return crate::api::http::RsResumableUploadEvent::Sent {
-                    sha256: var_sha256,
-                    restarted: var_restarted,
-                };
+                return crate::api::http::RsResumableUploadEvent::Sent { sha256: var_sha256 };
             }
             2 => {
                 let mut var_error = <crate::api::http::RsHttpClientError>::sse_decode(deserializer);
@@ -5775,6 +5771,8 @@ impl SseDecode for crate::api::server::RsResumeFile {
         let mut var_sha256 = <Option<String>>::sse_decode(deserializer);
         let mut var_offset = <u64>::sse_decode(deserializer);
         let mut var_restartReason = <Option<String>>::sse_decode(deserializer);
+        let mut var_oldSize = <Option<u64>>::sse_decode(deserializer);
+        let mut var_declined = <bool>::sse_decode(deserializer);
         return crate::api::server::RsResumeFile {
             file: var_file,
             done: var_done,
@@ -5782,6 +5780,8 @@ impl SseDecode for crate::api::server::RsResumeFile {
             sha256: var_sha256,
             offset: var_offset,
             restart_reason: var_restartReason,
+            old_size: var_oldSize,
+            declined: var_declined,
         };
     }
 }
@@ -5791,9 +5791,11 @@ impl SseDecode for crate::api::http::RsResumeSource {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_size = <u64>::sse_decode(deserializer);
+        let mut var_changed = <bool>::sse_decode(deserializer);
         return crate::api::http::RsResumeSource {
             id: var_id,
             size: var_size,
+            changed: var_changed,
         };
     }
 }
@@ -5803,6 +5805,7 @@ impl SseDecode for crate::api::http::RsResumeState {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_done = <bool>::sse_decode(deserializer);
+        let mut var_declined = <bool>::sse_decode(deserializer);
         let mut var_token = <Option<String>>::sse_decode(deserializer);
         let mut var_offset = <u64>::sse_decode(deserializer);
         let mut var_prefixSha256 = <Option<String>>::sse_decode(deserializer);
@@ -5810,6 +5813,7 @@ impl SseDecode for crate::api::http::RsResumeState {
         return crate::api::http::RsResumeState {
             id: var_id,
             done: var_done,
+            declined: var_declined,
             token: var_token,
             offset: var_offset,
             prefix_sha256: var_prefixSha256,
@@ -7524,12 +7528,9 @@ impl flutter_rust_bridge::IntoDart for crate::api::http::RsResumableUploadEvent 
             crate::api::http::RsResumableUploadEvent::Progress { progress } => {
                 [0.into_dart(), progress.into_into_dart().into_dart()].into_dart()
             }
-            crate::api::http::RsResumableUploadEvent::Sent { sha256, restarted } => [
-                1.into_dart(),
-                sha256.into_into_dart().into_dart(),
-                restarted.into_into_dart().into_dart(),
-            ]
-            .into_dart(),
+            crate::api::http::RsResumableUploadEvent::Sent { sha256 } => {
+                [1.into_dart(), sha256.into_into_dart().into_dart()].into_dart()
+            }
             crate::api::http::RsResumableUploadEvent::Failed { error } => {
                 [2.into_dart(), error.into_into_dart().into_dart()].into_dart()
             }
@@ -7582,6 +7583,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::server::RsResumeFile {
             self.sha256.into_into_dart().into_dart(),
             self.offset.into_into_dart().into_dart(),
             self.restart_reason.into_into_dart().into_dart(),
+            self.old_size.into_into_dart().into_dart(),
+            self.declined.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -7603,6 +7606,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::http::RsResumeSource {
         [
             self.id.into_into_dart().into_dart(),
             self.size.into_into_dart().into_dart(),
+            self.changed.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -7624,6 +7628,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::http::RsResumeState {
         [
             self.id.into_into_dart().into_dart(),
             self.done.into_into_dart().into_dart(),
+            self.declined.into_into_dart().into_dart(),
             self.token.into_into_dart().into_dart(),
             self.offset.into_into_dart().into_dart(),
             self.prefix_sha256.into_into_dart().into_dart(),
@@ -9296,10 +9301,9 @@ impl SseEncode for crate::api::http::RsResumableUploadEvent {
                 <i32>::sse_encode(0, serializer);
                 <f64>::sse_encode(progress, serializer);
             }
-            crate::api::http::RsResumableUploadEvent::Sent { sha256, restarted } => {
+            crate::api::http::RsResumableUploadEvent::Sent { sha256 } => {
                 <i32>::sse_encode(1, serializer);
                 <String>::sse_encode(sha256, serializer);
-                <Option<String>>::sse_encode(restarted, serializer);
             }
             crate::api::http::RsResumableUploadEvent::Failed { error } => {
                 <i32>::sse_encode(2, serializer);
@@ -9330,6 +9334,8 @@ impl SseEncode for crate::api::server::RsResumeFile {
         <Option<String>>::sse_encode(self.sha256, serializer);
         <u64>::sse_encode(self.offset, serializer);
         <Option<String>>::sse_encode(self.restart_reason, serializer);
+        <Option<u64>>::sse_encode(self.old_size, serializer);
+        <bool>::sse_encode(self.declined, serializer);
     }
 }
 
@@ -9338,6 +9344,7 @@ impl SseEncode for crate::api::http::RsResumeSource {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
         <u64>::sse_encode(self.size, serializer);
+        <bool>::sse_encode(self.changed, serializer);
     }
 }
 
@@ -9346,6 +9353,7 @@ impl SseEncode for crate::api::http::RsResumeState {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
         <bool>::sse_encode(self.done, serializer);
+        <bool>::sse_encode(self.declined, serializer);
         <Option<String>>::sse_encode(self.token, serializer);
         <u64>::sse_encode(self.offset, serializer);
         <Option<String>>::sse_encode(self.prefix_sha256, serializer);

@@ -185,6 +185,11 @@ pub struct ResumeFileV2 {
     pub sha256: Option<String>,
     pub offset: u64,
     pub restart_reason: Option<String>,
+    /// Set if the source changed since it was accepted: the size accepted then. The file is only received again if
+    /// the decision names it; leaving it out discards its partial.
+    pub old_size: Option<u64>,
+    /// Changed and not accepted in an earlier session.
+    pub declined: bool,
 }
 
 /// The application's decision for a prepare-upload request.
@@ -884,6 +889,38 @@ fn check_and_name(
     Ok((saved, actual))
 }
 
+/// Kutuma: records what the application decided about files whose source changed. The partial of each is deleted: an
+/// accepted file starts over, a declined one leaves the transfer. `None` if the transfer was discarded meanwhile.
+fn apply_decision(
+    dir: &std::path::Path,
+    transfer_id: &str,
+    changed: Vec<(FileDto, bool)>,
+) -> Option<resume::IncomingTransfer> {
+    let mut record = resume::load(dir, transfer_id)?;
+    for (dto, accepted) in changed {
+        let Some(entry) = record.files.get_mut(&dto.id) else {
+            continue;
+        };
+        if let Some(part) = entry.part.take() {
+            // Only ever delete files that carry the partial extension.
+            if part.extension().is_some_and(|e| e == resume::PART_EXTENSION) {
+                let _ = std::fs::remove_file(part);
+            }
+        }
+        entry.offset = 0;
+        entry.prefix_sha256 = None;
+        entry.size = dto.size;
+        entry.dto = serde_json::to_string(&dto).ok()?;
+        entry.declined = !accepted;
+    }
+    record.updated_at = resume::now();
+    if let Err(e) = resume::save(dir, &record) {
+        tracing::warn!("Failed to write the resume record: {e}");
+        return None;
+    }
+    Some(record)
+}
+
 /// Kutuma: `POST /api/neusend/v1/resume`
 pub(crate) async fn resume(
     req: Request<Incoming>,
@@ -966,25 +1003,36 @@ pub(crate) async fn resume(
                 let Ok(mut dto) = serde_json::from_str::<FileDto>(&entry.dto) else {
                     continue;
                 };
+                let mut offset = entry.offset;
+                let mut old_size = None;
                 let reason = match requested.iter().find(|r| r.id == *id) {
-                    _ if entry.done => None,
-                    Some(requested) => resume::check_part(entry, requested.size),
+                    _ if entry.done || entry.declined => None,
+                    // The record keeps what was accepted until the application accepts the new version.
+                    Some(requested) if requested.changed || requested.size != entry.size => {
+                        old_size = Some(entry.size);
+                        offset = 0;
+                        // A new version of the file: its old hash and times no longer apply.
+                        dto.size = requested.size;
+                        dto.sha256 = None;
+                        dto.metadata = None;
+                        Some(resume::restart::SOURCE_CHANGED)
+                    }
+                    Some(requested) => {
+                        let reason = resume::check_part(entry, requested.size);
+                        offset = entry.offset;
+                        reason
+                    }
                     None => Some(resume::restart::SOURCE_MISSING),
                 };
-                // A changed source is a new version of the file: its old hash and times no longer apply.
-                if reason == Some(resume::restart::SOURCE_CHANGED) {
-                    dto.size = entry.size;
-                    dto.sha256 = None;
-                    dto.metadata = None;
-                    entry.dto = serde_json::to_string(&dto).unwrap_or_default();
-                }
                 files.push(ResumeFileV2 {
                     dto,
                     done: entry.done,
                     path: entry.path.clone(),
                     sha256: entry.sha256.clone(),
-                    offset: entry.offset,
+                    offset,
                     restart_reason: reason.map(str::to_string),
+                    old_size,
+                    declined: entry.declined,
                 });
             }
             record.updated_at = resume::now();
@@ -1019,15 +1067,36 @@ pub(crate) async fn resume(
         return Err(forbidden());
     };
 
+    // The answer about the changed files is in: remember it before anything is sent.
+    let record = match files.iter().any(|f| f.old_size.is_some()) {
+        false => record,
+        true => {
+            let dir = dir.clone();
+            let transfer_id = record.transfer_id.clone();
+            let changed: Vec<_> = files
+                .iter()
+                .filter(|f| f.old_size.is_some())
+                .map(|f| (f.dto.clone(), accepted.contains(&f.dto.id)))
+                .collect();
+            tokio::task::spawn_blocking(move || apply_decision(&dir, &transfer_id, changed))
+                .await
+                .ok()
+                .flatten()
+                .ok_or_else(forbidden)?
+        }
+    };
+
     let mut states = HashMap::new();
     let mut session_files = HashMap::new();
     for file in files {
         let id = file.dto.id.clone();
-        if file.done {
+        let declined = file.declined || (file.old_size.is_some() && !accepted.contains(&id));
+        if file.done || declined {
             states.insert(
                 id,
                 ResumeFileStateDto {
-                    done: true,
+                    done: file.done,
+                    declined,
                     ..Default::default()
                 },
             );
@@ -1043,6 +1112,7 @@ pub(crate) async fn resume(
             id.clone(),
             ResumeFileStateDto {
                 done: false,
+                declined: false,
                 token: Some(token.clone()),
                 offset: file.offset,
                 prefix_sha256: record.files.get(&id).and_then(|f| f.prefix_sha256.clone()),

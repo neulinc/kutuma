@@ -35,7 +35,8 @@ When both devices run Kutuma 0.2.0 or later and encryption is on, both sign it.
 
 If a transfer between two PCs with Kutuma 0.3.0 or later breaks off (network, closed app, sleep, restart), open
 **History** on the sending PC and click **Resume**. Finished files are not sent again, and a half-sent file continues
-where it stopped. Resume needs encryption. Until a file is complete and checked, it is named `.kutumapart`.
+where it stopped. If a file changed since it was accepted,
+the receiving PC is asked to accept it again. Resume needs encryption. Until a file is complete and checked, it is named `.kutumapart`.
 Unfinished files are deleted after 7 days; you can discard them sooner in History.
 
 ## Install

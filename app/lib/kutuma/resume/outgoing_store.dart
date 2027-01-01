@@ -21,6 +21,12 @@ class OutgoingFile {
   final bool done;
   final String? sha256;
 
+  /// SHA-256 of the source as the receiver accepted it, taken before the first byte was sent.
+  final String? acceptedSha256;
+
+  /// The source changed and the receiver did not accept it again: no longer part of the transfer.
+  final bool declined;
+
   const OutgoingFile({
     required this.id,
     required this.name,
@@ -30,10 +36,29 @@ class OutgoingFile {
     required this.fileType,
     this.done = false,
     this.sha256,
+    this.acceptedSha256,
+    this.declined = false,
   });
 
-  OutgoingFile finished(String? sha256) =>
-      OutgoingFile(id: id, name: name, path: path, size: size, modified: modified, fileType: fileType, done: true, sha256: sha256);
+  OutgoingFile _copy({int? size, int? modified, bool? done, String? sha256, String? acceptedSha256, bool? declined}) => OutgoingFile(
+    id: id,
+    name: name,
+    path: path,
+    size: size ?? this.size,
+    modified: modified ?? this.modified,
+    fileType: fileType,
+    done: done ?? this.done,
+    sha256: sha256 ?? this.sha256,
+    acceptedSha256: acceptedSha256 ?? this.acceptedSha256,
+    declined: declined ?? this.declined,
+  );
+
+  OutgoingFile finished(String? sha256) => _copy(done: true, sha256: sha256);
+
+  /// The receiver accepted [source] as it is now.
+  OutgoingFile accepted(SourceState source) => _copy(size: source.size, modified: source.modified, acceptedSha256: source.sha256);
+
+  OutgoingFile declinedAt(int size) => _copy(size: size, declined: true);
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -44,6 +69,8 @@ class OutgoingFile {
     'fileType': fileType,
     'done': done,
     'sha256': sha256,
+    'acceptedSha256': acceptedSha256,
+    'declined': declined,
   };
 
   factory OutgoingFile.fromJson(Map<String, dynamic> json) => OutgoingFile(
@@ -55,6 +82,8 @@ class OutgoingFile {
     fileType: json['fileType'] as String,
     done: json['done'] as bool,
     sha256: json['sha256'] as String?,
+    acceptedSha256: json['acceptedSha256'] as String?,
+    declined: json['declined'] == true,
   );
 }
 
@@ -73,9 +102,12 @@ class OutgoingTransfer {
 
   const OutgoingTransfer({required this.transferId, required this.peerId, required this.peerName, required this.updatedAt, required this.files});
 
-  int get totalBytes => files.fold(0, (sum, file) => sum + file.size);
-  int get doneFiles => files.where((file) => file.done).length;
-  bool get complete => doneFiles == files.length;
+  /// The files that are still part of the transfer.
+  Iterable<OutgoingFile> get _included => files.where((file) => !file.declined);
+  int get fileCount => _included.length;
+  int get totalBytes => _included.fold(0, (sum, file) => sum + file.size);
+  int get doneFiles => _included.where((file) => file.done).length;
+  bool get complete => doneFiles == fileCount;
 
   OutgoingTransfer withFile(OutgoingFile file, DateTime now) => OutgoingTransfer(
     transferId: transferId,
@@ -102,15 +134,24 @@ class OutgoingTransfer {
   );
 }
 
-/// Whether the source of [file] is still what it was: `null` if it is gone.
-Future<bool?> sourceUnchanged(OutgoingFile file) async {
+/// A source file as it is now.
+typedef SourceState = ({int size, int modified, String sha256, bool changed});
+
+/// Compares the source of [file] with what the receiver accepted: `null` if it is gone.
+///
+/// The content decides, not the modification time. Without an accepted hash, size and time are all there is.
+Future<SourceState?> checkSource(OutgoingFile file, Future<String> Function(String path) hash) async {
   final stat = await FileStat.stat(file.path);
   if (stat.type != FileSystemEntityType.file) {
     return null;
   }
+  final sha256 = await hash(file.path);
+  final modified = stat.modified.millisecondsSinceEpoch;
+  final accepted = file.acceptedSha256;
   // Seconds: some file systems and pickers drop the fraction.
-  final modified = file.modified;
-  return stat.size == file.size && (modified == null || stat.modified.millisecondsSinceEpoch ~/ 1000 == modified ~/ 1000);
+  final changed =
+      stat.size != file.size || (accepted != null ? sha256 != accepted : file.modified != null && modified ~/ 1000 != file.modified! ~/ 1000);
+  return (size: stat.size, modified: modified, sha256: sha256, changed: changed);
 }
 
 /// One JSON file per transfer.

@@ -44,6 +44,9 @@ pub struct IncomingFile {
     pub offset: u64,
     pub prefix_sha256: Option<String>,
     pub done: bool,
+    /// The file changed and was not accepted again.
+    #[serde(default)]
+    pub declined: bool,
     /// SHA-256 of the saved file, read back from disk.
     pub sha256: Option<String>,
 }

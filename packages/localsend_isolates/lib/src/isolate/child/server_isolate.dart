@@ -135,7 +135,8 @@ class HttpServerReceiptReplyTask implements BaseHttpServerTask {
 }
 
 /// Kutuma: the sender of an unfinished transfer continues it. Its certificate was already checked, so this is answered
-/// with a [HttpServerPrepareUploadDecisionTask] that accepts the unfinished files, without asking the user.
+/// with a [HttpServerPrepareUploadDecisionTask] that accepts the unfinished files. The user is only asked about files
+/// that changed.
 class HttpServerResumeEvent extends HttpServerEvent {
   final String sessionId;
   final String ip;

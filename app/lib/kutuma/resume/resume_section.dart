@@ -8,6 +8,7 @@ import 'package:localsend_app/kutuma/resume/resume_provider.dart';
 import 'package:localsend_app/kutuma/widgets/kutuma_page.dart';
 import 'package:localsend_app/provider/network/nearby_devices_provider.dart';
 import 'package:localsend_app/provider/network/send_provider.dart';
+import 'package:localsend_isolates/rust/api/cancel.dart' as rust_cancel;
 import 'package:localsend_isolates/rust/api/resume.dart' as rust;
 import 'package:localsend_isolates/util/file_size_helper.dart';
 import 'package:refena_flutter/refena_flutter.dart';
@@ -24,6 +25,9 @@ class _ResumeSectionState extends State<ResumeSection> with Refena {
   List<rust.RsUnfinishedTransfer> _incoming = [];
   String? _busy;
 
+  /// Set while the receiver is asked about changed files.
+  bool _waiting = false;
+
   @override
   void initState() {
     super.initState();
@@ -32,6 +36,9 @@ class _ResumeSectionState extends State<ResumeSection> with Refena {
       await _loadIncoming();
     });
   }
+
+  VoidCallback? _cancel;
+  bool _cancelled = false;
 
   Future<String> _incomingDirectory() => ref.read(Provider((ref) => resumeDirectory(ref, 'in')));
 
@@ -54,11 +61,31 @@ class _ResumeSectionState extends State<ResumeSection> with Refena {
       return;
     }
     setState(() => _busy = transfer.transferId);
-    final problem = await ref.notifier(sendProvider).resumeSession(transfer, device);
+    final cancelToken = rust_cancel.createCancellationToken();
+    _cancel = () {
+      _cancelled = true;
+      cancelToken.cancel();
+    };
+    _cancelled = false;
+    final problem = await ref
+        .notifier(sendProvider)
+        .resumeSession(
+          transfer,
+          device,
+          onWaiting: () {
+            if (mounted) {
+              setState(() => _waiting = true);
+            }
+          },
+          cancelToken: cancelToken,
+        );
     if (mounted) {
-      setState(() => _busy = null);
+      setState(() {
+        _busy = null;
+        _waiting = false;
+      });
     }
-    if (problem != null) {
+    if (problem != null && !_cancelled) {
       messenger.showSnackBar(SnackBar(content: Text(problem)));
     }
   }
@@ -99,11 +126,14 @@ class _ResumeSectionState extends State<ResumeSection> with Refena {
             for (final transfer in outgoing)
               _Row(
                 title: r.sending(name: visibleText(transfer.peerName)),
-                detail: [
-                  r.progressFiles(done: transfer.doneFiles, total: transfer.files.length),
-                  transfer.totalBytes.asReadableFileSize,
-                ].join(' · '),
+                detail: _busy == transfer.transferId
+                    ? (_waiting ? r.waitingForAccept(name: visibleText(transfer.peerName)) : r.checkingFiles)
+                    : [
+                        r.progressFiles(done: transfer.doneFiles, total: transfer.fileCount),
+                        transfer.totalBytes.asReadableFileSize,
+                      ].join(' · '),
                 actions: [
+                  if (_busy == transfer.transferId && _waiting) OutlinedButton(onPressed: _cancel, child: Text(t.general.cancel)),
                   FilledButton(onPressed: _busy == null ? () async => _resume(transfer) : null, child: Text(r.resume)),
                   OutlinedButton(
                     onPressed: () async {

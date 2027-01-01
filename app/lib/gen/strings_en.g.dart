@@ -2016,6 +2016,34 @@ class Translations$kutuma$resume$en {
 
   /// en: 'Resumed after an interruption'
   String get resumed => 'Resumed after an interruption';
+
+  /// en: 'Files changed'
+  String get changedTitle => 'Files changed';
+
+  /// en: '{name} wants to send files that changed since you accepted them. A declined file is not sent, and its unfinished copy is deleted.'
+  String changedQuestion({required Object name}) =>
+      '${name} wants to send files that changed since you accepted them. A declined file is not sent, and its unfinished copy is deleted.';
+
+  /// en: 'Changed. Old size {old}, new size {current}'
+  String changedSizes({required Object old, required Object current}) => 'Changed. Old size ${old}, new size ${current}';
+
+  /// en: 'Changed. Same size ({size}), different content'
+  String changedContent({required Object size}) => 'Changed. Same size (${size}), different content';
+
+  /// en: 'Accept'
+  String get acceptChanged => 'Accept';
+
+  /// en: 'Decline'
+  String get declineChanged => 'Decline';
+
+  /// en: 'Checking files…'
+  String get checkingFiles => 'Checking files…';
+
+  /// en: 'Waiting for {name} to accept the changed files…'
+  String waitingForAccept({required Object name}) => 'Waiting for ${name} to accept the changed files…';
+
+  /// en: 'the other device did not accept the changed file, so it is not sent.'
+  String get declined => 'the other device did not accept the changed file, so it is not sent.';
 }
 
 // Path: kutuma.receipts
