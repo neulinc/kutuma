@@ -7,6 +7,7 @@ pub mod v3;
 pub use v2::LsHttpClientV2;
 pub use v3::LsHttpClientV3;
 
+use crate::http::server::common::resume;
 use crate::http::StatusCodeError;
 use crate::{crypto, http, model};
 use bytes::Bytes;
@@ -17,10 +18,30 @@ use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use thiserror::Error;
+use tokio::io::AsyncSeekExt;
 
 pub enum LsHttpClient {
     V2(LsHttpClientV2),
     V3(LsHttpClientV3),
+}
+
+/// Kutuma: a file to send in a resumable session.
+pub struct ResumableUpload<'a> {
+    pub file_id: &'a str,
+    pub token: &'a str,
+    pub path: &'a std::path::Path,
+    /// Where the receiver's partial ends, and the hash of those bytes.
+    pub offset: u64,
+    pub prefix_sha256: Option<&'a str>,
+    /// SHA-256 of the whole source as the receiver accepted it. A source that no longer matches is not completed:
+    /// the receiver has to accept the new version first.
+    pub sha256: Option<&'a str>,
+}
+
+#[derive(Debug)]
+pub struct ResumableSent {
+    /// Of the whole file.
+    pub sha256: String,
 }
 
 pub enum LsHttpClientVersion {
@@ -174,6 +195,148 @@ impl LsHttpClient {
         // The hash of the bytes that went into the accepted request.
         let hasher = hasher.lock().expect("not poisoned").clone();
         Ok(crypto::hash::to_hex(&sha2::Digest::finalize(hasher)))
+    }
+
+    /// Kutuma: `prepare_upload` of a sender that resumes interrupted transfers, and therefore uploads with
+    /// [upload_resumable](Self::upload_resumable) if the receiver answers that it does too.
+    pub async fn prepare_upload_resumable(
+        &self,
+        protocol: model::discovery::ProtocolType,
+        ip: &str,
+        port: u16,
+        public_key: Option<String>,
+        payload: http::dto::PrepareUploadRequestDto,
+        pin: Option<&str>,
+        cancel: tokio_util::sync::CancellationToken,
+    ) -> Result<http::dto::PrepareUploadResult, ClientError> {
+        match self {
+            LsHttpClient::V2(client) => {
+                let mut payload: http::dto_v2::PrepareUploadRequestDtoV2 = payload.into();
+                payload.neusend_resume = Some(1);
+                let result = client
+                    .prepare_upload(protocol, ip, port, public_key, payload, pin, cancel)
+                    .await?;
+                Ok(result.into())
+            }
+            LsHttpClient::V3(_) => {
+                self.prepare_upload(protocol, ip, port, public_key, payload, pin, cancel)
+                    .await
+            }
+        }
+    }
+
+    /// Kutuma: asks the receiver to continue an unfinished transfer.
+    pub async fn resume(
+        &self,
+        protocol: model::discovery::ProtocolType,
+        ip: &str,
+        port: u16,
+        request: &http::dto_v2::ResumeRequestDto,
+        cancel: tokio_util::sync::CancellationToken,
+    ) -> Result<http::dto_v2::ResumeResponseDto, ClientError> {
+        match self {
+            LsHttpClient::V2(client) => client.resume(protocol, ip, port, request, cancel).await,
+            LsHttpClient::V3(_) => Err(anyhow::anyhow!("Resume needs the v2 protocol").into()),
+        }
+    }
+
+    /// Kutuma: sends a file of a resumable session and has the receiver check it.
+    ///
+    /// The upload continues at `file.offset` unless the source no longer starts with what the receiver holds, or
+    /// `file.source_changed`: then the whole file is sent. `progress` counts from the start of the file.
+    pub async fn upload_resumable(
+        &self,
+        protocol: model::discovery::ProtocolType,
+        ip: &str,
+        port: u16,
+        session_id: &str,
+        file: ResumableUpload<'_>,
+        progress: impl Fn(u64) + Send + Sync + 'static,
+        cancel: tokio_util::sync::CancellationToken,
+    ) -> Result<ResumableSent, ClientError> {
+        let LsHttpClient::V2(client) = self else {
+            return Err(anyhow::anyhow!("Resume needs the v2 protocol").into());
+        };
+        let progress = Arc::new(progress);
+        let mut offset = file.offset;
+        let changed =
+            || ClientError::from(anyhow::anyhow!("The file changed since it was accepted"));
+
+        // A checksum mismatch makes the receiver empty its partial: send the whole file again.
+        for attempt in 1.. {
+            let mut source = tokio::fs::File::open(file.path).await?;
+            let size = source.metadata().await?.len();
+            let mut hasher = sha2::Sha256::default();
+            if offset > 0 {
+                let path = file.path.to_path_buf();
+                let prefix =
+                    tokio::task::spawn_blocking(move || resume::hash_prefix(&path, offset))
+                        .await
+                        .map_err(|e| anyhow::anyhow!(e))?;
+                match prefix {
+                    Ok(prefix) if Some(resume::hex_of(&prefix).as_str()) == file.prefix_sha256 => {
+                        hasher = prefix;
+                    }
+                    // The receiver checked its partial, so it is the source that differs.
+                    _ => return Err(changed()),
+                }
+            }
+            source.seek(std::io::SeekFrom::Start(offset)).await?;
+
+            let hasher = Arc::new(std::sync::Mutex::new(hasher));
+            let body = {
+                let hasher = hasher.clone();
+                let progress = progress.clone();
+                let mut sent = offset;
+                let stream = tokio_util::io::ReaderStream::with_capacity(source, 512 * 1024).map(
+                    move |chunk| {
+                        let chunk = chunk?;
+                        sha2::Digest::update(&mut *hasher.lock().expect("not poisoned"), &chunk);
+                        sent += chunk.len() as u64;
+                        progress(sent);
+                        Ok::<Bytes, std::io::Error>(chunk)
+                    },
+                );
+                reqwest::Body::wrap_stream(stream)
+            };
+            debug_assert!(offset <= size);
+            client
+                .upload_at(
+                    protocol,
+                    ip,
+                    port,
+                    session_id,
+                    file.file_id,
+                    file.token,
+                    offset,
+                    body,
+                    cancel.clone(),
+                )
+                .await?;
+
+            let sha256 = resume::hex_of(&hasher.lock().expect("not poisoned"));
+            if file.sha256.is_some_and(|accepted| accepted != sha256) {
+                return Err(changed());
+            }
+            match client
+                .finish(
+                    protocol,
+                    ip,
+                    port,
+                    session_id,
+                    file.file_id,
+                    file.token,
+                    &sha256,
+                    cancel.clone(),
+                )
+                .await
+            {
+                Ok(()) => return Ok(ResumableSent { sha256 }),
+                Err(ClientError::StatusCode(e)) if e.status == 422 && attempt < 3 => offset = 0,
+                Err(e) => return Err(e),
+            }
+        }
+        unreachable!("the loop returns")
     }
 
     /// Sends this device's signed receipt statement and returns the receiver's.

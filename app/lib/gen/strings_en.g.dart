@@ -1014,6 +1014,8 @@ class Translations$kutuma$en {
   /// en: 'Visible as "{name}"'
   String visibleAs({required Object name}) => 'Visible as "${name}"';
 
+  late final Translations$kutuma$resume$en resume = Translations$kutuma$resume$en.internal(_root);
+  late final Translations$kutuma$flow$en flow = Translations$kutuma$flow$en.internal(_root);
   late final Translations$kutuma$receipts$en receipts = Translations$kutuma$receipts$en.internal(_root);
   late final Translations$kutuma$update$en update = Translations$kutuma$update$en.internal(_root);
 }
@@ -1948,6 +1950,119 @@ class Translations$dialogs$zoom$en {
 
   /// en: 'URL'
   String get title => 'URL';
+}
+
+// Path: kutuma.resume
+class Translations$kutuma$resume$en {
+  Translations$kutuma$resume$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Unfinished transfers'
+  String get title => 'Unfinished transfers';
+
+  /// en: 'To {name}'
+  String sending({required Object name}) => 'To ${name}';
+
+  /// en: 'From {name}'
+  String receiving({required Object name}) => 'From ${name}';
+
+  /// en: '{done} of {total} files'
+  String progressFiles({required Object done, required Object total}) => '${done} of ${total} files';
+
+  /// en: '{received} of {total} received'
+  String progressBytes({required Object received, required Object total}) => '${received} of ${total} received';
+
+  /// en: 'Resume'
+  String get resume => 'Resume';
+
+  /// en: 'Discard'
+  String get discard => 'Discard';
+
+  /// en: 'Forget this transfer? It can then not be resumed. What already arrived stays on the other device until that device discards it.'
+  String get discardOutgoing =>
+      'Forget this transfer? It can then not be resumed. What already arrived stays on the other device until that device discards it.';
+
+  /// en: 'Delete the unfinished files of this transfer? Finished files stay.'
+  String get discardIncoming => 'Delete the unfinished files of this transfer? Finished files stay.';
+
+  /// en: '{name} is not visible. Open Kutuma on it, then try again.'
+  String deviceNotFound({required Object name}) => '${name} is not visible. Open Kutuma on it, then try again.';
+
+  /// en: '{name} has nothing to resume for this transfer. Send the files again.'
+  String nothingToResume({required Object name}) => '${name} has nothing to resume for this transfer. Send the files again.';
+
+  /// en: 'Resume needs encryption on both devices.'
+  String get needsEncryption => 'Resume needs encryption on both devices.';
+
+  /// en: 'The source file is gone: {name}'
+  String sourceGone({required Object name}) => 'The source file is gone: ${name}';
+
+  /// en: 'Some files changed'
+  String get restartTitle => 'Some files changed';
+
+  /// en: 'the source file changed, so it is sent from the start.'
+  String get sourceChanged => 'the source file changed, so it is sent from the start.';
+
+  /// en: 'the unfinished file was altered, so it is sent from the start.'
+  String get partialAltered => 'the unfinished file was altered, so it is sent from the start.';
+
+  /// en: 'the unfinished file was deleted, so it is sent from the start.'
+  String get partialMissing => 'the unfinished file was deleted, so it is sent from the start.';
+
+  /// en: 'the source file is gone, so it is not sent.'
+  String get sourceMissing => 'the source file is gone, so it is not sent.';
+
+  /// en: 'Resumed after an interruption'
+  String get resumed => 'Resumed after an interruption';
+
+  /// en: 'Files changed'
+  String get changedTitle => 'Files changed';
+
+  /// en: '{name} wants to send files that changed since you accepted them. A declined file is not sent, and its unfinished copy is deleted.'
+  String changedQuestion({required Object name}) =>
+      '${name} wants to send files that changed since you accepted them. A declined file is not sent, and its unfinished copy is deleted.';
+
+  /// en: 'Changed. Old size {old}, new size {current}'
+  String changedSizes({required Object old, required Object current}) => 'Changed. Old size ${old}, new size ${current}';
+
+  /// en: 'Changed. Same size ({size}), different content'
+  String changedContent({required Object size}) => 'Changed. Same size (${size}), different content';
+
+  /// en: 'Accept'
+  String get acceptChanged => 'Accept';
+
+  /// en: 'Decline'
+  String get declineChanged => 'Decline';
+
+  /// en: 'Waiting for {name} to accept the changed files…'
+  String waitingForAccept({required Object name}) => 'Waiting for ${name} to accept the changed files…';
+
+  /// en: 'the other device did not accept the changed file, so it is not sent.'
+  String get declined => 'the other device did not accept the changed file, so it is not sent.';
+}
+
+// Path: kutuma.flow
+class Translations$kutuma$flow$en {
+  Translations$kutuma$flow$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'This PC'
+  String get thisPc => 'This PC';
+
+  /// en: 'Verifying file…'
+  String get verifying => 'Verifying file…';
+
+  /// en: 'Stalled'
+  String get stalled => 'Stalled';
+
+  /// en: 'Not completed'
+  String get broken => 'Not completed';
 }
 
 // Path: kutuma.receipts

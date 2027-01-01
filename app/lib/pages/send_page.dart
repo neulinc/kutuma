@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/kutuma/flow/transfer_flow.dart';
 import 'package:localsend_app/model/state/send/send_session_state.dart';
 import 'package:localsend_app/pages/verify_page.dart';
+import 'package:localsend_app/provider/animation_provider.dart';
 import 'package:localsend_app/provider/device_info_provider.dart';
 import 'package:localsend_app/provider/favorites_provider.dart';
 import 'package:localsend_app/provider/file_transfer_provider.dart';
@@ -175,10 +177,7 @@ class _SendPageState extends State<SendPage> with Refena {
                                 child: sendState.hashedFileCount < sendState.files.length
                                     ? Column(
                                         children: [
-                                          Text(
-                                            t.sendPage.calculatingChecksum(curr: sendState.hashedFileCount, n: sendState.files.length),
-                                            textAlign: TextAlign.center,
-                                          ),
+                                          VerifyingLabel(animate: ref.watch(animationProvider)),
                                           const SizedBox(height: 15),
                                           SizedBox(
                                             width: 200,

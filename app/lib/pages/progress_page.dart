@@ -5,12 +5,19 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/kutuma/flow/flow_tracker.dart';
+import 'package:localsend_app/kutuma/flow/session_flow.dart';
+import 'package:localsend_app/kutuma/flow/transfer_flow.dart';
+import 'package:localsend_app/model/state/send/send_session_state.dart';
 import 'package:localsend_app/model/state/server/receive_session_state.dart';
 import 'package:localsend_app/pages/web_share_page.dart';
+import 'package:localsend_app/provider/animation_provider.dart';
+import 'package:localsend_app/provider/device_info_provider.dart';
 import 'package:localsend_app/provider/file_transfer_provider.dart';
 import 'package:localsend_app/provider/network/send_provider.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
+import 'package:localsend_app/util/device_type_ext.dart';
 import 'package:localsend_app/util/native/open_file.dart';
 import 'package:localsend_app/util/native/open_folder.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
@@ -178,6 +185,31 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
     return result;
   }
 
+  /// Kutuma: this device and the other one, the sender on the left.
+  Widget _transferFlow(ReceiveSessionState? receiveSession, SendSessionState? sendSession, SessionStatus status, int currBytes) {
+    final transferNotifier = ref.watch(fileTransferProvider);
+    final own = ref.watch(deviceFullInfoProvider);
+    final peer = receiveSession?.sender ?? sendSession!.target;
+    final mine = FlowDevice(name: own.alias, icon: own.deviceType.icon, thisPc: true);
+    final theirs = FlowDevice(name: receiveSession?.senderAlias ?? peer.alias, icon: peer.deviceType.icon);
+    return TransferFlow(
+      key: ValueKey(widget.sessionId),
+      sender: receiveSession == null ? mine : theirs,
+      receiver: receiveSession == null ? theirs : mine,
+      status: status,
+      bytes: currBytes,
+      checking: isChecking([
+        for (final file in _files)
+          (
+            status: transferNotifier.getStatus(sessionId: widget.sessionId, fileId: file.id),
+            progress: transferNotifier.getProgress(sessionId: widget.sessionId, fileId: file.id),
+            resumed: resumedParts.contains('${widget.sessionId}/${file.id}'),
+          ),
+      ]),
+      animate: ref.watch(animationProvider),
+    );
+  }
+
   @override
   void dispose() {
     super.dispose();
@@ -249,6 +281,9 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
 
     final finishedCount = transferNotifier.getStatuses(widget.sessionId).where((s) => s == FileStatus.finished).length;
 
+    // Covered by the card with the total progress.
+    final bottomSpace = 150 + (_advanced ? _advancedProgressPanelExtraPadding : 0) + getNavBarPadding(context);
+
     return PopScope(
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) {
@@ -267,193 +302,204 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
             : null,
         body: Stack(
           children: [
-            ListView.builder(
-              padding: EdgeInsets.only(
-                top: MediaQuery.of(context).padding.top + 20,
-                bottom: 150 + (_advanced ? _advancedProgressPanelExtraPadding : 0) + getNavBarPadding(context),
-                left: 15,
-                right: 30,
-              ),
-              itemCount: _files.length + 2,
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  // title
-                  if (widget.showAppBar) {
-                    return Container();
-                  }
+            // Kutuma: slivers, so that the transfer animation can take what the files leave free.
+            CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top + 20, left: 15, right: 30),
+                  sliver: SliverList.builder(
+                    itemCount: _files.length + 2,
+                    itemBuilder: (context, index) {
+                      if (index == 0) {
+                        // title
+                        if (widget.showAppBar) {
+                          return Container();
+                        }
 
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 5),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(title, style: Theme.of(context).textTheme.titleLarge),
-                        if (checkPlatformWithFileSystem() && receiveSession != null)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: '${t.settingsTab.receive.destination}: ',
-                                    style: const TextStyle(color: Colors.grey),
-                                  ),
-                                  TextSpan(
-                                    text: receiveSession.destinationDirectory,
-                                    style: TextStyle(
-                                      color: checkPlatform([TargetPlatform.iOS]) ? Colors.grey : Theme.of(context).colorScheme.primary,
-                                    ),
-                                    recognizer: checkPlatform([TargetPlatform.iOS])
-                                        ? null
-                                        : (TapGestureRecognizer()
-                                            ..onTap = () async {
-                                              await openFolder(folderPath: receiveSession.destinationDirectory);
-                                            }),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  );
-                }
-
-                if (index == 1) {
-                  // error card
-                  final errorMessage = sendSession?.errorMessage;
-                  if (errorMessage == null) {
-                    return Container();
-                  }
-
-                  return SelectableText(errorMessage, style: TextStyle(color: Theme.of(context).colorScheme.warning));
-                }
-
-                final file = _files[index - 2];
-                final String fileName = receiveSession?.files[file.id]?.desiredName ?? file.fileName;
-
-                final fileStatus = transferNotifier.getStatus(sessionId: widget.sessionId, fileId: file.id);
-                final savedToGallery = receiveSession?.files[file.id]?.savedToGallery ?? false;
-
-                final String? filePath;
-                if (receiveSession != null && fileStatus == FileStatus.finished && !savedToGallery) {
-                  filePath = receiveSession.files[file.id]!.path;
-                } else if (sendSession != null) {
-                  filePath = sendSession.files[file.id]!.path;
-                } else {
-                  filePath = null;
-                }
-
-                final String? errorMessage;
-                if (receiveSession != null) {
-                  errorMessage = receiveSession.files[file.id]!.errorMessage;
-                } else if (sendSession != null) {
-                  errorMessage = sendSession.files[file.id]!.errorMessage;
-                } else {
-                  errorMessage = null;
-                }
-
-                final Uint8List? thumbnail;
-                final AssetEntity? asset;
-                if (sendSession != null) {
-                  thumbnail = sendSession.files[file.id]!.thumbnail;
-                  asset = sendSession.files[file.id]!.asset;
-                } else {
-                  thumbnail = null;
-                  asset = null;
-                }
-
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5),
-                  child: InkWell(
-                    splashColor: Colors.transparent,
-                    splashFactory: NoSplash.splashFactory,
-                    highlightColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
-                    onTap: filePath != null && receiveSession != null ? () async => openFile(context, file.fileType, filePath!) : null,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        SmartFileThumbnail(
-                          bytes: thumbnail,
-                          asset: asset,
-                          path: filePath,
-                          fileType: file.fileType,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                children: [
-                                  Flexible(
-                                    child: Text(
-                                      fileName,
-                                      style: const TextStyle(fontSize: 16, height: 1),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.fade,
-                                      softWrap: false,
-                                    ),
-                                  ),
-                                  Text(' (${file.size.asReadableFileSize})', style: const TextStyle(fontSize: 16, height: 1)),
-                                ],
-                              ),
-                              const SizedBox(height: 5),
-                              if (fileStatus == FileStatus.sending)
+                              Text(title, style: Theme.of(context).textTheme.titleLarge),
+                              if (checkPlatformWithFileSystem() && receiveSession != null)
                                 Padding(
-                                  padding: const EdgeInsets.only(top: 5),
-                                  child: CustomProgressBar(
-                                    progress: transferNotifier.getProgress(sessionId: widget.sessionId, fileId: file.id),
-                                  ),
-                                )
-                              else
-                                Row(
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        savedToGallery ? t.progressPage.savedToGallery : fileStatus.label,
-                                        style: TextStyle(color: fileStatus.getColor(context), height: 1),
-                                      ),
-                                    ),
-                                    if (errorMessage != null) ...[
-                                      const SizedBox(width: 5),
-                                      InkWell(
-                                        onTap: () async {
-                                          await showDialog(
-                                            context: context,
-                                            builder: (_) => ErrorDialog(error: errorMessage!),
-                                          );
-                                        },
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: 5),
-                                          child: Icon(Icons.info, color: Theme.of(context).colorScheme.warning, size: 20),
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Text.rich(
+                                    TextSpan(
+                                      children: [
+                                        TextSpan(
+                                          text: '${t.settingsTab.receive.destination}: ',
+                                          style: const TextStyle(color: Colors.grey),
                                         ),
+                                        TextSpan(
+                                          text: receiveSession.destinationDirectory,
+                                          style: TextStyle(
+                                            color: checkPlatform([TargetPlatform.iOS]) ? Colors.grey : Theme.of(context).colorScheme.primary,
+                                          ),
+                                          recognizer: checkPlatform([TargetPlatform.iOS])
+                                              ? null
+                                              : (TapGestureRecognizer()
+                                                  ..onTap = () async {
+                                                    await openFolder(folderPath: receiveSession.destinationDirectory);
+                                                  }),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        );
+                      }
+
+                      if (index == 1) {
+                        // error card
+                        final errorMessage = sendSession?.errorMessage;
+                        if (errorMessage == null) {
+                          return Container();
+                        }
+
+                        return SelectableText(errorMessage, style: TextStyle(color: Theme.of(context).colorScheme.warning));
+                      }
+
+                      final file = _files[index - 2];
+                      final String fileName = receiveSession?.files[file.id]?.desiredName ?? file.fileName;
+
+                      final fileStatus = transferNotifier.getStatus(sessionId: widget.sessionId, fileId: file.id);
+                      final savedToGallery = receiveSession?.files[file.id]?.savedToGallery ?? false;
+
+                      final String? filePath;
+                      if (receiveSession != null && fileStatus == FileStatus.finished && !savedToGallery) {
+                        filePath = receiveSession.files[file.id]!.path;
+                      } else if (sendSession != null) {
+                        filePath = sendSession.files[file.id]!.path;
+                      } else {
+                        filePath = null;
+                      }
+
+                      final String? errorMessage;
+                      if (receiveSession != null) {
+                        errorMessage = receiveSession.files[file.id]!.errorMessage;
+                      } else if (sendSession != null) {
+                        errorMessage = sendSession.files[file.id]!.errorMessage;
+                      } else {
+                        errorMessage = null;
+                      }
+
+                      final Uint8List? thumbnail;
+                      final AssetEntity? asset;
+                      if (sendSession != null) {
+                        thumbnail = sendSession.files[file.id]!.thumbnail;
+                        asset = sendSession.files[file.id]!.asset;
+                      } else {
+                        thumbnail = null;
+                        asset = null;
+                      }
+
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 5),
+                        child: InkWell(
+                          splashColor: Colors.transparent,
+                          splashFactory: NoSplash.splashFactory,
+                          highlightColor: Colors.transparent,
+                          hoverColor: Colors.transparent,
+                          onTap: filePath != null && receiveSession != null ? () async => openFile(context, file.fileType, filePath!) : null,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              SmartFileThumbnail(
+                                bytes: thumbnail,
+                                asset: asset,
+                                path: filePath,
+                                fileType: file.fileType,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            fileName,
+                                            style: const TextStyle(fontSize: 16, height: 1),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.fade,
+                                            softWrap: false,
+                                          ),
+                                        ),
+                                        Text(' (${file.size.asReadableFileSize})', style: const TextStyle(fontSize: 16, height: 1)),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 5),
+                                    if (fileStatus == FileStatus.sending)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 5),
+                                        child: CustomProgressBar(
+                                          progress: transferNotifier.getProgress(sessionId: widget.sessionId, fileId: file.id),
+                                        ),
+                                      )
+                                    else
+                                      Row(
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              savedToGallery ? t.progressPage.savedToGallery : fileStatus.label,
+                                              style: TextStyle(color: fileStatus.getColor(context), height: 1),
+                                            ),
+                                          ),
+                                          if (errorMessage != null) ...[
+                                            const SizedBox(width: 5),
+                                            InkWell(
+                                              onTap: () async {
+                                                await showDialog(
+                                                  context: context,
+                                                  builder: (_) => ErrorDialog(error: errorMessage!),
+                                                );
+                                              },
+                                              child: Padding(
+                                                padding: const EdgeInsets.symmetric(horizontal: 5),
+                                                child: Icon(Icons.info, color: Theme.of(context).colorScheme.warning, size: 20),
+                                              ),
+                                            ),
+                                          ],
+                                        ],
                                       ),
-                                    ],
                                   ],
+                                ),
+                              ),
+                              if (sendSession != null && fileStatus == FileStatus.failed)
+                                IconButton(
+                                  icon: const Icon(Icons.refresh),
+                                  onPressed: () async {
+                                    await ref
+                                        .notifier(sendProvider)
+                                        .sendFile(
+                                          sessionId: widget.sessionId,
+                                          file: sendSession.files[file.id]!,
+                                          isRetry: true,
+                                        );
+                                  },
                                 ),
                             ],
                           ),
                         ),
-                        if (sendSession != null && fileStatus == FileStatus.failed)
-                          IconButton(
-                            icon: const Icon(Icons.refresh),
-                            onPressed: () async {
-                              await ref
-                                  .notifier(sendProvider)
-                                  .sendFile(
-                                    sessionId: widget.sessionId,
-                                    file: sendSession.files[file.id]!,
-                                    isRetry: true,
-                                  );
-                            },
-                          ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
-                );
-              },
+                ),
+                SliverFreeSpace(
+                  height: transferFlowHeight,
+                  reserved: bottomSpace,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    child: _transferFlow(receiveSession, sendSession, status, currBytes),
+                  ),
+                ),
+                SliverToBoxAdapter(child: SizedBox(height: bottomSpace)),
+              ],
             ),
             SafeArea(
               child: Align(

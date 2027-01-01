@@ -140,6 +140,7 @@ async fn start_tls_server_with_web(identity: &Identity, web: WebConfig) -> TestS
             pin: None,
             verify_checksums: true,
             event_tx,
+            resume_dir: None,
         }),
         web,
         stop_rx,
@@ -199,6 +200,7 @@ fn prepare_upload_request(sender: &Identity, files: &[FileDto]) -> PrepareUpload
             .iter()
             .map(|file| (file.id.clone(), file.clone()))
             .collect(),
+        neusend_resume: None,
     }
 }
 

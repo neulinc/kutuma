@@ -25,6 +25,7 @@ class HttpServerService {
     required bool verifyChecksums,
     required WebParams web,
     required String? showToken,
+    required String? resumeDir,
   }) async {
     if (_server != null) {
       throw StateError('Server already running');
@@ -42,6 +43,7 @@ class HttpServerService {
       verifyChecksums: verifyChecksums,
       web: web,
       showToken: showToken,
+      resumeDir: resumeDir,
     );
     _server = server;
     return server.listen();
@@ -82,6 +84,16 @@ class HttpServerService {
       fileDescriptor: fileDescriptor,
       fileSize: BigInt.from(fileSize),
     );
+  }
+
+  /// Kutuma: like [respondFileUpload] for a file of a resumable session. The last event names the saved file.
+  Stream<RsResumableEvent> respondFileUploadResumable({
+    required String sessionId,
+    required String fileId,
+    required String path,
+    required int fileSize,
+  }) {
+    return _requireServer().respondFileUploadResumable(sessionId: sessionId, fileId: fileId, path: path, fileSize: BigInt.from(fileSize));
   }
 
   /// Fails a pending file upload, e.g. because no save target could be

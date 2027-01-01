@@ -97,6 +97,8 @@ pub struct PrepareUploadResponseDto {
     pub files: HashMap<String, String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub neusend_receipt: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub neusend_resume: Option<u32>,
 }
 
 impl From<PrepareUploadRequestDto> for PrepareUploadRequestDtoV2 {
@@ -104,6 +106,7 @@ impl From<PrepareUploadRequestDto> for PrepareUploadRequestDtoV2 {
         PrepareUploadRequestDtoV2 {
             info: v3.info.into(),
             files: v3.files,
+            neusend_resume: None,
         }
     }
 }
@@ -119,6 +122,7 @@ impl From<PrepareUploadResponseDtoV2> for PrepareUploadResponseDto {
             session_id: v2.session_id,
             files: v2.files,
             neusend_receipt: v2.neusend_receipt,
+            neusend_resume: v2.neusend_resume,
         }
     }
 }

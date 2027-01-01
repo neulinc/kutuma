@@ -31,13 +31,32 @@ class HttpUploadFile {
   final List<int>? fileBytes;
   final int fileSize;
 
+  /// Kutuma: set for a file of a resumable session, which is checked by the receiver after the upload.
+  /// Needs a [filePath].
+  final ResumePart? resume;
+
   HttpUploadFile({
+    this.resume,
     required this.remoteFileToken,
     required this.fileId,
     required this.filePath,
     required this.fileBytes,
     required this.fileSize,
   });
+}
+
+/// Kutuma: what the receiver of a resumable session already holds of a file.
+class ResumePart {
+  /// The upload continues from this byte.
+  final int offset;
+
+  /// The hash of the receiver's bytes before [offset].
+  final String? prefixSha256;
+
+  /// SHA-256 of the whole source as the receiver accepted it: a source that no longer matches is not completed.
+  final String? sha256;
+
+  const ResumePart({this.offset = 0, this.prefixSha256, this.sha256});
 }
 
 /// Uploads a list of files as one isolate task.
@@ -164,7 +183,8 @@ Future<void> setupHttpUploadIsolate(
             final isContentUri = filePath?.startsWith('content://') ?? false;
 
             String? sha256;
-            for (var attempt = 1; ; attempt++) {
+            final resume = file.resume;
+            for (var attempt = 1; resume == null; attempt++) {
               // The file descriptor is consumed by the upload, so a fresh one
               // is needed for every attempt.
               final fileDescriptor = isContentUri ? await getFileDescriptorAndroid(uri: filePath!) : null;
@@ -203,6 +223,31 @@ Future<void> setupHttpUploadIsolate(
                 // The receiver discarded the file because its checksum did not
                 // match (e.g. the file changed while being read). Send it again.
               }
+            }
+
+            if (resume != null) {
+              // The client retries a checksum mismatch itself.
+              sha256 = await ref
+                  .read(httpUploadProvider)
+                  .uploadResumable(
+                    client: client,
+                    path: filePath!,
+                    resume: (offset: resume.offset, prefixSha256: resume.prefixSha256, sha256: resume.sha256),
+                    contentLength: file.fileSize,
+                    target: uploadTask.device,
+                    remoteSessionId: uploadTask.remoteSessionId!,
+                    fileId: file.fileId,
+                    token: file.remoteFileToken,
+                    onSendProgress: (progress) {
+                      sendToMain(
+                        IsolateTaskStreamResult.event(
+                          id: task.id,
+                          data: HttpUploadFileProgressEvent(fileId: file.fileId, progress: progress),
+                        ),
+                      );
+                    },
+                    cancelToken: cancelToken,
+                  );
             }
 
             sendToMain(

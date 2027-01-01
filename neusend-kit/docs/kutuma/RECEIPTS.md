@@ -56,6 +56,7 @@ A statement:
 }
 ```
 
+- `resumed`: present and `true` only for an interrupted transfer that was continued (0.3.0). See `RESUME.md`.
 - `role`: `sender` or `receiver`. The sender's `sha256` is what it sent; the receiver's is what it read back from disk.
 - `acceptedBy` (receiver only): `person`, `quickSave` or `quickSaveFavorite`.
 - `result`: `complete`, `partial` or `cancelled`.

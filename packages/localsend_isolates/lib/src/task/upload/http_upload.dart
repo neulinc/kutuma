@@ -88,4 +88,45 @@ class HttpUploadService {
     await uploadFuture;
     return sha256Sent;
   }
+
+  /// Kutuma: sends a file of a resumable session from where the receiver's copy ends, and has the receiver check it.
+  /// Returns the SHA-256 of the whole file, and why it was sent from the start if it was.
+  Future<String> uploadResumable({
+    required RsHttpClient client,
+    required String path,
+    required ({int offset, String? prefixSha256, String? sha256}) resume,
+    required int contentLength,
+    required Device target,
+    required String remoteSessionId,
+    required String fileId,
+    required String token,
+    required void Function(double progress) onSendProgress,
+    required RsCancellationToken cancelToken,
+  }) async {
+    final events = client.uploadResumable(
+      protocol: target.getProtocolType(),
+      ip: target.ip!,
+      port: target.port,
+      sessionId: remoteSessionId,
+      fileId: fileId,
+      token: token,
+      path: path,
+      offset: BigInt.from(resume.offset),
+      prefixSha256: resume.prefixSha256,
+      sha256: resume.sha256,
+      contentLength: BigInt.from(contentLength),
+      cancelToken: cancelToken,
+    );
+    await for (final event in events) {
+      switch (event) {
+        case RsResumableUploadEvent_Progress(:final progress):
+          onSendProgress(progress);
+        case RsResumableUploadEvent_Sent(:final sha256):
+          return sha256;
+        case RsResumableUploadEvent_Failed(:final error):
+          throw error;
+      }
+    }
+    throw StateError('The upload ended without a result');
+  }
 }

@@ -6,6 +6,7 @@ import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/kutuma/receipts/receipt_list.dart';
 import 'package:localsend_app/kutuma/receipts/receipt_store.dart';
+import 'package:localsend_app/kutuma/resume/resume_section.dart';
 import 'package:localsend_app/kutuma/widgets/kutuma_page.dart';
 import 'package:localsend_app/model/persistence/receive_history_entry.dart';
 import 'package:localsend_app/pages/receive_page.dart';
@@ -106,6 +107,7 @@ class ReceiveHistoryPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
+        const ResumeSection(),
         ReceiptList(receipts: receipts),
         if (entries.isNotEmpty && receipts.isNotEmpty) KutumaSectionLabel(t.kutuma.receipts.otherHistory),
         if (entries.isEmpty && receipts.isEmpty)

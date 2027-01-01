@@ -1,7 +1,14 @@
 import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/kutuma/flow/session_flow.dart';
 import 'package:localsend_app/kutuma/receipts/receipt_recorder.dart';
 import 'package:localsend_app/kutuma/receipts/receipt_store.dart';
+import 'package:localsend_app/kutuma/resume/outgoing_store.dart';
+import 'package:localsend_app/kutuma/resume/restart_notice.dart';
+import 'package:localsend_app/kutuma/resume/resume_provider.dart';
 import 'package:localsend_app/model/cross_file.dart';
 import 'package:localsend_app/model/send_mode.dart';
 import 'package:localsend_app/model/state/send/send_session_state.dart';
@@ -48,6 +55,20 @@ final sendProvider = NotifierProvider<SendNotifier, Map<String, SendSessionState
   return SendNotifier();
 });
 
+/// Kutuma: a send session whose files the receiver keeps when it breaks.
+class _Resumable {
+  /// The session ID of the first session of the transfer.
+  final String transferId;
+
+  /// What the receiver already holds, by file ID. Used once.
+  final Map<String, ResumePart> parts;
+
+  /// SHA-256 of each source as the receiver accepted it, by file ID.
+  final Map<String, String> accepted;
+
+  _Resumable(this.transferId, {required this.accepted, Map<String, ResumePart>? parts}) : parts = parts ?? {};
+}
+
 class SendNotifier extends Notifier<Map<String, SendSessionState>> {
   SendNotifier();
 
@@ -87,6 +108,229 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
   /// Starts a session.
   /// If [background] is true, then the session closes itself on success and no pages will be open
   /// If [background] is false, then this method will open pages by itself and waits for user input to close the session.
+  /// Kutuma: by session ID.
+  final Map<String, _Resumable> _resumable = {};
+
+  /// Kutuma: whether a session of this transfer is sending right now.
+  bool isSending(String transferId) =>
+      _resumable.entries.any((entry) => entry.value.transferId == transferId && state[entry.key]?.status == SessionStatus.sending);
+
+  /// Kutuma: continues an unfinished transfer to [target]. Returns why it could not, or `null`.
+  /// [onWaiting] is called if the receiver has to accept changed files first; [cancelToken] gives up waiting.
+  Future<String?> resumeSession(
+    OutgoingTransfer transfer,
+    Device target, {
+    required void Function() onWaiting,
+    required rust_cancel.RsCancellationToken cancelToken,
+  }) async {
+    final r = t.kutuma.resume;
+    if (!target.https) {
+      return r.needsEncryption;
+    }
+    if (isSending(transfer.transferId)) {
+      return null;
+    }
+    // The broken session may still be shown.
+    for (final entry in _resumable.entries.toList()) {
+      if (entry.value.transferId == transfer.transferId) {
+        closeSession(entry.key);
+      }
+    }
+
+    // A file that is gone is left out, and stays listed as unfinished.
+    final sources = <String, SourceState>{};
+    final sizes = <String, int>{};
+    final missing = <String>[];
+    for (final file in transfer.files) {
+      if (file.done || file.declined) {
+        sizes[file.id] = file.size;
+        continue;
+      }
+      final SourceState? source;
+      try {
+        source = await checkSource(file, (path) => _hashSource(path, cancelToken));
+      } catch (e) {
+        return e.toString();
+      }
+      if (source == null) {
+        missing.add(file.name);
+        continue;
+      }
+      sources[file.id] = source;
+      sizes[file.id] = source.size;
+    }
+    if (sources.isEmpty && missing.isNotEmpty) {
+      return r.sourceGone(name: missing.join(', '));
+    }
+    if (sources.values.any((source) => source.changed)) {
+      onWaiting();
+    }
+
+    final rust_http.RsResumeAnswer answer;
+    try {
+      answer = await ref
+          .read(httpProvider)
+          .pinnedTo(target.fingerprint)
+          .resumeTransfer(
+            protocol: target.getProtocolType(),
+            ip: target.ip!,
+            port: target.port,
+            transferId: transfer.transferId,
+            files: [
+              for (final MapEntry(:key, :value) in sizes.entries)
+                rust_http.RsResumeSource(id: key, size: BigInt.from(value), changed: sources[key]?.changed ?? false),
+            ],
+            cancelToken: cancelToken,
+          );
+    } on rust_http.RsHttpClientError_StatusCode catch (e) {
+      if (e.status == 403 || e.status == 404) {
+        await ref.notifier(outgoingProvider).remove(transfer.transferId);
+        return r.nothingToResume(name: target.alias);
+      }
+      return e.status == 409 ? t.sendPage.busy : e.humanErrorMessage;
+    } catch (e) {
+      return e.humanErrorMessage;
+    }
+
+    final sessionId = _uuid.v4();
+    final states = {for (final state in answer.files) state.id: state};
+    final files = <String, SendingFile>{};
+    final statuses = <String, FileStatus>{};
+    final parts = <String, ResumePart>{};
+    final restarts = <(String, String)>[];
+    final finished = <OutgoingFile>[];
+    final declined = <String>{};
+    final accepted = <String, String>{};
+    // What the receiver agreed to becomes the new record of the sources.
+    final updates = <OutgoingFile>[];
+    for (final file in transfer.files) {
+      final remote = states[file.id];
+      final token = remote?.token;
+      files[file.id] = SendingFile(
+        file: FileDto(
+          id: file.id,
+          fileName: file.name,
+          size: sizes[file.id] ?? file.size,
+          fileType: FileType.values.asNameMap()[file.fileType] ?? FileType.other,
+          hash: null,
+          preview: null,
+          metadata: null,
+        ),
+        token: token,
+        thumbnail: null,
+        asset: null,
+        path: file.path,
+        bytes: null,
+        errorMessage: missing.contains(file.name) ? r.sourceGone(name: file.name) : null,
+      );
+      if (file.declined || (remote != null && remote.declined)) {
+        statuses[file.id] = FileStatus.skipped;
+        declined.add(file.id);
+        if (!file.declined) {
+          updates.add(file.declinedAt(sizes[file.id]!));
+          restarts.add((file.name, 'declined'));
+        }
+      } else if (remote != null && remote.done) {
+        statuses[file.id] = FileStatus.finished;
+        finished.add(file);
+      } else if (token != null) {
+        statuses[file.id] = FileStatus.queue;
+        parts[file.id] = ResumePart(offset: remote!.offset.toInt(), prefixSha256: remote.prefixSha256);
+        if (sources[file.id] case final source?) {
+          accepted[file.id] = source.sha256;
+          updates.add(file.accepted(source));
+        }
+        if (remote.restartReason case final reason?) {
+          restarts.add((file.name, reason));
+        }
+      } else {
+        statuses[file.id] = FileStatus.failed;
+      }
+    }
+
+    _resumable[sessionId] = _Resumable(transfer.transferId, accepted: accepted, parts: parts);
+    resumedParts.addAll([
+      for (final MapEntry(:key, :value) in parts.entries)
+        if (value.offset > 0) '$sessionId/$key',
+    ]);
+    state = state.updateSession(
+      sessionId: sessionId,
+      state: (_) => SendSessionState(
+        sessionId: sessionId,
+        remoteSessionId: answer.sessionId,
+        background: false,
+        status: SessionStatus.sending,
+        target: target,
+        files: files,
+        hashedFileCount: files.length,
+        startTime: null,
+        endTime: null,
+        sendingTasks: [],
+        errorMessage: null,
+      ),
+    );
+    final transferNotifier = ref.notifier(fileTransferProvider);
+    transferNotifier.setStatuses(sessionId: sessionId, statuses: statuses);
+    for (final MapEntry(:key, :value) in statuses.entries) {
+      if (value == FileStatus.finished) {
+        transferNotifier.setProgress(sessionId: sessionId, fileId: key, progress: 1);
+      }
+    }
+
+    await ref.notifier(receiptStoreProvider).load();
+    final previous = ref.read(receiptStoreProvider).where((r) => r.transferId == transfer.transferId && r.outgoing).firstOrNull;
+    final originDevice = ref.read(deviceFullInfoProvider);
+    final recorder = ref.read(receiptRecorderProvider);
+    recorder.begin(
+      sessionId: answer.sessionId,
+      transferId: transfer.transferId,
+      resumed: true,
+      localId: previous?.id,
+      outgoing: true,
+      ownId: originDevice.fingerprint,
+      ownName: originDevice.alias,
+      peerId: target.fingerprint,
+      peerName: target.alias,
+      encrypted: true,
+      peerSupports: answer.receipts,
+      files: [
+        for (final file in files.values)
+          RecordedFile(id: file.file.id, name: file.file.fileName, size: file.file.size, accepted: !declined.contains(file.file.id)),
+      ],
+    );
+    for (final file in finished) {
+      // The receiver may have it although its answer never arrived. It only completes what matches the accepted hash.
+      final sha256 = file.sha256 ?? file.acceptedSha256;
+      await recorder.restore(sessionId: answer.sessionId, fileId: file.id, sha256: sha256);
+      if (!file.done) {
+        updates.add(file.finished(sha256));
+      }
+    }
+    await ref.notifier(outgoingProvider).update(transfer.transferId, updates);
+
+    // ignore: use_build_context_synchronously, unawaited_futures
+    Routerino.context.push(
+      () => ProgressPage(showAppBar: false, closeSessionOnClose: true, sessionId: sessionId),
+      transition: RouterinoTransition.fade(),
+    );
+    showRestartNotice(restarts);
+
+    for (final MapEntry(:key, :value) in statuses.entries) {
+      if (value == FileStatus.failed) {
+        await recorder.fileResult(sessionId: answer.sessionId, fileId: key, success: false);
+      }
+    }
+
+    if (parts.isEmpty) {
+      // Nothing left to send.
+      _finish(sessionId: sessionId);
+    } else {
+      TransferNotification.start(sessionId: sessionId, receiving: false);
+      unawaited(_sendLoop(sessionId, files));
+    }
+    return null;
+  }
+
   Future<void> startSession({
     required Device target,
     required List<CrossFile> files,
@@ -97,6 +341,9 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     final client = ref.read(httpProvider).pinnedTo(target.fingerprint);
     final sessionId = _uuid.v4();
     final createChecksums = ref.read(settingsProvider).createChecksums;
+
+    // Kutuma: a broken transfer can only be continued from files that can be read again.
+    final canResume = resumeSupported() && target.https && files.every((f) => f.path != null && !f.path!.startsWith('content://'));
 
     // The ids are assigned upfront, so the checksums calculated below
     // can be mapped back to the corresponding file.
@@ -268,6 +515,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
             // fingerprint the client is pinned to.
             publicKey: null,
             pin: pin,
+            resume: canResume,
             cancelToken: prepareUploadCancelToken,
           );
           // Every answered request is reported: a failure observed in the
@@ -438,6 +686,16 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     };
 
     final receiptSessionId = response.response?.sessionId;
+    final resumable = canResume && receiptSessionId != null && response.response?.neusendResume == 1;
+    var accepted = <String, String>{};
+    if (resumable) {
+      accepted = await _hashAccepted(sessionId, sendingFiles.values.where((file) => file.token != null).toList());
+      if (state[sessionId]?.status != SessionStatus.waiting) {
+        // Canceled by either side in the meantime.
+        return;
+      }
+    }
+
     if (receiptSessionId != null) {
       ref
           .read(receiptRecorderProvider)
@@ -455,6 +713,11 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
                 RecordedFile(id: file.file.id, name: file.file.fileName, size: file.file.size, accepted: file.token != null),
             ],
           );
+    }
+
+    if (resumable) {
+      _resumable[sessionId] = _Resumable(receiptSessionId, accepted: accepted);
+      await _remember(receiptSessionId, target, sendingFiles.values.where((file) => file.token != null), accepted);
     }
 
     // Recreate the transfer state: the hash progress is no longer needed and must not be
@@ -582,6 +845,80 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     _finish(sessionId: sessionId);
   }
 
+  /// Kutuma: writes down what is about to be sent, so that it can be continued after a restart.
+  Future<String> _hashSource(String path, rust_cancel.RsCancellationToken cancelToken) =>
+      calculateFileHash(path: path, bytes: null, cancelToken: cancelToken, onProgress: (_) {});
+
+  /// Kutuma: SHA-256 of each accepted source, so that a change is noticed when the transfer is resumed. Shown like the
+  /// checksum calculation before the request; the checksums calculated there are used again.
+  Future<Map<String, String>> _hashAccepted(String sessionId, List<SendingFile> files) async {
+    final result = {
+      for (final file in files) file.file.id: ?file.file.hash,
+    };
+    final missing = files.where((file) => !result.containsKey(file.file.id)).toList();
+    final total = state[sessionId]?.files.length;
+    if (missing.isEmpty || total == null) {
+      return result;
+    }
+
+    var hashed = total - missing.length;
+    state = state.updateSession(
+      sessionId: sessionId,
+      state: (s) => s?.copyWith(hashedFileCount: hashed),
+    );
+    final cancelToken = rust_cancel.createCancellationToken();
+    _hashCancelTokens[sessionId] = cancelToken;
+    try {
+      for (final file in missing) {
+        if (state[sessionId]?.status != SessionStatus.waiting) {
+          break;
+        }
+        try {
+          result[file.file.id] = await _hashSource(file.path!, cancelToken);
+        } catch (e) {
+          _logger.warning('Could not calculate the checksum of ${file.file.fileName}', e);
+        }
+        hashed++;
+        state = state.updateSession(
+          sessionId: sessionId,
+          state: (s) => s?.copyWith(hashedFileCount: hashed),
+        );
+      }
+    } finally {
+      _hashCancelTokens.remove(sessionId);
+    }
+    return result;
+  }
+
+  Future<void> _remember(String transferId, Device target, Iterable<SendingFile> files, Map<String, String> accepted) async {
+    try {
+      await ref
+          .notifier(outgoingProvider)
+          .put(
+            OutgoingTransfer(
+              transferId: transferId,
+              peerId: target.fingerprint,
+              peerName: target.alias,
+              updatedAt: DateTime.now(),
+              files: [
+                for (final file in files)
+                  OutgoingFile(
+                    id: file.file.id,
+                    name: file.file.fileName,
+                    path: file.path!,
+                    size: file.file.size,
+                    modified: (await FileStat.stat(file.path!)).modified.millisecondsSinceEpoch,
+                    fileType: file.file.fileType.name,
+                    acceptedSha256: accepted[file.file.id],
+                  ),
+              ],
+            ),
+          );
+    } catch (e) {
+      _logger.warning('This transfer cannot be resumed', e);
+    }
+  }
+
   void _finish({required String sessionId}) {
     final sessionState = state[sessionId];
     if (sessionState == null) {
@@ -668,6 +1005,16 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     }
   }
 
+  /// Kutuma: `null` for a session that cannot be resumed.
+  ResumePart? _resumePart(String sessionId, String fileId) {
+    final resumable = _resumable[sessionId];
+    if (resumable == null) {
+      return null;
+    }
+    final part = resumable.parts.remove(fileId);
+    return ResumePart(offset: part?.offset ?? 0, prefixSha256: part?.prefixSha256, sha256: resumable.accepted[fileId]);
+  }
+
   /// Sends the given [files] as one isolate task.
   /// The isolate iterates through the list and reports the state of each file
   /// via [HttpUploadEvent]s.
@@ -685,6 +1032,8 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       for (final file in files)
         if (file.token != null)
           HttpUploadFile(
+            // A retry sends the whole file again.
+            resume: _resumePart(sessionId, file.file.id),
             remoteFileToken: file.token!,
             fileId: file.file.id,
             filePath: file.path,
@@ -736,6 +1085,9 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
             _updateForegroundServiceProgress(sessionId);
           case HttpUploadFileFinishedEvent():
             _recordFile(sessionId, event.fileId, success: true, sha256: event.sha256);
+            if (_resumable[sessionId] case final resumable?) {
+              unawaited(ref.notifier(outgoingProvider).fileDone(resumable.transferId, event.fileId, event.sha256));
+            }
             // set progress to 100% when successfully finished
             ref
                 .notifier(fileTransferProvider)
@@ -905,6 +1257,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     _hashCancelTokens.remove(sessionId)?.cancel();
     _prepareUploadCancelTokens.remove(sessionId)?.cancel();
     _finishReceipt(sessionState, isFinal: true);
+    _resumable.remove(sessionId);
     state = state.removeSession(ref, sessionId);
     if (sessionState.status == SessionStatus.finished && ref.read(settingsProvider).sendMode == SendMode.single) {
       // clear selected files

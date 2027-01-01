@@ -1,3 +1,10 @@
+## 0.3.0
+
+- feat: an interrupted transfer continues where it stopped, from History on the sending PC
+- feat: a file that changed since it was accepted is only sent after the receiver accepts it again
+- feat: an animation on the transfer screen shows the data flowing between the two devices
+- note: Kutuma 0.2.0 cannot check the receipt of a resumed transfer
+
 ## 0.2.0
 
 - feat: transfer receipts, signed by both PCs, with PDF export and a check for receipt files

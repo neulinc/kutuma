@@ -52,6 +52,10 @@ pub struct ServerConfigV2 {
     /// Kutuma: whether the application exchanges transfer receipts, i.e.
     /// answers [ServerEventV2::Receipt]. Senders are only told so if it does.
     pub receipts: bool,
+
+    /// Kutuma: where unfinished incoming transfers are remembered, which enables resuming them. Requires an
+    /// application that answers [ServerEventV2::Resume] and saves files as [common::save::FileUploadTarget::Resumable].
+    pub resume_dir: Option<std::path::PathBuf>,
 }
 
 /// Runtime state of the v2 protocol endpoints.
@@ -69,6 +73,7 @@ pub(crate) struct V2State {
     pub(crate) session: Mutex<Option<SessionStateV2>>,
 
     pub(crate) offers_receipts: bool,
+    pub(crate) resume_dir: Option<std::path::PathBuf>,
 
     /// Sessions that may still exchange a Kutuma receipt, by session ID.
     pub(crate) receipts: Mutex<common::receipt::ReceiptSlots>,
@@ -109,6 +114,10 @@ impl AppState {
         web_config: WebConfig,
     ) -> Self {
         let v2 = v2_config.map(|config| {
+            // Kutuma: partial files of old transfers are deleted whenever the server starts.
+            if let Some(dir) = &config.resume_dir {
+                common::resume::remove_expired(dir, common::resume::now());
+            }
             Arc::new(V2State {
                 pin: config.pin,
                 verify_checksums: config.verify_checksums,
@@ -116,6 +125,7 @@ impl AppState {
                 session: Mutex::new(None),
                 receipts: Mutex::new(Default::default()),
                 offers_receipts: config.receipts,
+                resume_dir: config.resume_dir,
                 pin_attempts: Mutex::new(LruCache::new(NonZeroUsize::new(200).unwrap())),
             })
         });
@@ -710,6 +720,22 @@ async fn handle_request_inner(mut req: Request<Incoming>) -> Result<Response<Box
             }
 
             v2::receipt(req, state, client_info).await
+        }
+        (&Method::POST, "/api/neusend/v1/resume") => {
+            if !v2_enabled {
+                return Err(AppError::Status(StatusCode::NOT_FOUND));
+            }
+
+            v2::resume(req, state, client_info)
+                .await
+                .map(|res| res.into_response())
+        }
+        (&Method::POST, "/api/neusend/v1/finish") => {
+            if !v2_enabled {
+                return Err(AppError::Status(StatusCode::NOT_FOUND));
+            }
+
+            v2::finish(req, state, client_info).await
         }
         // The versioned path is retained for compatibility, but this endpoint is internal.
         (&Method::POST, "/api/localsend/v2/show") => internal::show(req, state).await,

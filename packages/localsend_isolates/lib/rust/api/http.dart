@@ -13,7 +13,7 @@ import 'package:localsend_isolates/rust/frb_generated.dart';
 part 'http.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `resolve_file_content`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `from`
 
 /// Creates an HTTP client.
 ///
@@ -56,6 +56,7 @@ abstract class RsHttpClient implements RustOpaqueInterface {
     required PrepareUploadRequestDto payload,
     String? publicKey,
     String? pin,
+    required bool resume,
     required RsCancellationToken cancelToken,
   });
 
@@ -64,6 +65,16 @@ abstract class RsHttpClient implements RustOpaqueInterface {
     required String ip,
     required int port,
     required RegisterDto payload,
+  });
+
+  /// Kutuma: asks the receiver to continue an unfinished transfer.
+  Future<RsResumeAnswer> resumeTransfer({
+    required ProtocolType protocol,
+    required String ip,
+    required int port,
+    required String transferId,
+    required List<RsResumeSource> files,
+    required RsCancellationToken cancelToken,
   });
 
   /// Uploads a single file, emitting [RsUploadEvent]s on [sink].
@@ -83,6 +94,22 @@ abstract class RsHttpClient implements RustOpaqueInterface {
     Dart2RustStreamReceiver? binary,
     String? path,
     int? fileDescriptor,
+    required BigInt contentLength,
+    required RsCancellationToken cancelToken,
+  });
+
+  /// Kutuma: sends a file of a resumable session and has the receiver check it. Failures are emitted on [sink].
+  Stream<RsResumableUploadEvent> uploadResumable({
+    required ProtocolType protocol,
+    required String ip,
+    required int port,
+    required String sessionId,
+    required String fileId,
+    required String token,
+    required String path,
+    required BigInt offset,
+    String? prefixSha256,
+    String? sha256,
     required BigInt contentLength,
     required RsCancellationToken cancelToken,
   });
@@ -169,6 +196,107 @@ sealed class RsHttpClientError with _$RsHttpClientError implements FrbException 
   const factory RsHttpClientError.other(
     String field0,
   ) = RsHttpClientError_Other;
+}
+
+@freezed
+sealed class RsResumableUploadEvent with _$RsResumableUploadEvent {
+  const RsResumableUploadEvent._();
+
+  const factory RsResumableUploadEvent.progress({
+    required double progress,
+  }) = RsResumableUploadEvent_Progress;
+  const factory RsResumableUploadEvent.sent({
+    required String sha256,
+  }) = RsResumableUploadEvent_Sent;
+  const factory RsResumableUploadEvent.failed({
+    required RsHttpClientError error,
+  }) = RsResumableUploadEvent_Failed;
+}
+
+class RsResumeAnswer {
+  final String sessionId;
+  final bool receipts;
+  final List<RsResumeState> files;
+
+  const RsResumeAnswer({
+    required this.sessionId,
+    required this.receipts,
+    required this.files,
+  });
+
+  @override
+  int get hashCode => sessionId.hashCode ^ receipts.hashCode ^ files.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RsResumeAnswer &&
+          runtimeType == other.runtimeType &&
+          sessionId == other.sessionId &&
+          receipts == other.receipts &&
+          files == other.files;
+}
+
+/// Kutuma: a source file of a transfer to resume.
+class RsResumeSource {
+  final String id;
+  final BigInt size;
+
+  /// Not what the receiver accepted: it has to accept the file again.
+  final bool changed;
+
+  const RsResumeSource({
+    required this.id,
+    required this.size,
+    required this.changed,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ size.hashCode ^ changed.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RsResumeSource && runtimeType == other.runtimeType && id == other.id && size == other.size && changed == other.changed;
+}
+
+class RsResumeState {
+  final String id;
+  final bool done;
+
+  /// The changed file was not accepted: it is no longer part of the transfer.
+  final bool declined;
+  final String? token;
+  final BigInt offset;
+  final String? prefixSha256;
+  final String? restartReason;
+
+  const RsResumeState({
+    required this.id,
+    required this.done,
+    required this.declined,
+    this.token,
+    required this.offset,
+    this.prefixSha256,
+    this.restartReason,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ done.hashCode ^ declined.hashCode ^ token.hashCode ^ offset.hashCode ^ prefixSha256.hashCode ^ restartReason.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RsResumeState &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          done == other.done &&
+          declined == other.declined &&
+          token == other.token &&
+          offset == other.offset &&
+          prefixSha256 == other.prefixSha256 &&
+          restartReason == other.restartReason;
 }
 
 @freezed

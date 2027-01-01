@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/kutuma/resume/resume_provider.dart';
 import 'package:localsend_app/model/cross_file.dart';
 import 'package:localsend_app/model/state/server/server_state.dart';
 import 'package:localsend_app/model/state/server/web_share_state.dart';
@@ -147,6 +148,7 @@ class ServerService extends Notifier<ServerState?> {
         .redux(parentIsolateProvider)
         .dispatchTakeResult(
           IsolateHttpServerStartAction(
+            resumeDir: https && resumeSupported() ? await resumeDirectory(ref, 'in') : null,
             pin: switch (web) {
               WebShareUpload(:final pin) => pin,
               _ => settings.receivePin,
@@ -357,6 +359,9 @@ class ServerService extends Notifier<ServerState?> {
         _receiveController.onFileUploadResult(event);
       case HttpServerSessionEndEvent():
         _receiveController.onSessionEnd(event);
+      case HttpServerResumeEvent():
+        // ignore: discarded_futures
+        _receiveController.onResume(event);
       case HttpServerPrepareUploadAbortedEvent():
         _receiveController.onPrepareUploadAborted(event);
       case HttpServerCancelReceivedEvent():

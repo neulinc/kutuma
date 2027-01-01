@@ -28,6 +28,8 @@ list below and say so when handing over the work.
 Windows-only by nature:
 - PC Setup.
 - Title bar colors (`app/lib/kutuma/title_bar.dart` and its channel in the Windows runner).
+- Reading the Windows "Animation effects" setting (`app/lib/kutuma/flow/reduced_motion.dart`, same channel). Elsewhere
+  Flutter's own reduced motion flag is used.
 - Reading the Windows proxy setting (`app/lib/kutuma/update/update_proxy.dart`; the proxy environment variables work
   everywhere).
 - The Inno Setup installer and the `kutuma_*.ps1` build and release scripts.
