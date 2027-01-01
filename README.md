@@ -3,7 +3,7 @@
 Kutuma is a free, open-source app that sends files and messages between devices on your local network.
 It needs no account and no internet connection. It is made by [Neulinc](https://neulinc.com).
 
-Version 0.3.1 is for Windows 10 and 11 (64-bit).
+Version 0.3.1 is for Windows 11 (64-bit).
 
 ## What it does
 
