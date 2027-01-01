@@ -1,3 +1,7 @@
+## 0.1.2
+
+- fix: checking for updates failed on some PCs
+
 ## 0.1.1
 
 - feat: "What's new" link on the About screen

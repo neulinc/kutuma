@@ -9,4 +9,5 @@ pub mod model;
 pub mod receipt;
 pub mod server;
 pub mod stream;
+pub mod update;
 pub mod webrtc;

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:localsend_app/kutuma/update/update_config.dart';
+import 'package:localsend_app/kutuma/update/update_transport.dart';
 import 'package:localsend_app/util/native/exit_helper.dart';
 import 'package:localsend_app/util/native/tray_helper.dart';
 import 'package:localsend_isolates/rust/api/crypto.dart' as rust_crypto;
@@ -13,7 +14,9 @@ final _logger = Logger('Update');
 
 /// An Ed25519 signature has this many bytes.
 const _signatureLength = 64;
-const _timeout = Duration(seconds: 30);
+
+/// More than GitHub's answer about a release ever is.
+const _maxReleaseLength = 1024 * 1024;
 const _tempPrefix = 'kutuma-update-';
 
 /// A published release that is newer than the running app.
@@ -107,30 +110,29 @@ class GitHubUpdateBackend implements UpdateBackend {
   final String downloadPrefix;
   final List<int> publicKey;
   final SignatureVerifier verifySignature;
+  final UpdateTransport transport;
 
-  GitHubUpdateBackend({Uri? latestReleaseUrl, String? downloadPrefix, List<int>? publicKey, this.verifySignature = _verifyWithRust})
-    : latestReleaseUrl = latestReleaseUrl ?? updateFeedUrl,
-      downloadPrefix = downloadPrefix ?? updateDownloadPrefix,
-      publicKey = publicKey ?? base64Decode(updatePublicKey);
+  GitHubUpdateBackend({
+    Uri? latestReleaseUrl,
+    String? downloadPrefix,
+    List<int>? publicKey,
+    this.verifySignature = _verifyWithRust,
+    this.transport = const RustUpdateTransport(),
+  }) : latestReleaseUrl = latestReleaseUrl ?? updateFeedUrl,
+       downloadPrefix = downloadPrefix ?? updateDownloadPrefix,
+       publicKey = publicKey ?? base64Decode(updatePublicKey);
 
   @override
   Future<UpdateRelease?> check(String currentVersion) async {
-    final client = _client();
-    try {
-      final response = await _get(client, latestReleaseUrl, accept: 'application/vnd.github+json');
-      if (response.statusCode == HttpStatus.notFound) {
-        // Nothing has been published yet.
-        await response.drain<void>();
-        return null;
-      }
-      if (response.statusCode != HttpStatus.ok) {
-        throw HttpException('Status ${response.statusCode}', uri: latestReleaseUrl);
-      }
-      final body = await response.transform(utf8.decoder).join().timeout(_timeout);
-      return parseRelease(jsonDecode(body) as Map<String, dynamic>, currentVersion: currentVersion, downloadPrefix: downloadPrefix);
-    } finally {
-      client.close(force: true);
+    final (status, body) = await transport.fetch(latestReleaseUrl, accept: 'application/vnd.github+json', maxBytes: _maxReleaseLength);
+    if (status == HttpStatus.notFound) {
+      // Nothing has been published yet.
+      return null;
     }
+    if (status != HttpStatus.ok) {
+      throw HttpException('Status $status', uri: latestReleaseUrl);
+    }
+    return parseRelease(jsonDecode(utf8.decode(body)) as Map<String, dynamic>, currentVersion: currentVersion, downloadPrefix: downloadPrefix);
   }
 
   @override
@@ -138,39 +140,18 @@ class GitHubUpdateBackend implements UpdateBackend {
     await _deleteOldDownloads();
     final directory = await Directory.systemTemp.createTemp(_tempPrefix);
     final file = File('${directory.path}${Platform.pathSeparator}${release.fileName}');
-    final client = _client();
     try {
-      final response = await _get(client, release.url);
-      if (response.statusCode != HttpStatus.ok) {
-        throw HttpException('Status ${response.statusCode}', uri: release.url);
-      }
-
-      var received = 0;
-      final sink = file.openWrite();
-      try {
-        await sink.addStream(
-          response.timeout(_timeout).map((chunk) {
-            received += chunk.length;
-            if (received > release.size) {
-              throw const HttpException('The file is larger than the release says');
-            }
-            onProgress(received / release.size);
-            return chunk;
-          }),
-        );
-      } finally {
-        await sink.close();
+      await for (final received in transport.download(release.url, file.path, maxBytes: release.size)) {
+        onProgress(received / release.size);
       }
 
       // Kept next to the installer, to be checked again before it runs.
-      await _signatureFile(file).writeAsBytes(await _downloadSignature(client, release));
+      await _signatureFile(file).writeAsBytes(await _downloadSignature(release));
       await _verify(release, file);
       return file;
     } catch (_) {
       await _deleteQuietly(directory);
       rethrow;
-    } finally {
-      client.close(force: true);
     }
   }
 
@@ -194,31 +175,12 @@ class GitHubUpdateBackend implements UpdateBackend {
 
   File _signatureFile(File installer) => File('${installer.path}.sig');
 
-  Future<List<int>> _downloadSignature(HttpClient client, UpdateRelease release) async {
-    final response = await _get(client, release.signatureUrl);
-    if (response.statusCode != HttpStatus.ok) {
-      throw HttpException('Status ${response.statusCode}', uri: release.signatureUrl);
-    }
-    final bytes = <int>[];
-    await for (final chunk in response.timeout(_timeout)) {
-      bytes.addAll(chunk);
-      if (bytes.length > _signatureLength) {
-        throw const UpdateVerificationException();
-      }
+  Future<List<int>> _downloadSignature(UpdateRelease release) async {
+    final (status, bytes) = await transport.fetch(release.signatureUrl, maxBytes: _signatureLength);
+    if (status != HttpStatus.ok) {
+      throw HttpException('Status $status', uri: release.signatureUrl);
     }
     return bytes;
-  }
-
-  HttpClient _client() => HttpClient()
-    ..connectionTimeout = _timeout
-    ..userAgent = 'Kutuma';
-
-  Future<HttpClientResponse> _get(HttpClient client, Uri url, {String? accept}) async {
-    final request = await client.getUrl(url).timeout(_timeout);
-    if (accept != null) {
-      request.headers.set(HttpHeaders.acceptHeader, accept);
-    }
-    return request.close().timeout(_timeout);
   }
 
   Future<void> _verify(UpdateRelease release, File file) async {

@@ -5,6 +5,7 @@ pub mod dto;
 pub mod dto_v2;
 pub mod server;
 pub mod state;
+pub mod update;
 
 #[derive(Debug, Error)]
 #[error("{status};{message:?}")]
