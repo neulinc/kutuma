@@ -1,3 +1,7 @@
+## 0.1.1
+
+- feat: "What's new" link on the About screen
+
 ## 0.1.0
 
 - feat: first release of Kutuma for Windows, built on LocalSend and able to exchange files with it

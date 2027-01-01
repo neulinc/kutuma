@@ -1008,6 +1008,9 @@ class Translations$kutuma$en {
   /// en: 'Talk to Neulinc'
   String get neulincButton => 'Talk to Neulinc';
 
+  /// en: 'What's new'
+  String get whatsNew => 'What\'s new';
+
   /// en: 'Visible as "{name}"'
   String visibleAs({required Object name}) => 'Visible as "${name}"';
 

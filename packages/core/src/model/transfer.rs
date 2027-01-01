@@ -256,9 +256,10 @@ mod tests {
 
     #[test]
     fn formats_nanosecond_timestamp() {
-        let time = SystemTime::UNIX_EPOCH + Duration::from_nanos(123_456_789);
+        // Windows keeps time in steps of 100 ns, so finer digits would be lost before formatting.
+        let time = SystemTime::UNIX_EPOCH + Duration::from_nanos(123_456_700);
         let formatted = format_timestamp(time).unwrap();
-        assert_eq!(formatted, "1970-01-01T00:00:00.123456789Z");
+        assert_eq!(formatted, "1970-01-01T00:00:00.1234567Z");
         assert_eq!(parse_timestamp(&formatted), Some(time));
     }
 
