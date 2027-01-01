@@ -42,6 +42,14 @@ class AboutPage extends StatelessWidget {
                     child: const Text('neulinc.com/kutuma'),
                   ),
                 ),
+                Center(
+                  child: TextButton(
+                    onPressed: () async {
+                      await launchUrl(Uri.parse('https://github.com/neulinc/kutuma/releases'), mode: LaunchMode.externalApplication);
+                    },
+                    child: Text(t.kutuma.whatsNew),
+                  ),
+                ),
                 const SizedBox(height: 10),
                 // The second paragraph describes LocalSend's platforms and downloads, so it is not shown.
                 Text(t.aboutPage.description.first),
