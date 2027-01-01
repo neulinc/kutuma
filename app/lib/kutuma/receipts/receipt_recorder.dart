@@ -48,8 +48,12 @@ class _File {
 }
 
 class _Transfer {
-  final String localId = const Uuid().v4();
+  final String localId;
   final String sessionId;
+
+  /// The session ID of the first session of the transfer: what the statements name.
+  final String transferId;
+  final bool resumed;
   final bool outgoing;
   final String ownId;
   final String ownName;
@@ -63,6 +67,9 @@ class _Transfer {
   final Map<String, _File> files;
   final Map<String, String> paths = {};
   bool cancelled = false;
+
+  /// A resumed attempt took over: nothing of this one is written anymore.
+  bool superseded = false;
   bool exchangeStarted = false;
   String? peerEnvelope;
   String? soloReason;
@@ -74,7 +81,10 @@ class _Transfer {
   Future<void> writing = Future.value();
 
   _Transfer({
+    required this.localId,
     required this.sessionId,
+    required this.transferId,
+    required this.resumed,
     required this.outgoing,
     required this.ownId,
     required this.ownName,
@@ -122,12 +132,27 @@ class ReceiptRecorder {
     bool peerSupports = false,
     String? acceptedBy,
     required List<RecordedFile> files,
+    String? transferId,
+    bool resumed = false,
+    String? localId,
   }) {
+    final transfer = transferId ?? sessionId;
+    if (resumed) {
+      // The interrupted attempt gives way to this one: one History entry per transfer.
+      for (final old in _transfers.values.where((t) => t.transferId == transfer).toList()) {
+        localId = old.localId;
+        old.superseded = true;
+        _transfers.remove(old.sessionId);
+      }
+    }
     if (_transfers.length >= 32) {
       _transfers.remove(_transfers.keys.first);
     }
     _transfers[sessionId] = _Transfer(
+      localId: localId ?? const Uuid().v4(),
       sessionId: sessionId,
+      transferId: transfer,
+      resumed: resumed,
       outgoing: outgoing,
       ownId: _deviceId(ownId),
       ownName: _limit(ownName, 64),
@@ -167,6 +192,10 @@ class ReceiptRecorder {
       }
     }
   }
+
+  /// A file that arrived in an earlier session of a resumed transfer.
+  Future<void> restore({required String sessionId, required String fileId, String? sha256, String? path}) =>
+      fileResult(sessionId: sessionId, fileId: fileId, success: true, sha256: sha256, path: path);
 
   Future<void> cancel(String sessionId) async {
     final transfer = _transfers[sessionId];
@@ -210,7 +239,13 @@ class ReceiptRecorder {
     } else {
       try {
         final answer = await send(await _sign(transfer));
-        await _signer().accept(envelope: answer, peerId: transfer.peerId, ownId: transfer.ownId, peerIsSender: false, transferId: sessionId);
+        await _signer().accept(
+          envelope: answer,
+          peerId: transfer.peerId,
+          ownId: transfer.ownId,
+          peerIsSender: false,
+          transferId: transfer.transferId,
+        );
         transfer.peerEnvelope = answer;
       } catch (e) {
         _logger.warning('Could not exchange the receipt', e);
@@ -228,7 +263,7 @@ class ReceiptRecorder {
       return null;
     }
     try {
-      await _signer().accept(envelope: envelope, peerId: transfer.peerId, ownId: transfer.ownId, peerIsSender: true, transferId: sessionId);
+      await _signer().accept(envelope: envelope, peerId: transfer.peerId, ownId: transfer.ownId, peerIsSender: true, transferId: transfer.transferId);
       // The result of the last file may still be on its way.
       await transfer.settled.future.timeout(settleTimeout, onTimeout: () {});
       final answer = await _sign(transfer);
@@ -264,7 +299,7 @@ class ReceiptRecorder {
     return {
       'version': 1,
       'role': t.outgoing ? 'sender' : 'receiver',
-      'transferId': t.sessionId,
+      'transferId': t.transferId,
       'senderId': t.outgoing ? t.ownId : t.peerId,
       'receiverId': t.outgoing ? t.peerId : t.ownId,
       'senderName': t.outgoing ? t.ownName : t.peerName,
@@ -278,12 +313,17 @@ class ReceiptRecorder {
           ? 'complete'
           : 'partial',
       'files': files,
+      // Left out otherwise, so that older versions can still read the receipt.
+      if (t.resumed) 'resumed': true,
     };
   }
 
   Future<void> _write(_Transfer transfer, {String? own}) {
     return transfer.writing = transfer.writing.then((_) async {
       try {
+        if (transfer.superseded) {
+          return;
+        }
         final mine = own ?? await _sign(transfer);
         final peer = transfer.peerEnvelope;
         final reason = peer != null ? null : transfer.soloReason ?? (!transfer.encrypted ? SoloReason.encryptionOff : SoloReason.waitingForPeer);
@@ -293,6 +333,7 @@ class ReceiptRecorder {
             outgoing: transfer.outgoing,
             declined: false,
             peerName: transfer.peerName,
+            transferId: transfer.transferId,
             time: transfer.startedAt,
             fileCount: transfer.files.length,
             receipt: {

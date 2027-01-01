@@ -364,11 +364,15 @@ class IsolateHttpServerStartAction extends ReduxActionWithResult<IsolateControll
   /// application instance request this one to show itself. `null` disables it.
   final String? showToken;
 
+  /// Kutuma: where unfinished incoming transfers are remembered; `null` turns resume off.
+  final String? resumeDir;
+
   IsolateHttpServerStartAction({
     required this.pin,
     required this.verifyChecksums,
     required this.web,
     required this.showToken,
+    this.resumeDir,
   });
 
   @override
@@ -386,6 +390,7 @@ class IsolateHttpServerStartAction extends ReduxActionWithResult<IsolateControll
           verifyChecksums: verifyChecksums,
           web: web,
           showToken: showToken,
+          resumeDir: resumeDir,
         ),
       ),
     );

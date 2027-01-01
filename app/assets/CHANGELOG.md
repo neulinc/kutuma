@@ -1,3 +1,7 @@
+## 0.3.0
+
+- feat: an interrupted transfer continues where it stopped, from History on the sending PC
+
 ## 0.2.0
 
 - feat: transfer receipts, signed by both PCs, with PDF export and a check for receipt files

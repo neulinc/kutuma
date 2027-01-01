@@ -14,6 +14,16 @@ An interrupted file transfer continues where it stopped, with one click on the s
   discard one earlier.
 - LocalSend and older Kutuma: unchanged, no resume.
 
+## Behaviour worth knowing
+- A changed source is sent again without a new Accept, whatever its size now is.
+- A source file that is gone is listed as failed in the resumed receipt.
+- A finished file is skipped even if it was since moved or deleted on the receiving PC.
+- Resume records are kept even with "Save to history" off; they hold file names and paths until the transfer is
+  complete, discarded or 7 days old.
+- The partial file is checked up to the last point written down, which moves every 8 MB: after the app is killed, up
+  to 8 MB is sent again.
+- Discarding on the sending PC does not delete the partial on the receiving PC.
+
 ## Wire (added to protocol v2, nothing changed)
 1. The sender adds `"neusendResume": 1` to `prepare-upload`. A receiver that will keep partials answers with the same field.
 2. `upload` takes an extra query parameter `offset`: the body starts at that byte.

@@ -7,6 +7,9 @@ class StoredReceipt {
   final bool outgoing;
   final bool declined;
   final String peerName;
+
+  /// The ID both devices know the transfer by, to replace the entry when it is resumed.
+  final String? transferId;
   final DateTime time;
   final int fileCount;
 
@@ -28,6 +31,7 @@ class StoredReceipt {
     required this.fileCount,
     required this.receipt,
     required this.paths,
+    this.transferId,
     this.verdict,
   });
 
@@ -38,6 +42,7 @@ class StoredReceipt {
     'outgoing': outgoing,
     'declined': declined,
     'peerName': peerName,
+    'transferId': transferId,
     'time': time.toUtc().toIso8601String(),
     'fileCount': fileCount,
     'receipt': receipt,
@@ -49,6 +54,7 @@ class StoredReceipt {
     outgoing: json['outgoing'] as bool,
     declined: json['declined'] as bool,
     peerName: json['peerName'] as String,
+    transferId: json['transferId'] as String?,
     time: DateTime.parse(json['time'] as String),
     fileCount: json['fileCount'] as int,
     receipt: json['receipt'] as Map<String, dynamic>?,
@@ -60,6 +66,7 @@ class StoredReceipt {
     outgoing: outgoing,
     declined: declined,
     peerName: peerName,
+    transferId: transferId,
     time: time,
     fileCount: fileCount,
     receipt: receipt,
@@ -110,6 +117,9 @@ class ReceiptVerdict {
   final String finishedAt;
   final String? acceptedBy;
   final String result;
+
+  /// The transfer was interrupted and continued.
+  final bool resumed;
   final List<ReceiptFileVerdict> files;
 
   ReceiptVerdict.fromJson(Map<String, dynamic> json)
@@ -125,6 +135,7 @@ class ReceiptVerdict {
       finishedAt = json['finishedAt'] as String,
       acceptedBy = json['acceptedBy'] as String?,
       result = json['result'] as String,
+      resumed = json['resumed'] == true,
       files = [for (final file in json['files'] as List) ReceiptFileVerdict.fromJson(file as Map<String, dynamic>)];
 
   int get totalSize => files.fold(0, (sum, file) => sum + file.size);

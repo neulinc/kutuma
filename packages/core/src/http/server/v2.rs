@@ -960,20 +960,20 @@ pub(crate) async fn resume(
         let requested = request.files.clone();
         tokio::task::spawn_blocking(move || {
             let mut files = Vec::new();
-            for requested in requested {
-                let Some(entry) = record.files.get_mut(&requested.id) else {
-                    continue;
-                };
+            // Every file of the transfer, so that the application and its receipt do not lose the ones the sender
+            // can no longer offer.
+            for (id, entry) in record.files.iter_mut() {
                 let Ok(mut dto) = serde_json::from_str::<FileDto>(&entry.dto) else {
                     continue;
                 };
-                let reason = match entry.done {
-                    true => None,
-                    false => resume::check_part(entry, requested.size),
+                let reason = match requested.iter().find(|r| r.id == *id) {
+                    _ if entry.done => None,
+                    Some(requested) => resume::check_part(entry, requested.size),
+                    None => Some(resume::restart::SOURCE_MISSING),
                 };
                 // A changed source is a new version of the file: its old hash and times no longer apply.
                 if reason == Some(resume::restart::SOURCE_CHANGED) {
-                    dto.size = requested.size;
+                    dto.size = entry.size;
                     dto.sha256 = None;
                     dto.metadata = None;
                     entry.dto = serde_json::to_string(&dto).unwrap_or_default();
@@ -1033,7 +1033,9 @@ pub(crate) async fn resume(
             );
             continue;
         }
-        if !accepted.contains(&id) {
+        if !accepted.contains(&id)
+            || file.restart_reason.as_deref() == Some(resume::restart::SOURCE_MISSING)
+        {
             continue;
         }
         let token = Uuid::new_v4().to_string();

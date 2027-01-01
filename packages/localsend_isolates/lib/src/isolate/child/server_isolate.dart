@@ -45,11 +45,15 @@ class HttpServerStartTask implements BaseHttpServerTask {
   /// application instance request this one to show itself. `null` disables it.
   final String? showToken;
 
+  /// Kutuma: where unfinished incoming transfers are remembered; `null` turns resume off.
+  final String? resumeDir;
+
   HttpServerStartTask({
     required this.pin,
     required this.verifyChecksums,
     required this.web,
     required this.showToken,
+    required this.resumeDir,
   });
 }
 
@@ -128,6 +132,28 @@ class HttpServerReceiptReplyTask implements BaseHttpServerTask {
   final String? envelope;
 
   HttpServerReceiptReplyTask({required this.sessionId, required this.envelope});
+}
+
+/// Kutuma: the sender of an unfinished transfer continues it. Its certificate was already checked, so this is answered
+/// with a [HttpServerPrepareUploadDecisionTask] that accepts the unfinished files, without asking the user.
+class HttpServerResumeEvent extends HttpServerEvent {
+  final String sessionId;
+  final String ip;
+
+  /// The session ID of the first session of the transfer.
+  final String transferId;
+  final String peerId;
+  final String peerAlias;
+  final List<RsResumeFile> files;
+
+  HttpServerResumeEvent({
+    required this.sessionId,
+    required this.ip,
+    required this.transferId,
+    required this.peerId,
+    required this.peerAlias,
+    required this.files,
+  });
 }
 
 /// The sender of a session posted its signed receipt statement. It is already
@@ -399,7 +425,10 @@ class _ReceiveSession {
   /// of being saved next to it under a numbered name.
   final Map<String, FileSaveTarget> targets = {};
 
-  _ReceiveSession(this.config);
+  /// Kutuma: unfinished files are kept, and a file gets its name only after it was checked.
+  final bool resumable;
+
+  _ReceiveSession(this.config, {required this.resumable});
 }
 
 /// Holds the active receive session, set when a prepare-upload request is accepted.
@@ -407,6 +436,9 @@ final _receiveSessionProvider = Provider((ref) => _ReceiveSessionHolder());
 
 class _ReceiveSessionHolder {
   _ReceiveSession? session;
+
+  /// Kutuma: whether the request waiting for a decision can be resumed.
+  bool resumable = false;
 }
 
 Future<void> setupHttpServerIsolate(
@@ -451,6 +483,7 @@ Future<void> setupHttpServerIsolate(
                   verifyChecksums: startTask.verifyChecksums,
                   web: startTask.web,
                   showToken: startTask.showToken,
+                  resumeDir: startTask.resumeDir,
                 );
           } catch (e) {
             // Starting failed (e.g. the port is already in use).
@@ -486,16 +519,30 @@ Future<void> setupHttpServerIsolate(
               switch (event) {
                 case RsServerEvent_Register(:final ip, :final info):
                   emit(HttpServerRegisterEvent(ip: ip, info: info));
-                case RsServerEvent_PrepareUpload(:final sessionId, :final ip, :final info, :final senderFingerprint, :final files):
+                case RsServerEvent_PrepareUpload(:final sessionId, :final ip, :final info, :final senderFingerprint, :final files, :final resumable):
                   // The Rust server is the authority on the single-session
                   // invariant: a new request means the old session is over.
                   holder.session = null;
+                  holder.resumable = resumable;
                   emit(
                     HttpServerPrepareUploadEvent(
                       sessionId: sessionId,
                       ip: ip,
                       info: info,
                       senderFingerprint: senderFingerprint,
+                      files: files,
+                    ),
+                  );
+                case RsServerEvent_Resume(:final sessionId, :final ip, :final transferId, :final peerId, :final peerAlias, :final files):
+                  holder.session = null;
+                  holder.resumable = true;
+                  emit(
+                    HttpServerResumeEvent(
+                      sessionId: sessionId,
+                      ip: ip,
+                      transferId: transferId,
+                      peerId: peerId,
+                      peerAlias: peerAlias,
                       files: files,
                     ),
                   );
@@ -603,7 +650,8 @@ Future<void> setupHttpServerIsolate(
           final config = decisionTask.config;
           // An empty fileNameMap accepts nothing: the Rust server responds
           // with 204 and creates no session.
-          ref.read(_receiveSessionProvider).session = config == null || config.fileNameMap.isEmpty ? null : _ReceiveSession(config);
+          final holder = ref.read(_receiveSessionProvider);
+          holder.session = config == null || config.fileNameMap.isEmpty ? null : _ReceiveSession(config, resumable: holder.resumable);
           await ref.read(httpServerProvider).respondPrepareUpload(acceptedFileIds: config?.fileNameMap.keys.toList());
           return;
         case HttpServerCancelSessionTask cancelTask:
@@ -709,6 +757,42 @@ Future<void> _handleFileUpload({
     }
 
     emitFailed(e);
+    return;
+  }
+
+  if (session.resumable && target.path != null) {
+    // The Rust server writes a partial file, checks it against the sender's hash and only then names it.
+    try {
+      String? savedPath;
+      String? savedHash;
+      await for (final event
+          in ref.read(httpServerProvider).respondFileUploadResumable(sessionId: sessionId, fileId: fileId, path: target.path!, fileSize: dartFile.size)) {
+        switch (event) {
+          case RsResumableEvent_Progress(:final progress):
+            emit(HttpServerFileUploadProgressEvent(sessionId: sessionId, fileId: fileId, progress: progress));
+          case RsResumableEvent_Saved(:final path, :final sha256):
+            savedPath = path;
+            savedHash = sha256;
+        }
+      }
+      if (savedPath == null) {
+        throw 'The file was not saved';
+      }
+      _logger.info('Saved ${dartFile.fileName}.');
+      emit(
+        HttpServerFileUploadResultEvent(
+          sessionId: sessionId,
+          fileId: fileId,
+          path: savedPath,
+          sha256: savedHash,
+          savedToGallery: false,
+          error: null,
+        ),
+      );
+    } catch (e, st) {
+      _logger.severe('Failed to save file', e, st);
+      emitFailed(e);
+    }
     return;
   }
 

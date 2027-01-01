@@ -60,6 +60,11 @@ String fileCheck(ReceiptFileVerdict file) {
 }
 
 String resultSummary(ReceiptVerdict verdict) {
+  final summary = _filesSummary(verdict);
+  return verdict.resumed ? '$summary. ${t.kutuma.resume.resumed}' : summary;
+}
+
+String _filesSummary(ReceiptVerdict verdict) {
   final total = verdict.files.length;
   if (verdict.anyMismatch) {
     return t.kutuma.receipts.mismatchCount(count: verdict.files.where((f) => f.mismatch).length, total: total);

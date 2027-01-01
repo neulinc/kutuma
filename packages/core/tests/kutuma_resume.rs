@@ -120,6 +120,7 @@ async fn server(dirs: &Dirs, identity: Option<SelfSignedCert>) -> Server {
                     log.restarts
                         .extend(files.iter().filter_map(|f| f.restart_reason.clone()));
                     resumable_sessions.insert(session_id);
+                    // The server refuses files without a source, whatever the application says.
                     let ids = files.iter().filter(|f| !f.done).map(|f| f.dto.id.clone());
                     let _ = decision_tx.send(PrepareUploadDecisionV2::Accept(ids.collect()));
                 }
@@ -535,6 +536,27 @@ async fn only_the_original_device_can_resume() {
     resume::discard(&dirs.state(), &transfer);
     assert!(no_partials(&dirs));
     assert_eq!(status(ask_resume(&sender, &server, &transfer, data.len()).await), 403);
+}
+
+#[tokio::test]
+async fn a_source_that_is_gone_is_reported_and_not_accepted() {
+    let dirs = Dirs::new();
+    let server = server(&dirs, None).await;
+    let sender = generate_self_signed().unwrap();
+    let data = content(2_000_000, 8);
+    let transfer = interrupt(&sender, &server, &dirs, &data, 500_000).await;
+
+    let request = ResumeRequestDto {
+        transfer_id: transfer,
+        files: Vec::new(),
+    };
+    let response = client(&sender, &server)
+        .resume(HTTPS, "127.0.0.1", server.handle.port(), &request, CancellationToken::new())
+        .await
+        .unwrap();
+
+    assert!(response.files.is_empty());
+    assert_eq!(server.seen.lock().unwrap().restarts, [resume::restart::SOURCE_MISSING]);
 }
 
 #[tokio::test]

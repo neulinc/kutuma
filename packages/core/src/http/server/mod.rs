@@ -114,6 +114,10 @@ impl AppState {
         web_config: WebConfig,
     ) -> Self {
         let v2 = v2_config.map(|config| {
+            // Kutuma: partial files of old transfers are deleted whenever the server starts.
+            if let Some(dir) = &config.resume_dir {
+                common::resume::remove_expired(dir, common::resume::now());
+            }
             Arc::new(V2State {
                 pin: config.pin,
                 verify_checksums: config.verify_checksums,

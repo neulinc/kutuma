@@ -61,6 +61,7 @@ class _HttpClient extends Fake implements RsHttpClient {
     required PrepareUploadRequestDto payload,
     String? publicKey,
     String? pin,
+    required bool resume,
     required RsCancellationToken cancelToken,
   }) {
     this.payload = payload;

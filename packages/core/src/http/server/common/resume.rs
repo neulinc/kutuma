@@ -53,6 +53,8 @@ pub mod restart {
     pub const PARTIAL_MISSING: &str = "partialMissing";
     pub const PARTIAL_ALTERED: &str = "partialAltered";
     pub const SOURCE_CHANGED: &str = "sourceChanged";
+    /// Not a restart: the sender can no longer offer the file.
+    pub const SOURCE_MISSING: &str = "sourceMissing";
 }
 
 pub fn now() -> u64 {

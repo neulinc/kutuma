@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/kutuma/receipts/receipt_recorder.dart';
 import 'package:localsend_app/kutuma/receipts/receipt_store.dart';
+import 'package:localsend_app/kutuma/resume/restart_notice.dart';
 import 'package:localsend_app/model/state/server/receive_session_state.dart';
 import 'package:localsend_app/model/state/server/receiving_file.dart';
 import 'package:localsend_app/pages/home_page.dart';
@@ -27,6 +29,7 @@ import 'package:localsend_app/util/native/directories.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_app/util/native/tray_helper.dart';
 import 'package:localsend_app/widget/dialogs/open_file_dialog.dart';
+import 'package:localsend_isolates/constants.dart';
 import 'package:localsend_isolates/isolate.dart';
 import 'package:localsend_isolates/model/device.dart';
 import 'package:localsend_isolates/model/file_status.dart';
@@ -238,6 +241,142 @@ class ReceiveController {
 
     // ignore: use_build_context_synchronously, unawaited_futures
     Routerino.context.push(() => ReceivePage(receiveProvider));
+  }
+
+  /// Kutuma: the sender of an unfinished transfer continues it. Its certificate was checked by the server, and the user
+  /// accepted these files before: nothing is asked.
+  Future<void> onResume(HttpServerResumeEvent event) async {
+    if (server.getStateOrNull()?.session != null) {
+      closeSession();
+    }
+
+    final settings = server.ref.read(settingsProvider);
+    final destinationDir = settings.destination ?? await getDefaultDestinationDirectory();
+    final cacheDir = await getCacheDirectory();
+    final sessionId = event.sessionId;
+    final favorite = server.ref.read(favoritesProvider).firstWhereOrNull((e) => e.fingerprint == event.peerId);
+    final alias = favorite?.alias ?? event.peerAlias;
+    final files = {for (final resumed in event.files) resumed.file.id: resumed.file.toDart()};
+    final done = {
+      for (final resumed in event.files)
+        if (resumed.done) resumed.file.id: resumed,
+    };
+    // The sender can no longer offer these.
+    final gone = {
+      for (final resumed in event.files)
+        if (resumed.restartReason == 'sourceMissing') resumed.file.id,
+    };
+    final pending = {
+      for (final file in files.values)
+        if (!done.containsKey(file.id) && !gone.contains(file.id)) file.id: file.fileName,
+    };
+
+    server.setState(
+      (oldState) => oldState?.copyWith(
+        session: ReceiveSessionState(
+          sessionId: sessionId,
+          status: pending.isEmpty ? SessionStatus.finished : SessionStatus.sending,
+          sender: Device(
+            signalingId: null,
+            ip: event.ip,
+            version: protocolVersion,
+            port: defaultPort,
+            https: true,
+            fingerprint: event.peerId,
+            alias: alias,
+            deviceModel: null,
+            deviceType: DeviceType.desktop,
+            download: false,
+            channels: const [],
+          ),
+          senderAlias: alias,
+          files: {
+            for (final file in files.values)
+              file.id: ReceivingFile(
+                file: file,
+                token: null,
+                desiredName: file.fileName,
+                path: done[file.id]?.path,
+                savedToGallery: false,
+                errorMessage: null,
+              ),
+          },
+          startTime: null,
+          endTime: pending.isEmpty ? DateTime.now().millisecondsSinceEpoch : null,
+          destinationDirectory: destinationDir,
+          cacheDirectory: cacheDir,
+          saveToGallery: false,
+          createdDirectories: {},
+        ),
+      ),
+    );
+
+    server.ref
+        .notifier(fileTransferProvider)
+        .setStatuses(
+          sessionId: sessionId,
+          statuses: {
+            for (final file in files.values)
+              file.id: done.containsKey(file.id)
+                  ? FileStatus.finished
+                  : gone.contains(file.id)
+                  ? FileStatus.failed
+                  : FileStatus.queue,
+          },
+        );
+    for (final id in done.keys) {
+      server.ref.notifier(fileTransferProvider).setProgress(sessionId: sessionId, fileId: id, progress: 1);
+    }
+
+    // One History entry per transfer, also after a restart.
+    final store = server.ref.notifier(receiptStoreProvider);
+    await store.load();
+    final recorder = server.ref.read(receiptRecorderProvider);
+    final previous = server.ref.read(receiptStoreProvider).firstWhereOrNull((r) => r.transferId == event.transferId && !r.outgoing);
+    recorder.begin(
+      sessionId: sessionId,
+      transferId: event.transferId,
+      resumed: true,
+      localId: previous?.id,
+      outgoing: false,
+      ownId: server.ref.read(securityProvider).certificateHash,
+      ownName: server.getState().alias,
+      peerId: event.peerId,
+      peerName: alias,
+      encrypted: true,
+      // The first session was accepted; by whom is what its own record says.
+      acceptedBy: previous?.verdict?.acceptedBy ?? 'person',
+      files: [for (final file in files.values) RecordedFile(id: file.id, name: file.fileName, size: file.size, accepted: true)],
+    );
+    for (final entry in done.entries) {
+      await recorder.restore(sessionId: sessionId, fileId: entry.key, sha256: entry.value.sha256, path: entry.value.path);
+    }
+    for (final id in gone) {
+      await recorder.fileResult(sessionId: sessionId, fileId: id, success: false);
+    }
+
+    if (pending.isNotEmpty) {
+      TransferNotification.start(sessionId: sessionId, receiving: true);
+      // ignore: use_build_context_synchronously, unawaited_futures
+      Routerino.context.pushImmediately(
+        () => ProgressPage(
+          showAppBar: false,
+          closeSessionOnClose: true,
+          sessionId: sessionId,
+        ),
+      );
+    }
+
+    final current = server.getStateOrNull()?.session;
+    if (current == null || current.sessionId != sessionId) {
+      return;
+    }
+    server.ref.redux(parentIsolateProvider).dispatch(IsolateHttpServerPrepareUploadDecisionAction(config: _buildReceiveConfig(current, pending)));
+
+    showRestartNotice([
+      for (final resumed in event.files)
+        if (resumed.restartReason != null) (resumed.file.fileName, resumed.restartReason!),
+    ]);
   }
 
   /// An accepted file started being uploaded.

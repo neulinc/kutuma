@@ -597,6 +597,30 @@ mod tests {
     }
 
     #[test]
+    fn a_resumed_transfer_is_verified_only_if_the_whole_file_matched() {
+        let pair = pair();
+        let resumed = |written| {
+            let mut sent = statement(&pair, Role::Sender, HASH_A);
+            sent.resumed = true;
+            let mut received = statement(&pair, Role::Receiver, written);
+            received.resumed = true;
+            let statements = vec![
+                signed(&sent, &pair.sender),
+                signed(&received, &pair.receiver),
+            ];
+            check(&file(statements)).unwrap()
+        };
+        let verdict = resumed(HASH_A);
+        assert!(verdict.resumed && verdict.signed_by_both && verdict.files[0].verified);
+        let verdict = resumed(HASH_B);
+        assert!(verdict.resumed && !verdict.files[0].verified);
+
+        // Older versions reject unknown fields, so the field is only there when it says something.
+        let plain = serde_json::to_string(&statement(&pair, Role::Sender, HASH_A)).unwrap();
+        assert!(!plain.contains("resumed"));
+    }
+
+    #[test]
     fn statements_of_different_transfers_do_not_combine() {
         let pair = pair();
         let mut second = statement(&pair, Role::Receiver, HASH_A);

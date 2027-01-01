@@ -10,6 +10,7 @@ export 'package:localsend_isolates/src/isolate/child/server_isolate.dart'
         HttpServerPrepareUploadEvent,
         HttpServerReceiptEvent,
         HttpServerReceiveConfig,
+        HttpServerResumeEvent,
         HttpServerRegisterEvent,
         HttpServerSessionEndEvent,
         HttpServerShowEvent,
@@ -24,7 +25,8 @@ export 'package:localsend_isolates/src/isolate/child/upload_isolate.dart'
         HttpUploadFileFailedEvent,
         HttpUploadFileFinishedEvent,
         HttpUploadFileProgressEvent,
-        HttpUploadFileStartedEvent;
+        HttpUploadFileStartedEvent,
+        ResumePart;
 export 'package:localsend_isolates/src/isolate/parent/actions.dart';
 export 'package:localsend_isolates/src/isolate/parent/actions_sync.dart';
 export 'package:localsend_isolates/src/isolate/parent/parent_isolate_provider.dart';
