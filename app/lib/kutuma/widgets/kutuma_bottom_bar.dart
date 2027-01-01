@@ -1,12 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/kutuma/update/update_controller.dart';
+import 'package:localsend_app/kutuma/update/update_line.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/provider/version_provider.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
-/// Shows under which name this device is visible, and the app version.
+/// Shows under which name this device is visible, and the app version with the update check.
 class KutumaBottomBar extends StatelessWidget {
   const KutumaBottomBar();
 
@@ -15,7 +18,9 @@ class KutumaBottomBar extends StatelessWidget {
     final colors = KutumaColors.of(Theme.of(context).brightness);
     final alias = context.watch(settingsProvider.select((s) => s.alias));
     final serverState = context.watch(serverProvider);
-    final version = context.watch(versionProvider).maybeWhen(data: (v) => 'v${v.version}', orElse: () => '');
+    final version = context.watch(versionProvider).maybeWhen(data: (v) => v.version, orElse: () => null);
+    // Updates are installers for Windows.
+    final canUpdate = !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
     final style = TextStyle(fontSize: 12.5, color: colors.mutedText);
 
     return DecoratedBox(
@@ -43,7 +48,9 @@ class KutumaBottomBar extends StatelessWidget {
                   style: style,
                 ),
               ),
-              Text(version, style: style),
+              const SizedBox(width: 12),
+              if (version != null)
+                if (canUpdate) UpdateLine(controller: context.read(updateControllerProvider), version: version) else Text('v$version', style: style),
             ],
           ),
         ),

@@ -12,6 +12,7 @@ Version 0.1.0 is for Windows 10 and 11 (64-bit).
 - Send to devices without the app through a link opened in their browser.
 - Keep a history of received files.
 - Encrypts transfers with HTTPS by default.
+- Updates itself when you ask it to: **Check for updates** contacts GitHub, and nothing is checked before you click it.
 
 Kutuma speaks the LocalSend protocol v2, so it can exchange files with LocalSend. Both use port 53317:
 run only one of them at a time on the same PC.

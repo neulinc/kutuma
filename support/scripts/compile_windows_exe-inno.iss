@@ -65,6 +65,9 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
+; An update started from the app runs silently, which skips the entry above. It passes /RELAUNCH to get the app back.
+Filename: "{app}\{#MyAppExeName}"; Flags: nowait runasoriginaluser; Check: RelaunchRequested
+
 [UninstallRun]
 ; [UninstallRun] runs before any file is removed. Kutuma may still be running (e.g. hidden in the tray after autostart),
 ; which would keep its exe and DLLs in use. Terminate the instances started from this installation, also those of other users.
@@ -80,6 +83,16 @@ Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=
 const
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
   RunValue = 'Kutuma';
+
+function RelaunchRequested: Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 1 to ParamCount do
+    if CompareText(ParamStr(I), '/RELAUNCH') = 0 then
+      Result := True;
+end;
 
 function IsAppExe(Path: String): Boolean;
 begin
