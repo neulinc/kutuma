@@ -8,7 +8,7 @@ import 'package:refena_flutter/refena_flutter.dart';
 
 /// The navigation at the start side of the home page.
 class KutumaSidebar extends StatelessWidget {
-  static const width = 208.0;
+  static const width = 164.0;
   static const compactWidth = 72.0;
 
   final List<HomeTab> tabs;
@@ -45,15 +45,13 @@ class KutumaSidebar extends StatelessWidget {
         child: SafeArea(
           right: false,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
+            // The full sidebar has little room for the labels.
+            padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 8, vertical: 18),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (!compact) ...[
-                  const Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Padding(padding: EdgeInsetsDirectional.only(start: 4), child: KutumaWordmark(width: 156)),
-                  ),
+                  const Center(child: KutumaWordmark(width: 112)),
                   const SizedBox(height: 22),
                 ],
                 for (final tab in tabs)
@@ -96,6 +94,7 @@ class _SidebarItem extends StatelessWidget {
     final colors = KutumaColors.of(Theme.of(context).brightness);
     final color = selected ? colors.text : colors.mutedText;
     final borderRadius = BorderRadius.circular(10);
+    final labelStyle = TextStyle(fontSize: 14, color: color, fontWeight: selected ? FontWeight.w700 : FontWeight.w500);
     final item = Semantics(
       selected: selected,
       button: true,
@@ -113,18 +112,12 @@ class _SidebarItem extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: compact ? MainAxisAlignment.center : MainAxisAlignment.start,
                 children: [
-                  if (!compact) const SizedBox(width: 12),
+                  if (!compact) const SizedBox(width: 10),
                   Icon(tab.icon, size: 18, color: color),
                   if (!compact) ...[
-                    const SizedBox(width: 11),
-                    Expanded(
-                      child: Text(
-                        tab.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 14, color: color, fontWeight: selected ? FontWeight.w700 : FontWeight.w500),
-                      ),
-                    ),
+                    const SizedBox(width: 9),
+                    Expanded(child: _Label(tab.label, style: labelStyle)),
+                    const SizedBox(width: 6),
                   ],
                 ],
               ),
@@ -134,5 +127,32 @@ class _SidebarItem extends StatelessWidget {
       ),
     );
     return compact ? Tooltip(message: tab.label, child: item) : item;
+  }
+}
+
+/// One line of text. If it does not fit, it is cut off and the tooltip has all of it.
+class _Label extends StatelessWidget {
+  final String text;
+  final TextStyle style;
+
+  const _Label(this.text, {required this.style});
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+          maxLines: 1,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(maxWidth: constraints.maxWidth);
+        final cut = painter.didExceedMaxLines;
+        painter.dispose();
+
+        final label = Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+        return cut ? Tooltip(message: text, child: label) : label;
+      },
+    );
   }
 }
