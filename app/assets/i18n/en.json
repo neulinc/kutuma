@@ -674,6 +674,16 @@
       "pdfSignedOne": "This PDF is not signed. The .kutumareceipt file saved with it is signed by one device only.",
       "pdfSignedBroken": "This PDF is not signed. The signatures in the .kutumareceipt file saved with it do not match.",
       "pdfMissing": "Some characters could not be printed and show as [?]. The exact names are in the .kutumareceipt file saved with this PDF."
+    },
+    "update": {
+      "check": "Check for updates",
+      "checking": "Checking for updates…",
+      "upToDate": "Up to date",
+      "checkFailed": "Update check failed",
+      "updateTo": "Update to v{version}",
+      "downloadFailed": "Download failed",
+      "install": "Install and restart",
+      "installFailed": "Install failed"
     }
   }
 }

@@ -1012,6 +1012,7 @@ class Translations$kutuma$en {
   String visibleAs({required Object name}) => 'Visible as "${name}"';
 
   late final Translations$kutuma$receipts$en receipts = Translations$kutuma$receipts$en.internal(_root);
+  late final Translations$kutuma$update$en update = Translations$kutuma$update$en.internal(_root);
 }
 
 // Path: receiveTab.infoBox
@@ -2148,6 +2149,39 @@ class Translations$kutuma$receipts$en {
   /// en: 'Some characters could not be printed and show as [?]. The exact names are in the .kutumareceipt file saved with this PDF.'
   String get pdfMissing =>
       'Some characters could not be printed and show as [?]. The exact names are in the .kutumareceipt file saved with this PDF.';
+}
+
+// Path: kutuma.update
+class Translations$kutuma$update$en {
+  Translations$kutuma$update$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Check for updates'
+  String get check => 'Check for updates';
+
+  /// en: 'Checking for updates…'
+  String get checking => 'Checking for updates…';
+
+  /// en: 'Up to date'
+  String get upToDate => 'Up to date';
+
+  /// en: 'Update check failed'
+  String get checkFailed => 'Update check failed';
+
+  /// en: 'Update to v{version}'
+  String updateTo({required Object version}) => 'Update to v${version}';
+
+  /// en: 'Download failed'
+  String get downloadFailed => 'Download failed';
+
+  /// en: 'Install and restart'
+  String get install => 'Install and restart';
+
+  /// en: 'Install failed'
+  String get installFailed => 'Install failed';
 }
 
 // Path: settingsTab.general.brightnessOptions
