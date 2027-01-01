@@ -5,7 +5,7 @@
 #   powershell -ExecutionPolicy Bypass -File support\scripts\kutuma_release.ps1
 #
 # Before running: set the new version in app\pubspec.yaml and in compile_windows_exe-inno.iss, write
-# support\release-notes\<version>.md ({sha256} in it is replaced), commit and push.
+# support\release-notes\<version>.md from TEMPLATE.md there ({sha256} in it is replaced), commit and push.
 #
 # The update key is an Ed25519 private key outside of the repository. The app only installs updates
 # that carry a signature of this key, so without it no installed copy can be updated.

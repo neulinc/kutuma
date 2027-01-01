@@ -7,6 +7,19 @@
 #include "utils.h"
 #include "winrt_ext.h"
 
+namespace {
+
+// Other apps open Kutuma with a file. A running Kutuma takes it over and comes
+// to the front, which Windows only allows if this process, started by the app
+// in front, says so.
+void LetRunningInstanceTakeFocus() {
+  if (::FindWindowW(L"FLUTTER_RUNNER_WIN32_WINDOW", L"Kutuma") != nullptr) {
+    ::AllowSetForegroundWindow(ASFW_ANY);
+  }
+}
+
+}  // namespace
+
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
   // Attach to console when present (e.g., 'flutter run') or create a
@@ -18,6 +31,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // Initialize COM, so that it is available for use in the library and/or
   // plugins.
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+
+  LetRunningInstanceTakeFocus();
 
   flutter::DartProject project(L"data");
 

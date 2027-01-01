@@ -118,6 +118,14 @@ class _NeulincCard extends StatelessWidget {
               },
               child: Text(t.kutuma.neulincButton),
             ),
+            const SizedBox(height: 10),
+            TextButton(
+              style: TextButton.styleFrom(padding: EdgeInsets.zero),
+              onPressed: () async {
+                await launchUrl(Uri.parse('https://neulinc.com/kusema/'), mode: LaunchMode.externalApplication);
+              },
+              child: Text(t.kutuma.alsoFromNeulinc),
+            ),
           ],
         ),
       ),

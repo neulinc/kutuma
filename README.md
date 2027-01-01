@@ -3,7 +3,7 @@
 Kutuma is a free, open-source app that sends files and messages between devices on your local network.
 It needs no account and no internet connection. It is made by [Neulinc](https://neulinc.com).
 
-Version 0.3.0 is for Windows 10 and 11 (64-bit).
+Version 0.3.1 is for Windows 10 and 11 (64-bit).
 
 ## What it does
 
@@ -18,6 +18,27 @@ Version 0.3.0 is for Windows 10 and 11 (64-bit).
 
 Kutuma speaks the LocalSend protocol v2, so it can exchange files with LocalSend. Both use port 53317:
 run only one of them at a time on the same PC.
+
+## Opening Kutuma from another app
+
+Other apps can hand Kutuma a file, and this is a supported way to open it:
+
+```
+kutuma.exe "<full path>"
+```
+
+The file is selected on the **Send** tab and the window comes to the front. **Nothing is sent** until you choose a
+device and click it.
+
+- It works whether Kutuma is closed, open, minimized or hidden in the tray. If it is already running, the running
+  window takes the file and the new process exits.
+- Give the full path, quoted, as one argument. Spaces and non-English characters work. A folder works too; leave
+  out a trailing backslash.
+- The file is added to what is already selected. Opening the same file again replaces its entry.
+- If a transfer is running or waiting for an answer, its screen stays; the file is on the Send tab behind it.
+- To find `kutuma.exe`, read `InstallLocation` under
+  `Software\Microsoft\Windows\CurrentVersion\Uninstall\{2F4B9AB7-37F7-4C43-AF6F-A4A0581E6183}_is1`, first in
+  `HKEY_CURRENT_USER` (installed for one user), then in `HKEY_LOCAL_MACHINE` (installed for all users).
 
 ## Transfer receipts
 

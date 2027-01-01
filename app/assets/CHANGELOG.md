@@ -1,3 +1,8 @@
+## 0.3.1
+
+- fix: a file opened with Kutuma from another app is shown on the Send tab, with the window in front
+- feat: About links to Kusema, also from Neulinc
+
 ## 0.3.0
 
 - feat: an interrupted transfer continues where it stopped, from History on the sending PC

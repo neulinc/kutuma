@@ -337,6 +337,11 @@ class LoadSelectionFromArgsAction extends AsyncReduxActionWithResult<SelectedSen
       final directory = Directory(arg);
 
       if (file.existsSync()) {
+        // Kutuma: a file handed over again, possibly changed since, replaces the earlier entry.
+        final earlier = state.indexWhere((f) => f.path != null && p.equals(f.path!, arg));
+        if (earlier != -1) {
+          dispatch(RemoveSelectedFileAction(earlier));
+        }
         await dispatchAsync(
           AddFilesAction(
             files: [file],

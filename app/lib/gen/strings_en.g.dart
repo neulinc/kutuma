@@ -1015,6 +1015,10 @@ class Translations$kutuma$en {
   String visibleAs({required Object name}) => 'Visible as "${name}"';
 
   late final Translations$kutuma$resume$en resume = Translations$kutuma$resume$en.internal(_root);
+
+  /// en: 'Also from Neulinc: Kusema'
+  String get alsoFromNeulinc => 'Also from Neulinc: Kusema';
+
   late final Translations$kutuma$flow$en flow = Translations$kutuma$flow$en.internal(_root);
   late final Translations$kutuma$receipts$en receipts = Translations$kutuma$receipts$en.internal(_root);
   late final Translations$kutuma$update$en update = Translations$kutuma$update$en.internal(_root);

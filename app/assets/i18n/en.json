@@ -639,6 +639,7 @@
       "waitingForAccept": "Waiting for {name} to accept the changed files…",
       "declined": "the other device did not accept the changed file, so it is not sent."
     },
+    "alsoFromNeulinc": "Also from Neulinc: Kusema",
     "flow": {
       "thisPc": "This PC",
       "verifying": "Verifying file…",
