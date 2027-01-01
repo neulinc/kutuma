@@ -36,5 +36,6 @@ Windows-only for now, needs a Linux version for 0.5.0:
 - In-app updates: the update line is shown only on Windows, and the installer name and the install step are Windows ones.
 - The release script builds and signs only the Windows installer.
 - `update.log`: its path comes from `%APPDATA%`, so nothing is written on Linux.
+- PDF export of receipts: it reads the Segoe UI font from Windows.
 
 @neusend-kit/docs/kutuma/SPEC.md

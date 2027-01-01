@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:localsend_app/kutuma/receipts/receipt_recorder.dart';
+import 'package:localsend_app/kutuma/receipts/receipt_store.dart';
 import 'package:localsend_app/model/state/server/receive_session_state.dart';
 import 'package:localsend_app/model/state/server/receiving_file.dart';
 import 'package:localsend_app/pages/home_page.dart';
@@ -151,9 +153,12 @@ class ReceiveController {
       );
 
       // accept all files
-      await acceptFileRequest({
-        for (final f in files.values) f.id: f.fileName,
-      });
+      await acceptFileRequest(
+        {
+          for (final f in files.values) f.id: f.fileName,
+        },
+        acceptedBy: quickSaveFromFavorites && senderFavorite != null ? 'quickSaveFavorite' : 'quickSave',
+      );
       return;
     }
 
@@ -321,6 +326,18 @@ class ReceiveController {
 
   /// A file has been received completely (or failed) by the server isolate.
   Future<void> onFileUploadResult(HttpServerFileUploadResultEvent event) async {
+    // Recorded even if the session is no longer shown.
+    final recorder = server.ref.read(receiptRecorderProvider);
+    unawaited(
+      recorder.fileResult(
+        sessionId: event.sessionId,
+        fileId: event.fileId,
+        success: event.error == null,
+        sha256: event.sha256,
+        path: event.path,
+      ),
+    );
+
     final receiveState = server.getStateOrNull()?.session;
     const allowedStates = {SessionStatus.sending, SessionStatus.finishedWithErrors};
     if (receiveState == null || receiveState.sessionId != event.sessionId || !allowedStates.contains(receiveState.status)) {
@@ -350,6 +367,12 @@ class ReceiveController {
           ),
         ),
       );
+
+      // The receipt is this transfer's history entry.
+      if (recorder.isTracking(event.sessionId)) {
+        _finishFile(receiveState, event, fileType);
+        return;
+      }
 
       // Track it in history
       await server.ref
@@ -381,6 +404,14 @@ class ReceiveController {
       );
     }
 
+    _finishFile(receiveState, event, fileType);
+  }
+
+  /// Updates the session after a file was received or failed.
+  void _finishFile(ReceiveSessionState receiveState, HttpServerFileUploadResultEvent event, FileType fileType) {
+    final fileId = event.fileId;
+    final filePath = event.path;
+    const allowedStates = {SessionStatus.sending, SessionStatus.finishedWithErrors};
     server.ref
         .notifier(fileTransferProvider)
         .setProgress(
@@ -449,6 +480,10 @@ class ReceiveController {
 
   /// An upload session ended on the Rust server.
   void onSessionEnd(HttpServerSessionEndEvent event) {
+    if (event.reason == SessionEndReasonV2.cancelled) {
+      unawaited(server.ref.read(receiptRecorderProvider).cancel(event.sessionId));
+    }
+
     final receiveSession = server.getStateOrNull()?.session;
     if (receiveSession == null || receiveSession.sessionId != event.sessionId) {
       return;
@@ -471,6 +506,12 @@ class ReceiveController {
     }
 
     _cancelBySender(server);
+  }
+
+  /// The sender posted its signed receipt statement: answer with this device's own.
+  Future<void> onReceipt(HttpServerReceiptEvent event) async {
+    final answer = await server.ref.read(receiptRecorderProvider).onSenderStatement(event.sessionId, event.envelope);
+    server.ref.redux(parentIsolateProvider).dispatch(IsolateHttpServerReceiptReplyAction(sessionId: event.sessionId, envelope: answer));
   }
 
   /// A remote device cancels a transfer this application is currently
@@ -519,7 +560,7 @@ class ReceiveController {
   }
 
   /// Accepts the file request with the given [fileNameMap] (file id -> desired file name).
-  Future<void> acceptFileRequest(Map<String, String> fileNameMap) async {
+  Future<void> acceptFileRequest(Map<String, String> fileNameMap, {String acceptedBy = 'person'}) async {
     final session = server.getStateOrNull()?.session;
     if (session == null || session.status != SessionStatus.waiting) {
       return;
@@ -568,6 +609,32 @@ class ReceiveController {
             for (final file in session.files.values) file.file.id: fileNameMap.containsKey(file.file.id) ? FileStatus.queue : FileStatus.skipped,
           },
         );
+
+    // A browser on the receive-via-link page is not a device: it gets no receipt.
+    final sender = session.sender;
+    if (sender.fingerprint.isNotEmpty && sender.deviceType != DeviceType.web) {
+      server.ref
+          .read(receiptRecorderProvider)
+          .begin(
+            sessionId: session.sessionId,
+            outgoing: false,
+            ownId: server.ref.read(securityProvider).certificateHash,
+            ownName: server.getState().alias,
+            peerId: sender.fingerprint,
+            peerName: sender.alias,
+            encrypted: server.getState().https,
+            acceptedBy: acceptedBy,
+            files: [
+              for (final file in session.files.values)
+                RecordedFile(
+                  id: file.file.id,
+                  name: file.file.fileName,
+                  size: file.file.size,
+                  accepted: fileNameMap.containsKey(file.file.id),
+                ),
+            ],
+          );
+    }
 
     // The storage permission only exists below Android 13 (scoped storage): newer versions
     // auto-deny the request, but the round trip through the system permission activity
@@ -652,6 +719,8 @@ class ReceiveController {
       // the server is not running
       return;
     }
+
+    unawaited(server.ref.read(receiptRecorderProvider).cancel(session.sessionId));
 
     // fail further uploads
     server.ref.redux(parentIsolateProvider).dispatch(IsolateHttpServerCancelSessionAction(sessionId: session.sessionId));

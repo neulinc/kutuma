@@ -342,6 +342,9 @@ class ServerService extends Notifier<ServerState?> {
       case HttpServerRegisterEvent():
         // ignore: discarded_futures
         _receiveController.onRegister(event);
+      case HttpServerReceiptEvent():
+        // ignore: discarded_futures
+        _receiveController.onReceipt(event);
       case HttpServerPrepareUploadEvent():
         // ignore: discarded_futures
         _receiveController.onPrepareUpload(event);

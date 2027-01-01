@@ -19,6 +19,11 @@ Windows is the first and only v1 release. Android and iOS are planned for later 
 
 PC Setup is Windows only. UI and setup work in phases 3 to 5, including 0.2, must not break the Android or iOS builds: put Windows-only code behind a platform check and add no dependency that fails to build on mobile.
 
+## Transfer receipts (0.2)
+
+Signed records of what was sent and received, shown in History with PDF, record-file and CSV export. Design:
+`docs/kutuma/RECEIPTS.md`. Prompt: `prompts/07-receipts.md` at the repo root. Branch: `phase-7-receipts`.
+
 ## Phases
 | # | Prompt | Done when |
 |---|---|---|

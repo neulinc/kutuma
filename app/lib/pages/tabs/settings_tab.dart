@@ -46,6 +46,14 @@ class SettingsTab extends StatelessWidget {
             _SettingsSection(
               title: t.settingsTab.general.title,
               children: [
+                // History now covers sending too, so it is not a receive setting.
+                _BooleanEntry(
+                  label: t.settingsTab.receive.saveToHistory,
+                  value: vm.settings.saveToHistory,
+                  onChanged: (b) async {
+                    await ref.notifier(settingsProvider).setSaveToHistory(b);
+                  },
+                ),
                 _SettingsEntry(
                   label: t.settingsTab.general.brightness,
                   child: CustomDropdownButton<ThemeMode>(
@@ -246,13 +254,6 @@ class SettingsTab extends StatelessWidget {
                   value: vm.settings.autoFinish,
                   onChanged: (b) async {
                     await ref.notifier(settingsProvider).setAutoFinish(b);
-                  },
-                ),
-                _BooleanEntry(
-                  label: t.settingsTab.receive.saveToHistory,
-                  value: vm.settings.saveToHistory,
-                  onChanged: (b) async {
-                    await ref.notifier(settingsProvider).setSaveToHistory(b);
                   },
                 ),
                 if (vm.advanced)

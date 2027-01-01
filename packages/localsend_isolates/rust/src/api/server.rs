@@ -8,7 +8,7 @@ use localsend::http::server::internal::{InternalConfig, InternalEvent};
 pub use localsend::http::server::v2::SessionEndReasonV2;
 use localsend::http::server::v2::{PrepareUploadDecisionV2, ServerEventV2};
 use localsend::http::server::web::{
-    WebConfig, WebMode as CoreWebMode, WebDownloadConfig, WebDownloadEvent,
+    WebConfig, WebDownloadConfig, WebDownloadEvent, WebMode as CoreWebMode,
 };
 pub use localsend::http::server::web::{WebI18n, WebPages};
 use localsend::http::state::ClientInfo;
@@ -56,6 +56,14 @@ pub enum RsServerEvent {
         session_id: String,
         file_id: String,
         file: FileDto,
+    },
+
+    /// Kutuma: the sender posted its signed receipt statement, already checked
+    /// against its certificate and this session. Answer with
+    /// [RsHttpServer::respond_receipt].
+    Receipt {
+        session_id: String,
+        envelope: String,
     },
 
     /// An upload session ended.
@@ -116,6 +124,7 @@ pub struct RsHttpServer {
     event_rx: Mutex<Option<mpsc::Receiver<ServerEventV2>>>,
     pending_decision: Mutex<Option<(String, oneshot::Sender<PrepareUploadDecisionV2>)>>,
     pending_uploads: Mutex<HashMap<(String, String), oneshot::Sender<FileUploadTarget>>>,
+    pending_receipts: Mutex<HashMap<String, oneshot::Sender<String>>>,
     web_event_rx: Mutex<Option<mpsc::Receiver<WebDownloadEvent>>>,
     pending_download_decisions: Mutex<HashMap<String, oneshot::Sender<bool>>>,
     pending_downloads: Mutex<HashMap<(String, String), oneshot::Sender<FileContent>>>,
@@ -267,6 +276,7 @@ pub async fn start_server(
         },
         internal_config,
         Some(ServerConfigV2 {
+            receipts: true,
             pin,
             verify_checksums,
             event_tx,
@@ -287,6 +297,7 @@ pub async fn start_server(
         event_rx: Mutex::new(Some(event_rx)),
         pending_decision: Mutex::new(None),
         pending_uploads: Mutex::new(HashMap::new()),
+        pending_receipts: Mutex::new(HashMap::new()),
         web_event_rx: Mutex::new(web_event_rx),
         pending_download_decisions: Mutex::new(HashMap::new()),
         pending_downloads: Mutex::new(HashMap::new()),
@@ -404,6 +415,21 @@ impl RsHttpServer {
                 })
                 .is_ok()
             }
+            ServerEventV2::Receipt {
+                session_id,
+                envelope,
+                reply_tx,
+            } => {
+                self.pending_receipts
+                    .lock()
+                    .await
+                    .insert(session_id.clone(), reply_tx);
+                sink.add(RsServerEvent::Receipt {
+                    session_id,
+                    envelope,
+                })
+                .is_ok()
+            }
             ServerEventV2::SessionEnd { session_id, reason } => {
                 // Drop stale upload responders of this session (their requests already ended).
                 self.pending_uploads
@@ -479,6 +505,15 @@ impl RsHttpServer {
                 })
                 .is_ok()
             }
+        }
+    }
+
+    /// Kutuma: answers a [RsServerEvent::Receipt] with this device's signed
+    /// statement, or with `None` to answer with an error.
+    pub async fn respond_receipt(&self, session_id: String, envelope: Option<String>) {
+        let reply_tx = self.pending_receipts.lock().await.remove(&session_id);
+        if let (Some(reply_tx), Some(envelope)) = (reply_tx, envelope) {
+            let _ = reply_tx.send(envelope);
         }
     }
 

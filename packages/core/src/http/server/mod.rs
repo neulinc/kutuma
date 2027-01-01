@@ -48,6 +48,10 @@ pub struct ServerConfigV2 {
 
     /// Channel on which the server emits events that must be handled by the application.
     pub event_tx: mpsc::Sender<ServerEventV2>,
+
+    /// Kutuma: whether the application exchanges transfer receipts, i.e.
+    /// answers [ServerEventV2::Receipt]. Senders are only told so if it does.
+    pub receipts: bool,
 }
 
 /// Runtime state of the v2 protocol endpoints.
@@ -63,6 +67,11 @@ pub(crate) struct V2State {
 
     /// The single upload session slot. Only one session can be active at a time.
     pub(crate) session: Mutex<Option<SessionStateV2>>,
+
+    pub(crate) offers_receipts: bool,
+
+    /// Sessions that may still exchange a Kutuma receipt, by session ID.
+    pub(crate) receipts: Mutex<common::receipt::ReceiptSlots>,
 
     /// Maps client IPs to the number of failed PIN attempts.
     pub(crate) pin_attempts: Mutex<LruCache<IpAddr, u32>>,
@@ -105,6 +114,8 @@ impl AppState {
                 verify_checksums: config.verify_checksums,
                 event_tx: config.event_tx,
                 session: Mutex::new(None),
+                receipts: Mutex::new(Default::default()),
+                offers_receipts: config.receipts,
                 pin_attempts: Mutex::new(LruCache::new(NonZeroUsize::new(200).unwrap())),
             })
         });
@@ -604,6 +615,11 @@ impl RequestClientInfo {
         }
     }
 
+    /// The fingerprint of the verified client certificate, if one was presented.
+    fn certificate_fingerprint(&self) -> Option<String> {
+        self.cert.as_deref().map(fingerprint_from_cert_der)
+    }
+
     fn extract_public_key(&self) -> Option<String> {
         match &self.cert {
             Some(cert) => match public_key_from_cert_der(cert) {
@@ -687,6 +703,13 @@ async fn handle_request_inner(mut req: Request<Incoming>) -> Result<Response<Box
             }
 
             v2::cancel(req, state, client_info).await
+        }
+        (&Method::POST, "/api/neusend/v1/receipt") => {
+            if !v2_enabled {
+                return Err(AppError::Status(StatusCode::NOT_FOUND));
+            }
+
+            v2::receipt(req, state, client_info).await
         }
         // The versioned path is retained for compatibility, but this endpoint is internal.
         (&Method::POST, "/api/localsend/v2/show") => internal::show(req, state).await,

@@ -183,6 +183,8 @@ fn handle_server_event(
                 ),
             );
         }
+        // The CLI keeps no receipts and does not offer them.
+        ServerEventV2::Receipt { .. } => {}
         ServerEventV2::CancelReceived { ip, session_id } => {
             if let Some(send) = send
                 && send.session_id.as_deref() == Some(session_id.as_str())

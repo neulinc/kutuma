@@ -8,6 +8,7 @@ export 'package:localsend_isolates/src/isolate/child/server_isolate.dart'
         HttpServerListenerFailedEvent,
         HttpServerPrepareUploadAbortedEvent,
         HttpServerPrepareUploadEvent,
+        HttpServerReceiptEvent,
         HttpServerReceiveConfig,
         HttpServerRegisterEvent,
         HttpServerSessionEndEvent,

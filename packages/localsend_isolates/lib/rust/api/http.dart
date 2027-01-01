@@ -39,6 +39,16 @@ RsHttpClient createClient({
 abstract class RsHttpClient implements RustOpaqueInterface {
   Future<void> cancel({required ProtocolType protocol, required String ip, required int port, required String sessionId});
 
+  /// Kutuma: sends this device's signed receipt statement and returns the
+  /// receiver's. The answer is unchecked, see `accept_receipt`.
+  Future<String> postReceipt({
+    required ProtocolType protocol,
+    required String ip,
+    required int port,
+    required String sessionId,
+    required String body,
+  });
+
   Future<PrepareUploadResult> prepareUpload({
     required ProtocolType protocol,
     required String ip,
@@ -169,6 +179,12 @@ sealed class RsUploadEvent with _$RsUploadEvent {
   const factory RsUploadEvent.progress({
     required double progress,
   }) = RsUploadEvent_Progress;
+
+  /// The file was accepted by the receiver. Carries the SHA-256 (lowercase
+  /// hex) of the bytes that were sent. Always the last event of the stream.
+  const factory RsUploadEvent.sent({
+    required String sha256,
+  }) = RsUploadEvent_Sent;
 
   /// The upload failed. Always the last event of the stream.
   const factory RsUploadEvent.failed({

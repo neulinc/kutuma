@@ -15,12 +15,14 @@ pub struct TargetUrl<'a> {
 pub enum ApiVersion {
     V2,
     V3,
+    /// Kutuma additions, outside of the LocalSend paths.
+    Kutuma,
 }
 
 impl<'a> TargetUrl<'a> {
     pub fn to_string(&self) -> String {
         let base = format!(
-            "{}://{}:{}/api/localsend/{}{}",
+            "{}://{}:{}/api/{}{}",
             self.protocol,
             // A scoped IPv6 address (`fe80::1%3`) cannot be represented in a
             // URL and becomes a synthetic host name instead.
@@ -33,8 +35,9 @@ impl<'a> TargetUrl<'a> {
             },
             self.port,
             match self.version {
-                ApiVersion::V2 => "v2",
-                ApiVersion::V3 => "v3",
+                ApiVersion::V2 => "localsend/v2",
+                ApiVersion::V3 => "localsend/v3",
+                ApiVersion::Kutuma => "neusend/v1",
             },
             self.path
         );

@@ -3,6 +3,7 @@ pub mod collect_to_json;
 pub mod error;
 pub mod pin;
 pub mod query;
+pub(crate) mod receipt;
 pub mod response;
 pub mod save;
 pub mod session;

@@ -1014,6 +1014,7 @@ class Translations$kutuma$en {
   /// en: 'Visible as "{name}"'
   String visibleAs({required Object name}) => 'Visible as "${name}"';
 
+  late final Translations$kutuma$receipts$en receipts = Translations$kutuma$receipts$en.internal(_root);
   late final Translations$kutuma$update$en update = Translations$kutuma$update$en.internal(_root);
 }
 
@@ -1947,6 +1948,210 @@ class Translations$dialogs$zoom$en {
 
   /// en: 'URL'
   String get title => 'URL';
+}
+
+// Path: kutuma.receipts
+class Translations$kutuma$receipts$en {
+  Translations$kutuma$receipts$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Transfer receipt'
+  String get title => 'Transfer receipt';
+
+  /// en: 'View receipt'
+  String get viewReceipt => 'View receipt';
+
+  /// en: 'Transfers between devices keep a receipt on this PC.'
+  String get historySubtitle => 'Transfers between devices keep a receipt on this PC.';
+
+  /// en: 'Sent 1 file to {name}'
+  String sentOne({required Object name}) => 'Sent 1 file to ${name}';
+
+  /// en: 'Sent {count} files to {name}'
+  String sentMany({required Object count, required Object name}) => 'Sent ${count} files to ${name}';
+
+  /// en: 'Received 1 file from {name}'
+  String receivedOne({required Object name}) => 'Received 1 file from ${name}';
+
+  /// en: 'Received {count} files from {name}'
+  String receivedMany({required Object count, required Object name}) => 'Received ${count} files from ${name}';
+
+  /// en: 'Send to {name} declined'
+  String declined({required Object name}) => 'Send to ${name} declined';
+
+  /// en: 'nothing was transferred'
+  String get declinedDetail => 'nothing was transferred';
+
+  /// en: 'NOT SENT'
+  String get notSent => 'NOT SENT';
+
+  /// en: 'files verified'
+  String get filesVerified => 'files verified';
+
+  /// en: 'did not match'
+  String get didNotMatch => 'did not match';
+
+  /// en: 'recorded by this device only'
+  String get onlyThisDevice => 'recorded by this device only';
+
+  /// en: 'signed by both devices'
+  String get signedByBoth => 'signed by both devices';
+
+  /// en: 'signatures do not match'
+  String get broken => 'signatures do not match';
+
+  /// en: '{arrived} of {total} files arrived'
+  String arrived({required Object arrived, required Object total}) => '${arrived} of ${total} files arrived';
+
+  /// en: 'Cancelled. {arrived} of {total} files arrived'
+  String cancelled({required Object arrived, required Object total}) => 'Cancelled. ${arrived} of ${total} files arrived';
+
+  /// en: 'Today'
+  String get today => 'Today';
+
+  /// en: 'Yesterday'
+  String get yesterday => 'Yesterday';
+
+  /// en: 'Messages and earlier files'
+  String get otherHistory => 'Messages and earlier files';
+
+  /// en: 'Check a receipt file'
+  String get checkFile => 'Check a receipt file';
+
+  /// en: 'Export list (CSV)'
+  String get exportCsv => 'Export list (CSV)';
+
+  /// en: 'Export PDF'
+  String get exportPdf => 'Export PDF';
+
+  /// en: 'Delete receipt'
+  String get delete => 'Delete receipt';
+
+  /// en: 'Delete all receipts'
+  String get deleteAll => 'Delete all receipts';
+
+  /// en: 'Delete all receipts on this PC? Other devices keep their own copies. This cannot be undone.'
+  String get deleteAllConfirm => 'Delete all receipts on this PC? Other devices keep their own copies. This cannot be undone.';
+
+  /// en: 'Sent'
+  String get sentAt => 'Sent';
+
+  /// en: 'From'
+  String get from => 'From';
+
+  /// en: 'To'
+  String get to => 'To';
+
+  /// en: 'Accepted by'
+  String get acceptedBy => 'Accepted by';
+
+  /// en: 'Result'
+  String get result => 'Result';
+
+  /// en: 'File'
+  String get file => 'File';
+
+  /// en: 'Size'
+  String get size => 'Size';
+
+  /// en: 'Fingerprint (SHA-256)'
+  String get hash => 'Fingerprint (SHA-256)';
+
+  /// en: 'Check'
+  String get status => 'Check';
+
+  /// en: 'device ID {id}'
+  String deviceId({required Object id}) => 'device ID ${id}';
+
+  /// en: 'this PC'
+  String get thisPc => 'this PC';
+
+  /// en: 'paired'
+  String get paired => 'paired';
+
+  /// en: 'unknown'
+  String get unknown => 'unknown';
+
+  /// en: 'Signed by both devices. Any change to this record breaks the signatures.'
+  String get signaturesBoth => 'Signed by both devices. Any change to this record breaks the signatures.';
+
+  /// en: 'Only this device recorded it.'
+  String get signaturesOwn => 'Only this device recorded it.';
+
+  /// en: 'Only one device signed this record.'
+  String get signaturesOne => 'Only one device signed this record.';
+
+  /// en: 'The signatures do not match. This record was changed or damaged.'
+  String get signaturesBroken => 'The signatures do not match. This record was changed or damaged.';
+
+  /// en: 'Encryption was off, so neither device could prove who the other was. The other device's ID is only what it claimed.'
+  String get reasonEncryptionOff =>
+      'Encryption was off, so neither device could prove who the other was. The other device\'s ID is only what it claimed.';
+
+  /// en: 'The other device does not support receipts.'
+  String get reasonPeerUnsupported => 'The other device does not support receipts.';
+
+  /// en: 'The signatures could not be exchanged with the other device.'
+  String get reasonExchangeFailed => 'The signatures could not be exchanged with the other device.';
+
+  /// en: 'The other device has not sent its statement.'
+  String get reasonWaiting => 'The other device has not sent its statement.';
+
+  /// en: '{name}, automatically (Quick Save)'
+  String acceptedQuickSave({required Object name}) => '${name}, automatically (Quick Save)';
+
+  /// en: '{name}, automatically (paired device)'
+  String acceptedFavorite({required Object name}) => '${name}, automatically (paired device)';
+
+  /// en: 'The file arrived and matched'
+  String get oneMatched => 'The file arrived and matched';
+
+  /// en: 'All {count} files arrived and matched'
+  String allMatched({required Object count}) => 'All ${count} files arrived and matched';
+
+  /// en: '{count} of {total} files did not match'
+  String mismatchCount({required Object count, required Object total}) => '${count} of ${total} files did not match';
+
+  /// en: 'Verified'
+  String get fileVerified => 'Verified';
+
+  /// en: 'Not verified'
+  String get fileNotVerified => 'Not verified';
+
+  /// en: 'Did not match'
+  String get fileMismatch => 'Did not match';
+
+  /// en: 'Did not arrive'
+  String get fileMissing => 'Did not arrive';
+
+  /// en: 'Records what two Kutuma devices exchanged, using each device's own clock. It does not show who was at the keyboard or whether a file was opened.'
+  String get disclaimer =>
+      'Records what two Kutuma devices exchanged, using each device\'s own clock. It does not show who was at the keyboard or whether a file was opened.';
+
+  /// en: 'This file is not a receipt Kutuma can read.'
+  String get invalidFile => 'This file is not a receipt Kutuma can read.';
+
+  /// en: 'The file could not be saved.'
+  String get saveFailed => 'The file could not be saved.';
+
+  /// en: 'Saved.'
+  String get saved => 'Saved.';
+
+  /// en: 'This PDF is not signed. The .kutumareceipt file saved with it is signed by both devices.'
+  String get pdfSignedBoth => 'This PDF is not signed. The .kutumareceipt file saved with it is signed by both devices.';
+
+  /// en: 'This PDF is not signed. The .kutumareceipt file saved with it is signed by one device only.'
+  String get pdfSignedOne => 'This PDF is not signed. The .kutumareceipt file saved with it is signed by one device only.';
+
+  /// en: 'This PDF is not signed. The signatures in the .kutumareceipt file saved with it do not match.'
+  String get pdfSignedBroken => 'This PDF is not signed. The signatures in the .kutumareceipt file saved with it do not match.';
+
+  /// en: 'Some characters could not be printed and show as [?]. The exact names are in the .kutumareceipt file saved with this PDF.'
+  String get pdfMissing =>
+      'Some characters could not be printed and show as [?]. The exact names are in the .kutumareceipt file saved with this PDF.';
 }
 
 // Path: kutuma.update

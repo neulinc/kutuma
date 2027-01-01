@@ -3,19 +3,33 @@
 Kutuma is a free, open-source app that sends files and messages between devices on your local network.
 It needs no account and no internet connection. It is made by [Neulinc](https://neulinc.com).
 
-Version 0.1.0 is for Windows 10 and 11 (64-bit).
+Version 0.2.0 is for Windows 10 and 11 (64-bit).
 
 ## What it does
 
 - Send files, folders, text and the clipboard to a nearby device.
 - Receive with a confirmation, or save automatically from the devices you choose. A PIN can be required.
 - Send to devices without the app through a link opened in their browser.
-- Keep a history of received files.
+- Keep a history of sent and received files, with a receipt for each transfer (see below).
 - Encrypts transfers with HTTPS by default.
 - Updates itself when you ask it to: **Check for updates** contacts GitHub, and nothing is checked before you click it.
 
 Kutuma speaks the LocalSend protocol v2, so it can exchange files with LocalSend. Both use port 53317:
 run only one of them at a time on the same PC.
+
+## Transfer receipts
+
+After a file transfer, Kutuma keeps a receipt: who sent what to whom, when, and a fingerprint (SHA-256) of each file.
+When both devices run Kutuma 0.2.0 or later and encryption is on, both sign it.
+
+- **Receipts are stored on each PC**, in `%APPDATA%\Kutuma\receipts` (next to the program in portable mode). They are
+  not uploaded anywhere. Deleting a receipt removes this PC's copy only.
+- **Check a receipt file** (in History) shows whether a `.kutumareceipt` file was changed after it was signed.
+- **PDF exports are not signed.** The `.kutumareceipt` file saved next to the PDF holds the signatures.
+- A receipt does not show who was at the keyboard or whether a file was opened. Times come from each PC's own clock.
+  The signatures do not prove whose a device is: compare the device ID, which is marked "this PC", "paired" or "unknown".
+- With LocalSend on the other side, or with encryption off, only your own device records the transfer.
+- Text messages and "receive via link" transfers get no receipt. Turn off **Save to history** to store none.
 
 ## Install
 

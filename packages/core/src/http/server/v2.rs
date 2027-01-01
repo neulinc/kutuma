@@ -8,7 +8,7 @@ use crate::http::server::common::collect_to_json::{
 use crate::http::server::common::error::AppError;
 use crate::http::server::common::pin::check_pin;
 use crate::http::server::common::query::parse_query;
-use crate::http::server::common::response::{empty_body, BoxedBody, JsonResponse};
+use crate::http::server::common::response::{empty_body, full_body, BoxedBody, JsonResponse};
 use crate::http::server::common::save::{FileTimestamps, FileUploadTarget, SaveResult};
 use crate::http::server::common::session::{
     FileStatusV2, PendingSessionV2, SessionFileV2, SessionStateV2, UploadSessionV2,
@@ -18,6 +18,7 @@ use crate::http::server::{common, AppState, RequestClientInfo, V2State};
 use crate::model::discovery::PROTOCOL_VERSION_V2;
 use crate::model::transfer::FileDto;
 use crate::util::filename;
+use http_body_util::{BodyExt, Limited};
 use hyper::body::Incoming;
 use hyper::{Request, Response, StatusCode};
 use std::collections::{HashMap, HashSet};
@@ -41,6 +42,18 @@ pub enum ServerEventV2 {
 
         /// The device information sent by the remote device.
         info: RegisterDtoV2,
+    },
+
+    /// Kutuma: the sender of a session posted its signed receipt statement.
+    /// It is already checked: signed by the certificate that opened the
+    /// session, and about this session and these two devices.
+    ///
+    /// The application answers with its own signed statement on `reply_tx`;
+    /// dropping it answers with an error.
+    Receipt {
+        session_id: String,
+        envelope: String,
+        reply_tx: oneshot::Sender<String>,
     },
 
     /// A sender requests to upload files via `POST /api/localsend/v2/prepare-upload`.
@@ -374,6 +387,17 @@ pub(crate) async fn prepare_upload(
         .map(|(id, file)| (id.clone(), file.token.clone()))
         .collect();
 
+    // A receipt is only exchanged with a sender that proved its identity.
+    let receipt_sender = client_info
+        .certificate_fingerprint()
+        .filter(|_| v2.offers_receipts);
+    if let Some(fingerprint) = &receipt_sender {
+        v2.receipts
+            .lock()
+            .await
+            .open(session_id.clone(), fingerprint.clone());
+    }
+
     {
         let mut slot = v2.session.lock().await;
         *slot = Some(SessionStateV2::Active(UploadSessionV2 {
@@ -391,6 +415,7 @@ pub(crate) async fn prepare_upload(
         body: PrepareUploadResponseDtoV2 {
             session_id,
             files: tokens,
+            neusend_receipt: receipt_sender.map(|_| 1),
         },
     }
     .into_response())
@@ -478,6 +503,7 @@ pub(crate) async fn upload(
     .await;
 
     upload_guard.finish(result).await;
+    v2.receipts.lock().await.touch(session_id);
 
     match result {
         SaveResult::Success => Ok(Response::new(empty_body())),
@@ -487,6 +513,67 @@ pub(crate) async fn upload(
             "Checksum mismatch".to_string(),
         )),
     }
+}
+
+/// Kutuma: `POST /api/neusend/v1/receipt?sessionId=...`
+pub(crate) async fn receipt(
+    req: Request<Incoming>,
+    state: AppState,
+    client_info: RequestClientInfo,
+) -> Result<Response<BoxedBody>, AppError> {
+    let v2 = require_v2(&state)?;
+    let forbidden = || AppError::Status(StatusCode::FORBIDDEN);
+    let query = parse_query(req.uri().query());
+    let session_id = query.get("sessionId").ok_or_else(forbidden)?.clone();
+    let peer_id = client_info
+        .certificate_fingerprint()
+        .ok_or_else(forbidden)?;
+    if !v2.receipts.lock().await.take(&session_id, &peer_id) {
+        return Err(forbidden());
+    }
+
+    let body = Limited::new(req.into_body(), crate::receipt::MAX_ENVELOPE_BYTES)
+        .collect()
+        .await
+        .map_err(|_| AppError::Status(StatusCode::PAYLOAD_TOO_LARGE))?
+        .to_bytes();
+    let body =
+        String::from_utf8(body.to_vec()).map_err(|_| AppError::Status(StatusCode::BAD_REQUEST))?;
+
+    let own_id = state.info.lock().await.token.clone();
+    crate::receipt::accept_peer(
+        &body,
+        &crate::receipt::PeerExpectation {
+            peer_id: &peer_id,
+            own_id: &own_id,
+            peer_role: crate::receipt::Role::Sender,
+            transfer_id: &session_id,
+        },
+    )
+    .map_err(|e| {
+        tracing::warn!("Rejected a receipt statement: {e}");
+        forbidden()
+    })?;
+
+    let (reply_tx, reply_rx) = oneshot::channel();
+    let event = ServerEventV2::Receipt {
+        session_id,
+        envelope: body,
+        reply_tx,
+    };
+    let unavailable = || AppError::Status(StatusCode::SERVICE_UNAVAILABLE);
+    v2.event_tx.send(event).await.map_err(|_| unavailable())?;
+    let reply = tokio::time::timeout(std::time::Duration::from_secs(60), reply_rx)
+        .await
+        .map_err(|_| unavailable())?
+        .map_err(|_| unavailable())?;
+
+    let mut res = Response::new(full_body(reply));
+    res.headers_mut().insert(
+        hyper::header::CONTENT_TYPE,
+        hyper::header::HeaderValue::from_static("application/json"),
+    );
+    Ok(res)
 }
 
 pub(crate) async fn cancel(
@@ -526,6 +613,8 @@ pub(crate) async fn cancel(
     }
 
     if let Some(session_id) = session_id {
+        v2.receipts.lock().await.touch(session_id);
+
         let cancelled = {
             let mut slot = v2.session.lock().await;
             match slot.as_ref() {

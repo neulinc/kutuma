@@ -1,3 +1,8 @@
+## 0.2.0
+
+- feat: transfer receipts, signed by both PCs, with PDF export and a check for receipt files
+- feat: History shows sent and received transfers, with a CSV export
+
 ## 0.1.2
 
 - fix: checking for updates failed on some PCs

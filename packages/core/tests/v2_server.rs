@@ -118,6 +118,7 @@ async fn start_test_server_with_verification(
                     }
                     ServerEventV2::PrepareUploadAborted { .. } => {}
                     ServerEventV2::CancelReceived { .. } => {}
+                    ServerEventV2::Receipt { .. } => {}
                     ServerEventV2::ListenerFailed { .. } => {}
                 }
             }
@@ -139,6 +140,7 @@ async fn start_test_server_with_verification(
         },
         None,
         Some(ServerConfigV2 {
+            receipts: false,
             pin,
             verify_checksums,
             event_tx,
@@ -851,7 +853,7 @@ async fn test_upload_of_unreadable_file_fails_instead_of_sending_an_empty_body()
              the sender should have failed before sending anything",
             err.status
         ),
-        Ok(()) => panic!("an unreadable source must not produce a successful upload"),
+        Ok(_) => panic!("an unreadable source must not produce a successful upload"),
         Err(_) => {}
     }
 
@@ -1040,6 +1042,7 @@ async fn test_prepare_upload_aborted_by_sender_disconnect() {
         },
         None,
         Some(ServerConfigV2 {
+            receipts: false,
             pin: None,
             verify_checksums: true,
             event_tx,
@@ -1142,6 +1145,7 @@ async fn test_prepare_upload_cancelled_by_session_less_cancel() {
         },
         None,
         Some(ServerConfigV2 {
+            receipts: false,
             pin: None,
             verify_checksums: true,
             event_tx,
@@ -1277,6 +1281,7 @@ async fn test_prepare_upload_aborted_by_sender_disconnect_tls() {
         },
         None,
         Some(ServerConfigV2 {
+            receipts: false,
             pin: None,
             verify_checksums: true,
             event_tx,
@@ -1398,6 +1403,7 @@ async fn test_prepare_upload_normalizes_file_names_to_nfc() {
         },
         None,
         Some(ServerConfigV2 {
+            receipts: false,
             pin: None,
             verify_checksums: true,
             event_tx,
