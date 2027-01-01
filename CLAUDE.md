@@ -18,4 +18,23 @@ Checks, from `app/`: `fvm dart format --set-exit-if-changed lib test` (150 colum
 `fvm flutter test`. After changing translations run `fvm dart run slang`. In `packages/core`, always build and test
 with `--features full`.
 
+## Platforms
+
+Linux is planned for 0.5.0, shipping as both a `.deb` (Ubuntu-based distros) and an AppImage, each with signed updates.
+
+Keep new features platform-neutral. If something has to be Windows-only, guard it with a platform check, add it to the
+list below and say so when handing over the work.
+
+Windows-only by nature:
+- PC Setup.
+- Title bar colors (`app/lib/kutuma/title_bar.dart` and its channel in the Windows runner).
+- Reading the Windows proxy setting (`app/lib/kutuma/update/update_proxy.dart`; the proxy environment variables work
+  everywhere).
+- The Inno Setup installer and the `kutuma_*.ps1` build and release scripts.
+
+Windows-only for now, needs a Linux version for 0.5.0:
+- In-app updates: the update line is shown only on Windows, and the installer name and the install step are Windows ones.
+- The release script builds and signs only the Windows installer.
+- `update.log`: its path comes from `%APPDATA%`, so nothing is written on Linux.
+
 @neusend-kit/docs/kutuma/SPEC.md
