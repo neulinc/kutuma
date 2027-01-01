@@ -11,13 +11,15 @@ pub(crate) struct ReceiptSlot {
     sender_fingerprint: String,
     last_activity: Instant,
     used: bool,
+    /// The ID the statements are about: the session ID, or that of the first session of a resumed transfer.
+    transfer_id: String,
 }
 
 #[derive(Default)]
 pub(crate) struct ReceiptSlots(HashMap<String, ReceiptSlot>);
 
 impl ReceiptSlots {
-    pub(crate) fn open(&mut self, session_id: String, sender_fingerprint: String) {
+    pub(crate) fn open(&mut self, session_id: String, sender_fingerprint: String, transfer_id: String) {
         self.0.retain(|_, slot| slot.last_activity.elapsed() < TTL);
         self.0.insert(
             session_id,
@@ -25,6 +27,7 @@ impl ReceiptSlots {
                 sender_fingerprint,
                 last_activity: Instant::now(),
                 used: false,
+                transfer_id,
             },
         );
     }
@@ -36,8 +39,8 @@ impl ReceiptSlots {
     }
 
     /// Succeeds at most once per session, and only for the certificate that
-    /// opened it.
-    pub(crate) fn take(&mut self, session_id: &str, fingerprint: &str) -> bool {
+    /// opened it. Returns the transfer ID the statements must name.
+    pub(crate) fn take(&mut self, session_id: &str, fingerprint: &str) -> Option<String> {
         match self.0.get_mut(session_id) {
             Some(slot)
                 if !slot.used
@@ -45,9 +48,9 @@ impl ReceiptSlots {
                     && slot.last_activity.elapsed() < TTL =>
             {
                 slot.used = true;
-                true
+                Some(slot.transfer_id.clone())
             }
-            _ => false,
+            _ => None,
         }
     }
 }
@@ -59,10 +62,10 @@ mod tests {
     #[test]
     fn only_the_sender_of_the_session_once() {
         let mut slots = ReceiptSlots::default();
-        slots.open("s".into(), "A".into());
-        assert!(!slots.take("s", "B"));
-        assert!(!slots.take("t", "A"));
-        assert!(slots.take("s", "A"));
-        assert!(!slots.take("s", "A"));
+        slots.open("s".into(), "A".into(), "first".into());
+        assert_eq!(slots.take("s", "B"), None);
+        assert_eq!(slots.take("t", "A"), None);
+        assert_eq!(slots.take("s", "A"), Some("first".to_string()));
+        assert_eq!(slots.take("s", "A"), None);
     }
 }

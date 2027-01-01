@@ -1,6 +1,6 @@
 use crate::http::dto_v2::{
     InfoResponseDtoV2, PrepareUploadRequestDtoV2, PrepareUploadResponseDtoV2, RegisterDtoV2,
-    RegisterResponseDtoV2,
+    RegisterResponseDtoV2, ResumeFileStateDto, ResumeRequestDto, ResumeResponseDto,
 };
 use crate::http::server::common::collect_to_json::{
     CollectToJson, PREPARE_UPLOAD_BODY_LIMIT, SMALL_JSON_BODY_LIMIT,
@@ -9,9 +9,12 @@ use crate::http::server::common::error::AppError;
 use crate::http::server::common::pin::check_pin;
 use crate::http::server::common::query::parse_query;
 use crate::http::server::common::response::{empty_body, full_body, BoxedBody, JsonResponse};
-use crate::http::server::common::save::{FileTimestamps, FileUploadTarget, SaveResult};
+use crate::http::server::common::resume;
+use crate::http::server::common::save::{
+    save_req_to_part, FileTimestamps, FileUploadTarget, SaveResult, UploadedPart,
+};
 use crate::http::server::common::session::{
-    FileStatusV2, PendingSessionV2, SessionFileV2, SessionStateV2, UploadSessionV2,
+    FileStatusV2, PendingSessionV2, SessionFileV2, SessionResume, SessionStateV2, UploadSessionV2,
 };
 use crate::http::server::PeerIp;
 use crate::http::server::{common, AppState, RequestClientInfo, V2State};
@@ -56,6 +59,19 @@ pub enum ServerEventV2 {
         reply_tx: oneshot::Sender<String>,
     },
 
+    /// Kutuma: the sender of an unfinished transfer asks to continue it. Its certificate was already checked, so the
+    /// application answers without asking the user: [PrepareUploadDecisionV2::Accept] with the unfinished files.
+    Resume {
+        session_id: String,
+        ip: PeerIp,
+        /// The session ID of the first session of the transfer.
+        transfer_id: String,
+        peer_id: String,
+        peer_alias: String,
+        files: Vec<ResumeFileV2>,
+        decision_tx: oneshot::Sender<PrepareUploadDecisionV2>,
+    },
+
     /// A sender requests to upload files via `POST /api/localsend/v2/prepare-upload`.
     ///
     /// The application must answer on `decision_tx`.
@@ -93,6 +109,8 @@ pub enum ServerEventV2 {
 
         /// Channel to send the decision (accept all, a subset, or decline).
         decision_tx: oneshot::Sender<PrepareUploadDecisionV2>,
+        /// Kutuma: if accepted, the files must be saved as [FileUploadTarget::Resumable].
+        resumable: bool,
     },
 
     /// An accepted file is being uploaded via `POST /api/localsend/v2/upload`.
@@ -155,6 +173,18 @@ pub enum ServerEventV2 {
         /// Description of the failure.
         error: String,
     },
+}
+
+/// A file of a transfer being resumed.
+#[derive(Debug, Clone)]
+pub struct ResumeFileV2 {
+    pub dto: FileDto,
+    /// Complete, saved at [path](Self::path) with the hash [sha256](Self::sha256).
+    pub done: bool,
+    pub path: Option<std::path::PathBuf>,
+    pub sha256: Option<String>,
+    pub offset: u64,
+    pub restart_reason: Option<String>,
 }
 
 /// The application's decision for a prepare-upload request.
@@ -320,6 +350,11 @@ pub(crate) async fn prepare_upload(
     // Frees the slot again if this request is aborted before a session is created.
     let mut pending_guard = PendingSessionGuard::new(v2.clone(), session_id.clone());
 
+    let resume_alias = payload.info.alias.clone();
+    // Kutuma: resuming needs a sender that proved its identity, now and later.
+    let resume_peer = client_info
+        .certificate_fingerprint()
+        .filter(|_| v2.resume_dir.is_some() && payload.neusend_resume == Some(1));
     let (decision_tx, decision_rx) = oneshot::channel();
     let event = ServerEventV2::PrepareUpload {
         session_id: session_id.clone(),
@@ -328,6 +363,7 @@ pub(crate) async fn prepare_upload(
         sender_fingerprint,
         files: payload.files.clone(),
         decision_tx,
+        resumable: resume_peer.is_some(),
     };
     if v2.event_tx.send(event).await.is_err() {
         return Err(AppError::Status(StatusCode::INTERNAL_SERVER_ERROR));
@@ -359,6 +395,8 @@ pub(crate) async fn prepare_upload(
         PrepareUploadDecisionV2::Accept(ids) => ids,
     };
 
+    let peer_alias = resume_alias;
+
     let files: HashMap<String, SessionFileV2> = payload
         .files
         .into_iter()
@@ -369,6 +407,8 @@ pub(crate) async fn prepare_upload(
                 token: Uuid::new_v4().to_string(),
                 status: FileStatusV2::Pending,
                 attempts: 0,
+                offset: 0,
+                uploaded: None,
             };
             (id, file)
         })
@@ -392,11 +432,47 @@ pub(crate) async fn prepare_upload(
         .certificate_fingerprint()
         .filter(|_| v2.offers_receipts);
     if let Some(fingerprint) = &receipt_sender {
-        v2.receipts
-            .lock()
-            .await
-            .open(session_id.clone(), fingerprint.clone());
+        v2.receipts.lock().await.open(
+            session_id.clone(),
+            fingerprint.clone(),
+            session_id.clone(),
+        );
     }
+
+    let resume = resume_peer.and_then(|peer_id| {
+        let dir = v2.resume_dir.as_ref()?;
+        let record = resume::IncomingTransfer {
+            transfer_id: session_id.clone(),
+            peer_id: peer_id.clone(),
+            peer_alias,
+            updated_at: resume::now(),
+            files: files
+                .iter()
+                .map(|(id, file)| {
+                    let entry = resume::IncomingFile {
+                        name: file.dto.file_name.clone(),
+                        size: file.dto.size,
+                        dto: serde_json::to_string(&file.dto).unwrap_or_default(),
+                        ..Default::default()
+                    };
+                    (id.clone(), entry)
+                })
+                .collect(),
+        };
+        resume::remove_expired(dir, resume::now());
+        match resume::save(dir, &record) {
+            Ok(()) => Some(SessionResume {
+                transfer_id: session_id.clone(),
+                peer_id,
+                cancel: CancellationToken::new(),
+            }),
+            Err(e) => {
+                tracing::warn!("Resume is not available, its record cannot be written: {e}");
+                None
+            }
+        }
+    });
+    let resumable = resume.is_some();
 
     {
         let mut slot = v2.session.lock().await;
@@ -404,6 +480,7 @@ pub(crate) async fn prepare_upload(
             session_id: session_id.clone(),
             sender_ip: client_info.ip,
             files,
+            resume,
         }));
     }
     pending_guard.disarm();
@@ -416,6 +493,7 @@ pub(crate) async fn prepare_upload(
             session_id,
             files: tokens,
             neusend_receipt: receipt_sender.map(|_| 1),
+            neusend_resume: resumable.then_some(1),
         },
     }
     .into_response())
@@ -441,7 +519,13 @@ pub(crate) async fn upload(
     };
 
     // Validate the request and mark the file as in progress.
-    let file_dto = {
+    let offset: u64 = match query.get("offset") {
+        Some(offset) => offset
+            .parse()
+            .map_err(|_| AppError::BadRequest("Invalid offset".to_string()))?,
+        None => 0,
+    };
+    let (file_dto, resume) = {
         let mut slot = v2.session.lock().await;
         let Some(SessionStateV2::Active(session)) = slot.as_mut() else {
             return Err(invalid_token_error());
@@ -455,9 +539,21 @@ pub(crate) async fn upload(
         if file.token != *token || file.status != FileStatusV2::Pending {
             return Err(invalid_token_error());
         }
+        // The sender may start a resumed file over, never skip ahead.
+        if offset != 0 && offset != file.offset {
+            return Err(AppError::Message(
+                StatusCode::CONFLICT,
+                "Unexpected offset".to_string(),
+            ));
+        }
         file.status = FileStatusV2::InProgress;
         file.attempts = file.attempts.saturating_add(1);
-        file.dto.clone()
+        let dto = file.dto.clone();
+        let resume = session
+            .resume
+            .as_ref()
+            .map(|r| (r.transfer_id.clone(), r.cancel.clone()));
+        (dto, resume)
     };
 
     // Marks the file as failed if this request is aborted mid-transfer.
@@ -468,13 +564,7 @@ pub(crate) async fn upload(
         true => file_dto.sha256.clone(),
         false => None,
     };
-    let timestamps = match &file_dto.metadata {
-        Some(metadata) => FileTimestamps {
-            modified: metadata.modified_time(),
-            accessed: metadata.accessed_time(),
-        },
-        None => FileTimestamps::default(),
-    };
+    let timestamps = FileTimestamps::of(&file_dto);
     let (target_tx, target_rx) = oneshot::channel::<FileUploadTarget>();
 
     let event = ServerEventV2::FileUpload {
@@ -492,6 +582,50 @@ pub(crate) async fn upload(
         upload_guard.finish(SaveResult::Failed).await;
         return Err(AppError::Status(StatusCode::INTERNAL_SERVER_ERROR));
     };
+
+    if let FileUploadTarget::Resumable {
+        path,
+        result_tx,
+        progress_tx,
+    } = target
+    {
+        let (Some((transfer_id, cancel)), Some(dir)) = (resume, v2.resume_dir.clone()) else {
+            let _ = result_tx.send(Err("Not a resumable session".to_string()));
+            upload_guard.finish(SaveResult::Failed).await;
+            return Err(AppError::Status(StatusCode::INTERNAL_SERVER_ERROR));
+        };
+        let result = tokio::select! {
+            result = receive_part(req, &dir, &transfer_id, file_id, path, offset, file_size, progress_tx) => result,
+            _ = cancel.cancelled() => Err("Replaced by a resumed transfer".to_string()),
+        };
+        v2.receipts.lock().await.touch(session_id);
+        return match result {
+            Ok(()) => {
+                let mut slot = v2.session.lock().await;
+                if let Some(SessionStateV2::Active(session)) = slot.as_mut() {
+                    if session.session_id == *session_id {
+                        if let Some(file) = session.files.get_mut(file_id) {
+                            file.status = FileStatusV2::Uploaded;
+                            file.uploaded = Some(UploadedPart { result_tx });
+                        }
+                    }
+                }
+                upload_guard.armed = false;
+                Ok(Response::new(empty_body()))
+            }
+            Err(error) => {
+                tracing::warn!("Upload of a resumable file failed: {error}");
+                let _ = result_tx.send(Err(error));
+                upload_guard.finish(SaveResult::Failed).await;
+                Err(AppError::Status(StatusCode::INTERNAL_SERVER_ERROR))
+            }
+        };
+    }
+
+    if offset != 0 {
+        upload_guard.finish(SaveResult::Failed).await;
+        return Err(AppError::Status(StatusCode::CONFLICT));
+    }
 
     let result = common::save::save_req_to_target(
         req,
@@ -528,9 +662,9 @@ pub(crate) async fn receipt(
     let peer_id = client_info
         .certificate_fingerprint()
         .ok_or_else(forbidden)?;
-    if !v2.receipts.lock().await.take(&session_id, &peer_id) {
+    let Some(transfer_id) = v2.receipts.lock().await.take(&session_id, &peer_id) else {
         return Err(forbidden());
-    }
+    };
 
     let body = Limited::new(req.into_body(), crate::receipt::MAX_ENVELOPE_BYTES)
         .collect()
@@ -547,7 +681,7 @@ pub(crate) async fn receipt(
             peer_id: &peer_id,
             own_id: &own_id,
             peer_role: crate::receipt::Role::Sender,
-            transfer_id: &session_id,
+            transfer_id: &transfer_id,
         },
     )
     .map_err(|e| {
@@ -574,6 +708,390 @@ pub(crate) async fn receipt(
         hyper::header::HeaderValue::from_static("application/json"),
     );
     Ok(res)
+}
+
+/// Writes the body of a resumable upload to the partial file of its record.
+#[allow(clippy::too_many_arguments)]
+async fn receive_part(
+    req: Request<Incoming>,
+    dir: &std::path::Path,
+    transfer_id: &str,
+    file_id: &str,
+    path: std::path::PathBuf,
+    offset: u64,
+    size: u64,
+    progress_tx: Option<tokio::sync::mpsc::Sender<u64>>,
+) -> Result<(), String> {
+    let gone = || "The transfer was discarded".to_string();
+    let mut record = resume::load(dir, transfer_id).ok_or_else(gone)?;
+    let entry = record.files.get_mut(file_id).ok_or_else(gone)?;
+    // A resumed file keeps the name and partial it started with.
+    let part = match &entry.part {
+        Some(part) if part.is_file() => part.clone(),
+        _ if offset > 0 => return Err("The partial file is gone".to_string()),
+        _ => {
+            let target = entry.path.clone().unwrap_or(path);
+            let part = resume::create_part(&target)
+                .map_err(|e| format!("Failed to create the partial file: {e}"))?;
+            entry.path = Some(target);
+            entry.part = Some(part.clone());
+            part
+        }
+    };
+    entry.offset = offset;
+    entry.prefix_sha256 = None;
+    if offset > 0 {
+        let prefix = resume::hash_prefix(&part, offset).map_err(|e| e.to_string())?;
+        entry.prefix_sha256 = Some(resume::hex_of(&prefix));
+    }
+    record.updated_at = resume::now();
+    resume::save(dir, &record).map_err(|e| format!("Failed to write the resume record: {e}"))?;
+
+    save_req_to_part(req, &part, offset, size, progress_tx, |saved, hash| {
+        if let Some(entry) = record.files.get_mut(file_id) {
+            entry.offset = saved;
+            entry.prefix_sha256 = Some(hash);
+        }
+        record.updated_at = resume::now();
+        if resume::load(dir, transfer_id).is_some() {
+            if let Err(e) = resume::save(dir, &record) {
+                tracing::warn!("Failed to write the resume record: {e}");
+            }
+        }
+    })
+    .await
+}
+
+/// Kutuma: `POST /api/neusend/v1/finish?sessionId&fileId&token&sha256`
+pub(crate) async fn finish(
+    req: Request<Incoming>,
+    state: AppState,
+    client_info: RequestClientInfo,
+) -> Result<Response<BoxedBody>, AppError> {
+    let v2 = require_v2(&state)?;
+    let query = parse_query(req.uri().query());
+    let (Some(session_id), Some(file_id), Some(token), Some(sha256)) = (
+        query.get("sessionId"),
+        query.get("fileId"),
+        query.get("token"),
+        query.get("sha256"),
+    ) else {
+        return Err(AppError::BadRequest("Missing parameters".to_string()));
+    };
+    let dir = v2.resume_dir.clone().ok_or_else(invalid_token_error)?;
+
+    let (uploaded, transfer_id, dto) = {
+        let mut slot = v2.session.lock().await;
+        let Some(SessionStateV2::Active(session)) = slot.as_mut() else {
+            return Err(invalid_token_error());
+        };
+        let peer = client_info.certificate_fingerprint();
+        let Some(resume) = session.resume.as_ref() else {
+            return Err(invalid_token_error());
+        };
+        if session.session_id != *session_id || peer.as_ref() != Some(&resume.peer_id) {
+            return Err(invalid_token_error());
+        }
+        let transfer_id = resume.transfer_id.clone();
+        let Some(file) = session.files.get_mut(file_id) else {
+            return Err(invalid_token_error());
+        };
+        if file.token != *token {
+            return Err(invalid_token_error());
+        }
+        let Some(uploaded) = file.uploaded.take() else {
+            return Err(invalid_token_error());
+        };
+        (uploaded, transfer_id, file.dto.clone())
+    };
+
+    let expected = sha256.to_lowercase();
+    let file = file_id.clone();
+    let checked = tokio::task::spawn_blocking(move || {
+        check_and_name(&dir, &transfer_id, &file, &expected, &dto)
+    })
+    .await
+    .unwrap_or_else(|e| Err((SaveResult::Failed, e.to_string())));
+
+    let (result, answer) = match checked {
+        Ok(saved) => (SaveResult::Success, Ok(saved)),
+        Err((result, error)) => (result, Err(error)),
+    };
+    let _ = uploaded.result_tx.send(answer);
+    if result == SaveResult::HashMismatch {
+        let mut slot = v2.session.lock().await;
+        if let Some(SessionStateV2::Active(session)) = slot.as_mut() {
+            if let Some(file) = session.files.get_mut(file_id) {
+                file.offset = 0;
+            }
+        }
+    }
+    finalize_file(&v2, session_id, file_id, result).await;
+    v2.receipts.lock().await.touch(session_id);
+
+    match result {
+        SaveResult::Success => Ok(Response::new(empty_body())),
+        SaveResult::Failed => Err(AppError::Status(StatusCode::INTERNAL_SERVER_ERROR)),
+        SaveResult::HashMismatch => Err(AppError::Message(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "Checksum mismatch".to_string(),
+        )),
+    }
+}
+
+/// Reads the partial back and, if it is the whole source, gives it its real name.
+fn check_and_name(
+    dir: &std::path::Path,
+    transfer_id: &str,
+    file_id: &str,
+    expected_sha256: &str,
+    dto: &FileDto,
+) -> Result<(std::path::PathBuf, String), (SaveResult, String)> {
+    let failed = |error: String| (SaveResult::Failed, error);
+    let gone = || failed("The transfer was discarded".to_string());
+    let mut record = resume::load(dir, transfer_id).ok_or_else(gone)?;
+    let entry = record.files.get_mut(file_id).ok_or_else(gone)?;
+    let (Some(part), Some(path)) = (entry.part.clone(), entry.path.clone()) else {
+        return Err(gone());
+    };
+
+    let length = std::fs::metadata(&part)
+        .map_err(|e| failed(e.to_string()))?
+        .len();
+    let actual = resume::hash_prefix(&part, length).map_err(|e| failed(e.to_string()))?;
+    let actual = resume::hex_of(&actual);
+    if length != entry.size || actual != expected_sha256 {
+        // Nothing of it can be trusted: the next attempt starts over.
+        let _ = std::fs::File::create(&part);
+        entry.offset = 0;
+        entry.prefix_sha256 = None;
+        let _ = resume::save(dir, &record);
+        return Err((SaveResult::HashMismatch, "Checksum mismatch".to_string()));
+    }
+
+    let timestamps = FileTimestamps::of(dto);
+    timestamps.apply(&part);
+    let saved =
+        resume::move_into_place(&part, &path).map_err(|e| failed(format!("Failed to save: {e}")))?;
+    entry.done = true;
+    entry.path = Some(saved.clone());
+    entry.part = None;
+    entry.sha256 = Some(actual.clone());
+    record.updated_at = resume::now();
+    if let Err(e) = resume::save(dir, &record) {
+        tracing::warn!("Failed to write the resume record: {e}");
+    }
+    Ok((saved, actual))
+}
+
+/// Kutuma: `POST /api/neusend/v1/resume`
+pub(crate) async fn resume(
+    req: Request<Incoming>,
+    state: AppState,
+    client_info: RequestClientInfo,
+) -> Result<JsonResponse<ResumeResponseDto>, AppError> {
+    let v2 = require_v2(&state)?;
+    let forbidden = || {
+        AppError::Message(
+            StatusCode::FORBIDDEN,
+            "There is nothing to resume".to_string(),
+        )
+    };
+    let dir = v2.resume_dir.clone().ok_or_else(forbidden)?;
+    let peer_id = client_info
+        .certificate_fingerprint()
+        .ok_or_else(forbidden)?;
+    let request = req
+        .into_body()
+        .collect_to_json::<ResumeRequestDto>(PREPARE_UPLOAD_BODY_LIMIT)
+        .await?;
+
+    let record = resume::load(&dir, &request.transfer_id).ok_or_else(forbidden)?;
+    if record.peer_id != peer_id {
+        return Err(forbidden());
+    }
+
+    let session_id = Uuid::new_v4().to_string();
+    let cancelled = CancellationToken::new();
+    let replaced = {
+        let mut slot = v2.session.lock().await;
+        let replaced = match slot.as_ref() {
+            None => None,
+            // The broken session of this very transfer may still be around.
+            Some(SessionStateV2::Active(session))
+                if session.resume.as_ref().is_some_and(|r| {
+                    r.transfer_id == request.transfer_id && r.peer_id == peer_id
+                }) =>
+            {
+                if let Some(resume) = &session.resume {
+                    resume.cancel.cancel();
+                }
+                Some(session.session_id.clone())
+            }
+            Some(_) => {
+                return Err(AppError::Message(
+                    StatusCode::CONFLICT,
+                    "Blocked by another session".to_string(),
+                ));
+            }
+        };
+        *slot = Some(SessionStateV2::Pending(PendingSessionV2 {
+            session_id: session_id.clone(),
+            sender_ip: client_info.ip,
+            cancel: cancelled.clone(),
+        }));
+        replaced
+    };
+    let mut pending_guard = PendingSessionGuard::new(v2.clone(), session_id.clone());
+    if let Some(replaced) = replaced {
+        let _ = v2
+            .event_tx
+            .send(ServerEventV2::SessionEnd {
+                session_id: replaced,
+                reason: SessionEndReasonV2::Cancelled,
+            })
+            .await;
+    }
+
+    // Reading the partials can take a while for large files.
+    let (record, files) = {
+        let dir = dir.clone();
+        let mut record = record;
+        let requested = request.files.clone();
+        tokio::task::spawn_blocking(move || {
+            let mut files = Vec::new();
+            for requested in requested {
+                let Some(entry) = record.files.get_mut(&requested.id) else {
+                    continue;
+                };
+                let Ok(mut dto) = serde_json::from_str::<FileDto>(&entry.dto) else {
+                    continue;
+                };
+                let reason = match entry.done {
+                    true => None,
+                    false => resume::check_part(entry, requested.size),
+                };
+                // A changed source is a new version of the file: its old hash and times no longer apply.
+                if reason == Some(resume::restart::SOURCE_CHANGED) {
+                    dto.size = requested.size;
+                    dto.sha256 = None;
+                    dto.metadata = None;
+                    entry.dto = serde_json::to_string(&dto).unwrap_or_default();
+                }
+                files.push(ResumeFileV2 {
+                    dto,
+                    done: entry.done,
+                    path: entry.path.clone(),
+                    sha256: entry.sha256.clone(),
+                    offset: entry.offset,
+                    restart_reason: reason.map(str::to_string),
+                });
+            }
+            record.updated_at = resume::now();
+            let _ = resume::save(&dir, &record);
+            (record, files)
+        })
+        .await
+        .map_err(|_| AppError::Status(StatusCode::INTERNAL_SERVER_ERROR))?
+    };
+
+    let (decision_tx, decision_rx) = oneshot::channel();
+    let event = ServerEventV2::Resume {
+        session_id: session_id.clone(),
+        ip: client_info.ip,
+        transfer_id: record.transfer_id.clone(),
+        peer_id: peer_id.clone(),
+        peer_alias: record.peer_alias.clone(),
+        files: files.clone(),
+        decision_tx,
+    };
+    if v2.event_tx.send(event).await.is_err() {
+        return Err(AppError::Status(StatusCode::INTERNAL_SERVER_ERROR));
+    }
+    let decision = tokio::select! {
+        decision = decision_rx => {
+            decision.map_err(|_| AppError::Status(StatusCode::INTERNAL_SERVER_ERROR))?
+        }
+        _ = cancelled.cancelled() => return Err(forbidden()),
+    };
+    let PrepareUploadDecisionV2::Accept(accepted) = decision else {
+        pending_guard.clear().await;
+        return Err(forbidden());
+    };
+
+    let mut states = HashMap::new();
+    let mut session_files = HashMap::new();
+    for file in files {
+        let id = file.dto.id.clone();
+        if file.done {
+            states.insert(
+                id,
+                ResumeFileStateDto {
+                    done: true,
+                    ..Default::default()
+                },
+            );
+            continue;
+        }
+        if !accepted.contains(&id) {
+            continue;
+        }
+        let token = Uuid::new_v4().to_string();
+        states.insert(
+            id.clone(),
+            ResumeFileStateDto {
+                done: false,
+                token: Some(token.clone()),
+                offset: file.offset,
+                prefix_sha256: record.files.get(&id).and_then(|f| f.prefix_sha256.clone()),
+                restart_reason: file.restart_reason,
+            },
+        );
+        session_files.insert(
+            id,
+            SessionFileV2 {
+                dto: file.dto,
+                token,
+                status: FileStatusV2::Pending,
+                attempts: 0,
+                offset: file.offset,
+                uploaded: None,
+            },
+        );
+    }
+
+    if v2.offers_receipts {
+        v2.receipts.lock().await.open(
+            session_id.clone(),
+            peer_id.clone(),
+            record.transfer_id.clone(),
+        );
+    }
+    {
+        let mut slot = v2.session.lock().await;
+        *slot = (!session_files.is_empty()).then(|| {
+            SessionStateV2::Active(UploadSessionV2 {
+                session_id: session_id.clone(),
+                sender_ip: client_info.ip,
+                files: session_files,
+                resume: Some(SessionResume {
+                    transfer_id: record.transfer_id.clone(),
+                    peer_id,
+                    cancel: CancellationToken::new(),
+                }),
+            })
+        });
+    }
+    pending_guard.disarm();
+
+    Ok(JsonResponse {
+        status: StatusCode::OK,
+        body: ResumeResponseDto {
+            session_id,
+            files: states,
+            neusend_receipt: v2.offers_receipts.then_some(1),
+        },
+    })
 }
 
 pub(crate) async fn cancel(
@@ -786,7 +1304,10 @@ async fn finalize_file(v2: &V2State, session_id: &str, file_id: &str, result: Sa
             return;
         }
         if let Some(file) = session.files.get_mut(file_id) {
-            if file.status == FileStatusV2::InProgress {
+            if matches!(
+                file.status,
+                FileStatusV2::InProgress | FileStatusV2::Uploaded
+            ) {
                 file.status = match result {
                     SaveResult::Success => FileStatusV2::Finished,
                     SaveResult::HashMismatch if file.attempts < MAX_UPLOAD_ATTEMPTS => {

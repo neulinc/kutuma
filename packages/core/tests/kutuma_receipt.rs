@@ -105,6 +105,7 @@ async fn server(identity: &SelfSignedCert, receipts: bool) -> Server {
             pin: None,
             verify_checksums: true,
             event_tx,
+            resume_dir: None,
         }),
         WebConfig::default(),
         stop_rx,

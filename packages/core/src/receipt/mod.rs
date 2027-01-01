@@ -103,6 +103,9 @@ pub struct Statement {
     pub accepted_by: Option<AcceptedBy>,
     pub result: TransferResult,
     pub files: Vec<StatementFile>,
+    /// The transfer was interrupted and continued. Left out otherwise, so that older versions can read the statement.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub resumed: bool,
 }
 
 impl Statement {
@@ -346,6 +349,7 @@ pub struct Verdict {
     pub finished_at: String,
     pub accepted_by: Option<AcceptedBy>,
     pub result: TransferResult,
+    pub resumed: bool,
     pub files: Vec<VerdictFile>,
 }
 
@@ -456,6 +460,7 @@ pub fn check(file_json: &str) -> Result<Verdict> {
         finished_at: main.finished_at.clone(),
         accepted_by: receiver.and_then(|r| r.accepted_by),
         result: receiver.map_or(main.result, |r| r.result),
+        resumed: opened.iter().any(|(s, _)| s.resumed),
         files,
     })
 }
@@ -500,6 +505,7 @@ mod tests {
                 sha256: Some(hash.into()),
                 status: FileStatus::Done,
             }],
+            resumed: false,
         }
     }
 

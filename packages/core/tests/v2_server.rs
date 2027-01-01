@@ -119,6 +119,7 @@ async fn start_test_server_with_verification(
                     ServerEventV2::PrepareUploadAborted { .. } => {}
                     ServerEventV2::CancelReceived { .. } => {}
                     ServerEventV2::Receipt { .. } => {}
+                    ServerEventV2::Resume { .. } => {}
                     ServerEventV2::ListenerFailed { .. } => {}
                 }
             }
@@ -144,6 +145,7 @@ async fn start_test_server_with_verification(
             pin,
             verify_checksums,
             event_tx,
+            resume_dir: None,
         }),
         WebConfig::default(),
         stop_rx,
@@ -191,6 +193,7 @@ fn prepare_upload_request(files: &[FileDto]) -> PrepareUploadRequestDtoV2 {
             .iter()
             .map(|file| (file.id.clone(), file.clone()))
             .collect(),
+        neusend_resume: None,
     }
 }
 
@@ -1046,6 +1049,7 @@ async fn test_prepare_upload_aborted_by_sender_disconnect() {
             pin: None,
             verify_checksums: true,
             event_tx,
+            resume_dir: None,
         }),
         WebConfig::default(),
         stop_rx,
@@ -1149,6 +1153,7 @@ async fn test_prepare_upload_cancelled_by_session_less_cancel() {
             pin: None,
             verify_checksums: true,
             event_tx,
+            resume_dir: None,
         }),
         WebConfig::default(),
         stop_rx,
@@ -1285,6 +1290,7 @@ async fn test_prepare_upload_aborted_by_sender_disconnect_tls() {
             pin: None,
             verify_checksums: true,
             event_tx,
+            resume_dir: None,
         }),
         WebConfig::default(),
         stop_rx,
@@ -1407,6 +1413,7 @@ async fn test_prepare_upload_normalizes_file_names_to_nfc() {
             pin: None,
             verify_checksums: true,
             event_tx,
+            resume_dir: None,
         }),
         WebConfig::default(),
         stop_rx,

@@ -17,6 +17,7 @@ import 'package:localsend_isolates/rust/api/logging.dart';
 import 'package:localsend_isolates/rust/api/metadata.dart';
 import 'package:localsend_isolates/rust/api/model.dart';
 import 'package:localsend_isolates/rust/api/receipt.dart';
+import 'package:localsend_isolates/rust/api/resume.dart';
 import 'package:localsend_isolates/rust/api/server.dart';
 import 'package:localsend_isolates/rust/api/stream.dart';
 import 'package:localsend_isolates/rust/api/update.dart';
@@ -203,6 +204,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RustStreamSink<RsHashFileEvent> dco_decode_StreamSink_rs_hash_file_event_Sse(dynamic raw);
 
   @protected
+  RustStreamSink<RsResumableEvent> dco_decode_StreamSink_rs_resumable_event_Sse(dynamic raw);
+
+  @protected
+  RustStreamSink<RsResumableUploadEvent> dco_decode_StreamSink_rs_resumable_upload_event_Sse(dynamic raw);
+
+  @protected
   RustStreamSink<RsServerEvent> dco_decode_StreamSink_rs_server_event_Sse(dynamic raw);
 
   @protected
@@ -361,7 +368,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<RsDeviceLog> dco_decode_list_rs_device_log(dynamic raw);
 
   @protected
+  List<RsResumeFile> dco_decode_list_rs_resume_file(dynamic raw);
+
+  @protected
+  List<RsResumeSource> dco_decode_list_rs_resume_source(dynamic raw);
+
+  @protected
+  List<RsResumeState> dco_decode_list_rs_resume_state(dynamic raw);
+
+  @protected
   List<RsStoredChannel> dco_decode_list_rs_stored_channel(dynamic raw);
+
+  @protected
+  List<RsUnfinishedTransfer> dco_decode_list_rs_unfinished_transfer(dynamic raw);
 
   @protected
   LsHttpClientVersion dco_decode_ls_http_client_version(dynamic raw);
@@ -473,6 +492,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RsOutbound dco_decode_rs_outbound(dynamic raw);
 
   @protected
+  RsResumableEvent dco_decode_rs_resumable_event(dynamic raw);
+
+  @protected
+  RsResumableUploadEvent dco_decode_rs_resumable_upload_event(dynamic raw);
+
+  @protected
+  RsResumeAnswer dco_decode_rs_resume_answer(dynamic raw);
+
+  @protected
+  RsResumeFile dco_decode_rs_resume_file(dynamic raw);
+
+  @protected
+  RsResumeSource dco_decode_rs_resume_source(dynamic raw);
+
+  @protected
+  RsResumeState dco_decode_rs_resume_state(dynamic raw);
+
+  @protected
   RsServerEvent dco_decode_rs_server_event(dynamic raw);
 
   @protected
@@ -480,6 +517,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RsStoredDevice dco_decode_rs_stored_device(dynamic raw);
+
+  @protected
+  RsUnfinishedTransfer dco_decode_rs_unfinished_transfer(dynamic raw);
 
   @protected
   RsUploadEvent dco_decode_rs_upload_event(dynamic raw);
@@ -697,6 +737,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RustStreamSink<RsHashFileEvent> sse_decode_StreamSink_rs_hash_file_event_Sse(SseDeserializer deserializer);
 
   @protected
+  RustStreamSink<RsResumableEvent> sse_decode_StreamSink_rs_resumable_event_Sse(SseDeserializer deserializer);
+
+  @protected
+  RustStreamSink<RsResumableUploadEvent> sse_decode_StreamSink_rs_resumable_upload_event_Sse(SseDeserializer deserializer);
+
+  @protected
   RustStreamSink<RsServerEvent> sse_decode_StreamSink_rs_server_event_Sse(SseDeserializer deserializer);
 
   @protected
@@ -855,7 +901,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<RsDeviceLog> sse_decode_list_rs_device_log(SseDeserializer deserializer);
 
   @protected
+  List<RsResumeFile> sse_decode_list_rs_resume_file(SseDeserializer deserializer);
+
+  @protected
+  List<RsResumeSource> sse_decode_list_rs_resume_source(SseDeserializer deserializer);
+
+  @protected
+  List<RsResumeState> sse_decode_list_rs_resume_state(SseDeserializer deserializer);
+
+  @protected
   List<RsStoredChannel> sse_decode_list_rs_stored_channel(SseDeserializer deserializer);
+
+  @protected
+  List<RsUnfinishedTransfer> sse_decode_list_rs_unfinished_transfer(SseDeserializer deserializer);
 
   @protected
   LsHttpClientVersion sse_decode_ls_http_client_version(SseDeserializer deserializer);
@@ -969,6 +1027,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RsOutbound sse_decode_rs_outbound(SseDeserializer deserializer);
 
   @protected
+  RsResumableEvent sse_decode_rs_resumable_event(SseDeserializer deserializer);
+
+  @protected
+  RsResumableUploadEvent sse_decode_rs_resumable_upload_event(SseDeserializer deserializer);
+
+  @protected
+  RsResumeAnswer sse_decode_rs_resume_answer(SseDeserializer deserializer);
+
+  @protected
+  RsResumeFile sse_decode_rs_resume_file(SseDeserializer deserializer);
+
+  @protected
+  RsResumeSource sse_decode_rs_resume_source(SseDeserializer deserializer);
+
+  @protected
+  RsResumeState sse_decode_rs_resume_state(SseDeserializer deserializer);
+
+  @protected
   RsServerEvent sse_decode_rs_server_event(SseDeserializer deserializer);
 
   @protected
@@ -976,6 +1052,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   RsStoredDevice sse_decode_rs_stored_device(SseDeserializer deserializer);
+
+  @protected
+  RsUnfinishedTransfer sse_decode_rs_unfinished_transfer(SseDeserializer deserializer);
 
   @protected
   RsUploadEvent sse_decode_rs_upload_event(SseDeserializer deserializer);
@@ -1237,6 +1316,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_StreamSink_rs_hash_file_event_Sse(RustStreamSink<RsHashFileEvent> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_StreamSink_rs_resumable_event_Sse(RustStreamSink<RsResumableEvent> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_StreamSink_rs_resumable_upload_event_Sse(RustStreamSink<RsResumableUploadEvent> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_StreamSink_rs_server_event_Sse(RustStreamSink<RsServerEvent> self, SseSerializer serializer);
 
   @protected
@@ -1396,7 +1481,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_rs_device_log(List<RsDeviceLog> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_rs_resume_file(List<RsResumeFile> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_rs_resume_source(List<RsResumeSource> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_rs_resume_state(List<RsResumeState> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_rs_stored_channel(List<RsStoredChannel> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_rs_unfinished_transfer(List<RsUnfinishedTransfer> self, SseSerializer serializer);
 
   @protected
   void sse_encode_ls_http_client_version(LsHttpClientVersion self, SseSerializer serializer);
@@ -1511,6 +1608,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_rs_outbound(RsOutbound self, SseSerializer serializer);
 
   @protected
+  void sse_encode_rs_resumable_event(RsResumableEvent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_rs_resumable_upload_event(RsResumableUploadEvent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_rs_resume_answer(RsResumeAnswer self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_rs_resume_file(RsResumeFile self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_rs_resume_source(RsResumeSource self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_rs_resume_state(RsResumeState self, SseSerializer serializer);
+
+  @protected
   void sse_encode_rs_server_event(RsServerEvent self, SseSerializer serializer);
 
   @protected
@@ -1518,6 +1633,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_rs_stored_device(RsStoredDevice self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_rs_unfinished_transfer(RsUnfinishedTransfer self, SseSerializer serializer);
 
   @protected
   void sse_encode_rs_upload_event(RsUploadEvent self, SseSerializer serializer);

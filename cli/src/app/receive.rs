@@ -167,6 +167,8 @@ impl App {
                 sender_fingerprint,
                 files,
                 decision_tx,
+                // Resume is off: no resume_dir is configured.
+                resumable: _,
             } => {
                 // Queued by a server that has since been stopped (e.g. a web
                 // mode toggle): the sender is gone, and `verified` below would
@@ -293,6 +295,8 @@ impl App {
             }
             // The CLI keeps no receipts and does not offer them.
             ServerEventV2::Receipt { .. } => {}
+            // Resume is off: no resume_dir is configured.
+            ServerEventV2::Resume { .. } => {}
             ServerEventV2::CancelReceived { ip, session_id } => {
                 if let Some(send) = &self.send
                     && send.session_id.as_deref() == Some(session_id.as_str())

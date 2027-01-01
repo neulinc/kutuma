@@ -94,6 +94,10 @@ pub struct PrepareUploadRequestDtoV2 {
 
     /// Map of file ID to file metadata.
     pub files: HashMap<String, FileDto>,
+
+    /// Set by Kutuma senders that can resume an interrupted transfer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub neusend_resume: Option<u32>,
 }
 
 /// Prepare upload response DTO for v2.2 protocol.
@@ -112,6 +116,53 @@ pub struct PrepareUploadResponseDtoV2 {
     /// Set by Kutuma receivers that exchange signed transfer receipts.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub neusend_receipt: Option<u32>,
+
+    /// Set by Kutuma receivers that keep what arrived, so that this session can be resumed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub neusend_resume: Option<u32>,
+}
+
+/// Kutuma: `POST /api/neusend/v1/resume`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ResumeRequestDto {
+    /// The session ID of the first session of the transfer.
+    pub transfer_id: String,
+    pub files: Vec<ResumeRequestFileDto>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ResumeRequestFileDto {
+    pub id: String,
+    /// The size of the source file now.
+    pub size: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ResumeResponseDto {
+    pub session_id: String,
+    pub files: HashMap<String, ResumeFileStateDto>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub neusend_receipt: Option<u32>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ResumeFileStateDto {
+    /// Complete at the receiver: not to be sent again.
+    pub done: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub token: Option<String>,
+    /// The upload continues from this byte.
+    #[serde(default)]
+    pub offset: u64,
+    /// The hash of the bytes before [offset](Self::offset) as the receiver has them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prefix_sha256: Option<String>,
+    /// Why a file starts from its first byte again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub restart_reason: Option<String>,
 }
 
 pub struct PrepareUploadResultV2 {
@@ -252,6 +303,7 @@ mod tests {
                     metadata: None,
                 },
             )]),
+            neusend_resume: None,
         };
 
         let json = serde_json::to_string(&request).unwrap();

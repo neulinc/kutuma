@@ -72,4 +72,5 @@ pub struct _PrepareUploadResponseDto {
     pub session_id: String,
     pub files: HashMap<String, String>,
     pub neusend_receipt: Option<u32>,
+    pub neusend_resume: Option<u32>,
 }

@@ -35,6 +35,16 @@ pub(crate) struct UploadSessionV2 {
 
     /// The accepted files, mapped by file ID.
     pub(crate) files: HashMap<String, SessionFileV2>,
+
+    /// Kutuma: set if unfinished files of this session are kept for resuming.
+    pub(crate) resume: Option<SessionResume>,
+}
+
+pub(crate) struct SessionResume {
+    pub(crate) transfer_id: String,
+    pub(crate) peer_id: String,
+    /// Stops uploads of this session, e.g. when a resume replaces it.
+    pub(crate) cancel: CancellationToken,
 }
 
 impl UploadSessionV2 {
@@ -58,12 +68,20 @@ pub(crate) struct SessionFileV2 {
     /// Limits how often a checksum mismatch resets the file to
     /// [FileStatusV2::Pending] for a retry.
     pub(crate) attempts: u8,
+
+    /// Kutuma: where the body of the next upload starts.
+    pub(crate) offset: u64,
+
+    /// Kutuma: a complete partial waiting for the sender's hash.
+    pub(crate) uploaded: Option<super::save::UploadedPart>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(crate) enum FileStatusV2 {
     Pending,
     InProgress,
+    /// Kutuma: all bytes arrived, not yet checked against the source.
+    Uploaded,
     Finished,
     Failed,
 }

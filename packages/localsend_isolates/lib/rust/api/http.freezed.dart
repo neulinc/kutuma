@@ -594,6 +594,381 @@ as String,
 }
 
 /// @nodoc
+mixin _$RsResumableUploadEvent {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsResumableUploadEvent);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'RsResumableUploadEvent()';
+}
+
+
+}
+
+/// @nodoc
+class $RsResumableUploadEventCopyWith<$Res>  {
+$RsResumableUploadEventCopyWith(RsResumableUploadEvent _, $Res Function(RsResumableUploadEvent) __);
+}
+
+
+/// Adds pattern-matching-related methods to [RsResumableUploadEvent].
+extension RsResumableUploadEventPatterns on RsResumableUploadEvent {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RsResumableUploadEvent_Progress value)?  progress,TResult Function( RsResumableUploadEvent_Sent value)?  sent,TResult Function( RsResumableUploadEvent_Failed value)?  failed,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case RsResumableUploadEvent_Progress() when progress != null:
+return progress(_that);case RsResumableUploadEvent_Sent() when sent != null:
+return sent(_that);case RsResumableUploadEvent_Failed() when failed != null:
+return failed(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RsResumableUploadEvent_Progress value)  progress,required TResult Function( RsResumableUploadEvent_Sent value)  sent,required TResult Function( RsResumableUploadEvent_Failed value)  failed,}){
+final _that = this;
+switch (_that) {
+case RsResumableUploadEvent_Progress():
+return progress(_that);case RsResumableUploadEvent_Sent():
+return sent(_that);case RsResumableUploadEvent_Failed():
+return failed(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RsResumableUploadEvent_Progress value)?  progress,TResult? Function( RsResumableUploadEvent_Sent value)?  sent,TResult? Function( RsResumableUploadEvent_Failed value)?  failed,}){
+final _that = this;
+switch (_that) {
+case RsResumableUploadEvent_Progress() when progress != null:
+return progress(_that);case RsResumableUploadEvent_Sent() when sent != null:
+return sent(_that);case RsResumableUploadEvent_Failed() when failed != null:
+return failed(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( double progress)?  progress,TResult Function( String sha256,  String? restarted)?  sent,TResult Function( RsHttpClientError error)?  failed,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case RsResumableUploadEvent_Progress() when progress != null:
+return progress(_that.progress);case RsResumableUploadEvent_Sent() when sent != null:
+return sent(_that.sha256,_that.restarted);case RsResumableUploadEvent_Failed() when failed != null:
+return failed(_that.error);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( double progress)  progress,required TResult Function( String sha256,  String? restarted)  sent,required TResult Function( RsHttpClientError error)  failed,}) {final _that = this;
+switch (_that) {
+case RsResumableUploadEvent_Progress():
+return progress(_that.progress);case RsResumableUploadEvent_Sent():
+return sent(_that.sha256,_that.restarted);case RsResumableUploadEvent_Failed():
+return failed(_that.error);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( double progress)?  progress,TResult? Function( String sha256,  String? restarted)?  sent,TResult? Function( RsHttpClientError error)?  failed,}) {final _that = this;
+switch (_that) {
+case RsResumableUploadEvent_Progress() when progress != null:
+return progress(_that.progress);case RsResumableUploadEvent_Sent() when sent != null:
+return sent(_that.sha256,_that.restarted);case RsResumableUploadEvent_Failed() when failed != null:
+return failed(_that.error);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class RsResumableUploadEvent_Progress extends RsResumableUploadEvent {
+  const RsResumableUploadEvent_Progress({required this.progress}): super._();
+  
+
+ final  double progress;
+
+/// Create a copy of RsResumableUploadEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RsResumableUploadEvent_ProgressCopyWith<RsResumableUploadEvent_Progress> get copyWith => _$RsResumableUploadEvent_ProgressCopyWithImpl<RsResumableUploadEvent_Progress>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsResumableUploadEvent_Progress&&(identical(other.progress, progress) || other.progress == progress));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,progress);
+
+@override
+String toString() {
+  return 'RsResumableUploadEvent.progress(progress: $progress)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RsResumableUploadEvent_ProgressCopyWith<$Res> implements $RsResumableUploadEventCopyWith<$Res> {
+  factory $RsResumableUploadEvent_ProgressCopyWith(RsResumableUploadEvent_Progress value, $Res Function(RsResumableUploadEvent_Progress) _then) = _$RsResumableUploadEvent_ProgressCopyWithImpl;
+@useResult
+$Res call({
+ double progress
+});
+
+
+
+
+}
+/// @nodoc
+class _$RsResumableUploadEvent_ProgressCopyWithImpl<$Res>
+    implements $RsResumableUploadEvent_ProgressCopyWith<$Res> {
+  _$RsResumableUploadEvent_ProgressCopyWithImpl(this._self, this._then);
+
+  final RsResumableUploadEvent_Progress _self;
+  final $Res Function(RsResumableUploadEvent_Progress) _then;
+
+/// Create a copy of RsResumableUploadEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? progress = null,}) {
+  return _then(RsResumableUploadEvent_Progress(
+progress: null == progress ? _self.progress : progress // ignore: cast_nullable_to_non_nullable
+as double,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RsResumableUploadEvent_Sent extends RsResumableUploadEvent {
+  const RsResumableUploadEvent_Sent({required this.sha256, this.restarted}): super._();
+  
+
+ final  String sha256;
+ final  String? restarted;
+
+/// Create a copy of RsResumableUploadEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RsResumableUploadEvent_SentCopyWith<RsResumableUploadEvent_Sent> get copyWith => _$RsResumableUploadEvent_SentCopyWithImpl<RsResumableUploadEvent_Sent>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsResumableUploadEvent_Sent&&(identical(other.sha256, sha256) || other.sha256 == sha256)&&(identical(other.restarted, restarted) || other.restarted == restarted));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,sha256,restarted);
+
+@override
+String toString() {
+  return 'RsResumableUploadEvent.sent(sha256: $sha256, restarted: $restarted)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RsResumableUploadEvent_SentCopyWith<$Res> implements $RsResumableUploadEventCopyWith<$Res> {
+  factory $RsResumableUploadEvent_SentCopyWith(RsResumableUploadEvent_Sent value, $Res Function(RsResumableUploadEvent_Sent) _then) = _$RsResumableUploadEvent_SentCopyWithImpl;
+@useResult
+$Res call({
+ String sha256, String? restarted
+});
+
+
+
+
+}
+/// @nodoc
+class _$RsResumableUploadEvent_SentCopyWithImpl<$Res>
+    implements $RsResumableUploadEvent_SentCopyWith<$Res> {
+  _$RsResumableUploadEvent_SentCopyWithImpl(this._self, this._then);
+
+  final RsResumableUploadEvent_Sent _self;
+  final $Res Function(RsResumableUploadEvent_Sent) _then;
+
+/// Create a copy of RsResumableUploadEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? sha256 = null,Object? restarted = freezed,}) {
+  return _then(RsResumableUploadEvent_Sent(
+sha256: null == sha256 ? _self.sha256 : sha256 // ignore: cast_nullable_to_non_nullable
+as String,restarted: freezed == restarted ? _self.restarted : restarted // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RsResumableUploadEvent_Failed extends RsResumableUploadEvent {
+  const RsResumableUploadEvent_Failed({required this.error}): super._();
+  
+
+ final  RsHttpClientError error;
+
+/// Create a copy of RsResumableUploadEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RsResumableUploadEvent_FailedCopyWith<RsResumableUploadEvent_Failed> get copyWith => _$RsResumableUploadEvent_FailedCopyWithImpl<RsResumableUploadEvent_Failed>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsResumableUploadEvent_Failed&&(identical(other.error, error) || other.error == error));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,error);
+
+@override
+String toString() {
+  return 'RsResumableUploadEvent.failed(error: $error)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RsResumableUploadEvent_FailedCopyWith<$Res> implements $RsResumableUploadEventCopyWith<$Res> {
+  factory $RsResumableUploadEvent_FailedCopyWith(RsResumableUploadEvent_Failed value, $Res Function(RsResumableUploadEvent_Failed) _then) = _$RsResumableUploadEvent_FailedCopyWithImpl;
+@useResult
+$Res call({
+ RsHttpClientError error
+});
+
+
+$RsHttpClientErrorCopyWith<$Res> get error;
+
+}
+/// @nodoc
+class _$RsResumableUploadEvent_FailedCopyWithImpl<$Res>
+    implements $RsResumableUploadEvent_FailedCopyWith<$Res> {
+  _$RsResumableUploadEvent_FailedCopyWithImpl(this._self, this._then);
+
+  final RsResumableUploadEvent_Failed _self;
+  final $Res Function(RsResumableUploadEvent_Failed) _then;
+
+/// Create a copy of RsResumableUploadEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? error = null,}) {
+  return _then(RsResumableUploadEvent_Failed(
+error: null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as RsHttpClientError,
+  ));
+}
+
+/// Create a copy of RsResumableUploadEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RsHttpClientErrorCopyWith<$Res> get error {
+  
+  return $RsHttpClientErrorCopyWith<$Res>(_self.error, (value) {
+    return _then(_self.copyWith(error: value));
+  });
+}
+}
+
+/// @nodoc
 mixin _$RsUploadEvent {
 
 

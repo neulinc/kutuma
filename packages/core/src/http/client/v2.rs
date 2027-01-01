@@ -3,6 +3,7 @@ use crate::http::client::url::{ApiVersion, TargetUrl};
 use crate::http::dto_v2::{
     InfoResponseDtoV2, PrepareDownloadResponseDtoV2, PrepareUploadRequestDtoV2,
     PrepareUploadResponseDtoV2, PrepareUploadResultV2, RegisterDtoV2, RegisterResponseDtoV2,
+    ResumeRequestDto, ResumeResponseDto,
 };
 use crate::model::discovery::ProtocolType;
 use futures_util::StreamExt;
@@ -332,6 +333,136 @@ impl LsHttpClientV2 {
         tokio::time::timeout(std::time::Duration::from_secs(90), request)
             .await
             .map_err(|_| anyhow::anyhow!("The receipt request timed out"))?
+    }
+
+    /// Kutuma: `upload` of a body that starts at `offset`.
+    ///
+    /// POST /api/localsend/v2/upload?sessionId=...&fileId=...&token=...&offset=...
+    pub async fn upload_at(
+        &self,
+        protocol: ProtocolType,
+        ip: &str,
+        port: u16,
+        session_id: &str,
+        file_id: &str,
+        token: &str,
+        offset: u64,
+        body: reqwest::Body,
+        cancel: CancellationToken,
+    ) -> Result<(), ClientError> {
+        let offset = offset.to_string();
+        let url = TargetUrl {
+            version: ApiVersion::V2,
+            protocol: protocol.as_str(),
+            host: ip.to_string(),
+            port,
+            path: "/upload",
+            params: &[
+                ("sessionId", session_id),
+                ("fileId", file_id),
+                ("token", token),
+                ("offset", &offset),
+            ],
+        }
+        .to_string();
+
+        let request = async {
+            let res = self.client.post(&url).body(body).send().await?;
+            if res.status() != StatusCode::OK {
+                return res.into_error().await;
+            }
+            Ok(())
+        };
+        tokio::select! {
+            biased;
+            _ = cancel.cancelled() => Err(ClientError::Cancelled),
+            result = request => result,
+        }
+    }
+
+    /// Kutuma: has the receiver check an uploaded file against the hash of the source and give it its name.
+    ///
+    /// POST /api/neusend/v1/finish?sessionId=...&fileId=...&token=...&sha256=...
+    pub async fn finish(
+        &self,
+        protocol: ProtocolType,
+        ip: &str,
+        port: u16,
+        session_id: &str,
+        file_id: &str,
+        token: &str,
+        sha256: &str,
+        cancel: CancellationToken,
+    ) -> Result<(), ClientError> {
+        let url = TargetUrl {
+            version: ApiVersion::Kutuma,
+            protocol: protocol.as_str(),
+            host: ip.to_string(),
+            port,
+            path: "/finish",
+            params: &[
+                ("sessionId", session_id),
+                ("fileId", file_id),
+                ("token", token),
+                ("sha256", sha256),
+            ],
+        }
+        .to_string();
+
+        let request = async {
+            let res = self.client.post(&url).send().await?;
+            if res.status() != StatusCode::OK {
+                return res.into_error().await;
+            }
+            Ok(())
+        };
+        tokio::select! {
+            biased;
+            _ = cancel.cancelled() => Err(ClientError::Cancelled),
+            result = request => result,
+        }
+    }
+
+    /// Kutuma: asks the receiver to continue an unfinished transfer.
+    ///
+    /// POST /api/neusend/v1/resume
+    pub async fn resume(
+        &self,
+        protocol: ProtocolType,
+        ip: &str,
+        port: u16,
+        request: &ResumeRequestDto,
+        cancel: CancellationToken,
+    ) -> Result<ResumeResponseDto, ClientError> {
+        let url = TargetUrl {
+            version: ApiVersion::Kutuma,
+            protocol: protocol.as_str(),
+            host: ip.to_string(),
+            port,
+            path: "/resume",
+            params: &[],
+        }
+        .to_string();
+        let body = serde_json::to_vec(request)?;
+
+        let response = async {
+            let res = self
+                .client
+                .post(&url)
+                .header("Content-Type", "application/json")
+                .body(body)
+                .send()
+                .await?;
+            if res.status() != StatusCode::OK {
+                return res.into_error().await;
+            }
+            Ok(res.json::<ResumeResponseDto>().await?)
+        };
+        tokio::select! {
+            biased;
+            _ = cancel.cancelled() => Err(ClientError::Cancelled),
+            result = response => result,
+        }
     }
 
     /// Cancels an ongoing file transfer session.

@@ -6,7 +6,7 @@ pub use localsend::http::server::TlsConfig;
 use localsend::http::server::common::save::FileUploadTarget;
 use localsend::http::server::internal::{InternalConfig, InternalEvent};
 pub use localsend::http::server::v2::SessionEndReasonV2;
-use localsend::http::server::v2::{PrepareUploadDecisionV2, ServerEventV2};
+use localsend::http::server::v2::{PrepareUploadDecisionV2, ResumeFileV2, ServerEventV2};
 use localsend::http::server::web::{
     WebConfig, WebDownloadConfig, WebDownloadEvent, WebMode as CoreWebMode,
 };
@@ -49,6 +49,20 @@ pub enum RsServerEvent {
         /// browser on the receive-via-link page): the sender is anonymous.
         sender_fingerprint: Option<String>,
         files: HashMap<String, FileDto>,
+        /// Kutuma: if accepted, save the files with [RsHttpServer::respond_file_upload_resumable].
+        resumable: bool,
+    },
+
+    /// Kutuma: the sender of an unfinished transfer continues it. Its certificate was checked, so answer with
+    /// [RsHttpServer::respond_prepare_upload] without asking, accepting the unfinished files.
+    Resume {
+        session_id: String,
+        ip: String,
+        /// The session ID of the first session of the transfer.
+        transfer_id: String,
+        peer_id: String,
+        peer_alias: String,
+        files: Vec<RsResumeFile>,
     },
 
     /// An accepted file is being uploaded via `POST /api/localsend/v2/upload`.
@@ -117,6 +131,36 @@ pub enum RsServerEvent {
         /// Description of the failure.
         error: String,
     },
+}
+
+/// Kutuma: a file of a transfer being resumed.
+pub struct RsResumeFile {
+    pub file: FileDto,
+    /// Complete, saved at `path` with the hash `sha256`.
+    pub done: bool,
+    pub path: Option<String>,
+    pub sha256: Option<String>,
+    pub offset: u64,
+    pub restart_reason: Option<String>,
+}
+
+impl From<ResumeFileV2> for RsResumeFile {
+    fn from(file: ResumeFileV2) -> Self {
+        RsResumeFile {
+            file: file.dto,
+            done: file.done,
+            path: file.path.map(|p| p.to_string_lossy().into_owned()),
+            sha256: file.sha256,
+            offset: file.offset,
+            restart_reason: file.restart_reason,
+        }
+    }
+}
+
+#[derive(Clone)]
+pub enum RsResumableEvent {
+    Progress { progress: f64 },
+    Saved { path: String, sha256: String },
 }
 
 pub struct RsHttpServer {
@@ -222,6 +266,7 @@ pub async fn start_server(
     verify_checksums: bool,
     web: WebParams,
     show_token: Option<String>,
+    resume_dir: Option<String>,
 ) -> anyhow::Result<RsHttpServer> {
     // Stop a server left over from before a hot restart (its Dart owner died
     // without calling stop)
@@ -277,6 +322,7 @@ pub async fn start_server(
         internal_config,
         Some(ServerConfigV2 {
             receipts: true,
+            resume_dir: resume_dir.map(Into::into),
             pin,
             verify_checksums,
             event_tx,
@@ -387,6 +433,7 @@ impl RsHttpServer {
                 sender_fingerprint,
                 files,
                 decision_tx,
+                resumable,
             } => {
                 *self.pending_decision.lock().await = Some((session_id.clone(), decision_tx));
                 sink.add(RsServerEvent::PrepareUpload {
@@ -395,6 +442,27 @@ impl RsHttpServer {
                     info,
                     sender_fingerprint,
                     files,
+                    resumable,
+                })
+                .is_ok()
+            }
+            ServerEventV2::Resume {
+                session_id,
+                ip,
+                transfer_id,
+                peer_id,
+                peer_alias,
+                files,
+                decision_tx,
+            } => {
+                *self.pending_decision.lock().await = Some((session_id.clone(), decision_tx));
+                sink.add(RsServerEvent::Resume {
+                    session_id,
+                    ip: ip.to_string(),
+                    transfer_id,
+                    peer_id,
+                    peer_alias,
+                    files: files.into_iter().map(RsResumeFile::from).collect(),
                 })
                 .is_ok()
             }
@@ -605,6 +673,75 @@ impl RsHttpServer {
 
             match result_rx.await {
                 Ok(Ok(())) => Ok(()),
+                Ok(Err(err)) => Err(anyhow::anyhow!(err)),
+                Err(_) => Err(anyhow::anyhow!("Upload request aborted")),
+            }
+        }
+        .await;
+
+        if let Err(err) = result {
+            let _ = sink.add_error(err);
+        }
+    }
+
+    /// Kutuma: like [Self::respond_file_upload] for a file of a resumable session. The last event is
+    /// [RsResumableEvent::Saved], once the sender's hash was checked and the file got its real name.
+    pub async fn respond_file_upload_resumable(
+        &self,
+        sink: StreamSink<RsResumableEvent>,
+        session_id: String,
+        file_id: String,
+        path: String,
+        file_size: u64,
+    ) {
+        let result = async {
+            let Some(target_tx) = self
+                .pending_uploads
+                .lock()
+                .await
+                .remove(&(session_id, file_id))
+            else {
+                return Err(anyhow::anyhow!("No pending file upload for this file"));
+            };
+
+            let (progress_tx, mut progress_rx) = mpsc::channel::<u64>(16);
+            let progress_sink = sink.clone();
+            let progress = tokio::spawn(async move {
+                let mut last_emit = None::<std::time::Instant>;
+                while let Some(written) = progress_rx.recv().await {
+                    let now = std::time::Instant::now();
+                    let soon = last_emit.is_some_and(|last| {
+                        now.duration_since(last) < std::time::Duration::from_millis(20)
+                    });
+                    if soon && written < file_size {
+                        continue;
+                    }
+                    last_emit = Some(now);
+                    let _ = progress_sink.add(RsResumableEvent::Progress {
+                        progress: (written as f64 / file_size.max(1) as f64).min(1.0),
+                    });
+                }
+            });
+
+            let (result_tx, result_rx) = oneshot::channel();
+            target_tx
+                .send(FileUploadTarget::Resumable {
+                    path: path.into(),
+                    result_tx,
+                    progress_tx: Some(progress_tx),
+                })
+                .map_err(|_| anyhow::anyhow!("Upload request already ended"))?;
+
+            let result = result_rx.await;
+            let _ = progress.await;
+            match result {
+                Ok(Ok((path, sha256))) => {
+                    let _ = sink.add(RsResumableEvent::Saved {
+                        path: path.to_string_lossy().into_owned(),
+                        sha256,
+                    });
+                    Ok(())
+                }
                 Ok(Err(err)) => Err(anyhow::anyhow!(err)),
                 Err(_) => Err(anyhow::anyhow!("Upload request aborted")),
             }

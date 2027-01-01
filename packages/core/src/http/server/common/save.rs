@@ -54,6 +54,15 @@ pub enum FileUploadTarget {
         progress_tx: Option<mpsc::Sender<u64>>,
     },
 
+    /// Kutuma: like [FileUploadTarget::Path], for a file of a resumable session. The server writes a partial file and
+    /// answers `result_tx` once the whole file was checked and got its real name, with that name and its SHA-256.
+    Resumable {
+        /// The name the complete file should get. A numbered one is used if it is taken then.
+        path: PathBuf,
+        result_tx: oneshot::Sender<ResumableResult>,
+        progress_tx: Option<mpsc::Sender<u64>>,
+    },
+
     /// The server writes the file to this raw file descriptor (Android only)
     /// and reports the result on `result_tx`.
     ///
@@ -75,6 +84,84 @@ pub enum FileUploadTarget {
     },
 }
 
+/// Where a checked file was saved and its SHA-256, or why it failed.
+pub type ResumableResult = Result<(PathBuf, String), String>;
+
+/// Kutuma: all bytes of a partial file arrived.
+pub(crate) struct UploadedPart {
+    pub(crate) result_tx: oneshot::Sender<ResumableResult>,
+}
+
+/// How much is written between two checkpoints.
+const CHECKPOINT: u64 = 8 * 1024 * 1024;
+
+/// Kutuma: appends the body to `part`, which holds `offset` bytes already. `checkpoint` is called with the length and
+/// hash of what is flushed to disk, regularly and when the upload ends, completely or not.
+pub(crate) async fn save_req_to_part(
+    req: Request<Incoming>,
+    part: &std::path::Path,
+    offset: u64,
+    size: u64,
+    progress_tx: Option<mpsc::Sender<u64>>,
+    mut checkpoint: impl FnMut(u64, String) + Send,
+) -> Result<(), String> {
+    use sha2::Digest;
+    use tokio::io::{AsyncSeekExt, AsyncWriteExt};
+
+    let path = part.to_path_buf();
+    let mut hasher = tokio::task::spawn_blocking(move || super::resume::hash_prefix(&path, offset))
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|e| format!("Failed to read the partial file: {e}"))?;
+    let io_error = |e: std::io::Error| format!("Failed to write file: {e}");
+    let mut file = tokio::fs::OpenOptions::new()
+        .write(true)
+        .open(part)
+        .await
+        .map_err(io_error)?;
+    file.set_len(offset).await.map_err(io_error)?;
+    file.seek(std::io::SeekFrom::Start(offset)).await.map_err(io_error)?;
+
+    let mut file = tokio::io::BufWriter::with_capacity(WRITE_BUFFER_SIZE, file);
+    let mut written = offset;
+    let mut saved = offset;
+    let mut body = req.into_body();
+    let result = loop {
+        let data = match body.frame().await {
+            None => break Ok(()),
+            Some(Err(e)) => break Err(format!("Upload aborted: {e}")),
+            Some(Ok(frame)) => match frame.into_data() {
+                Ok(data) => data,
+                Err(_) => continue,
+            },
+        };
+        if written + data.len() as u64 > size {
+            break Err(format!("Expected {size} bytes, received more"));
+        }
+        file.write_all(&data).await.map_err(io_error)?;
+        hasher.update(&data);
+        written += data.len() as u64;
+        if let Some(progress_tx) = &progress_tx {
+            let _ = progress_tx.try_send(written);
+        }
+        if written - saved >= CHECKPOINT {
+            file.flush().await.map_err(io_error)?;
+            file.get_ref().sync_data().await.map_err(io_error)?;
+            saved = written;
+            checkpoint(saved, super::resume::hex_of(&hasher));
+        }
+    };
+
+    file.flush().await.map_err(io_error)?;
+    file.get_ref().sync_data().await.map_err(io_error)?;
+    checkpoint(written, super::resume::hex_of(&hasher));
+    result?;
+    match written == size {
+        true => Ok(()),
+        false => Err(format!("Expected {size} bytes, received {written}")),
+    }
+}
+
 /// The sender-provided timestamps of an uploaded file, applied to the written
 /// file for [FileUploadTarget::Path] and [FileUploadTarget::Fd].
 #[derive(Debug, Clone, Copy, Default)]
@@ -84,6 +171,37 @@ pub(crate) struct FileTimestamps {
 }
 
 impl FileTimestamps {
+    pub(crate) fn of(file: &crate::model::transfer::FileDto) -> Self {
+        match &file.metadata {
+            Some(metadata) => FileTimestamps {
+                modified: metadata.modified_time(),
+                accessed: metadata.accessed_time(),
+            },
+            None => FileTimestamps::default(),
+        }
+    }
+
+    /// Best-effort, like for a file written in one go.
+    pub(crate) fn apply(&self, path: &std::path::Path) {
+        if self.is_empty() {
+            return;
+        }
+        let mut times = std::fs::FileTimes::new();
+        if let Some(modified) = self.modified {
+            times = times.set_modified(modified);
+        }
+        if let Some(accessed) = self.accessed {
+            times = times.set_accessed(accessed);
+        }
+        let result = std::fs::OpenOptions::new()
+            .write(true)
+            .open(path)
+            .and_then(|file| file.set_times(times));
+        if let Err(e) = result {
+            tracing::warn!("Could not set file timestamps: {e}");
+        }
+    }
+
     fn is_empty(&self) -> bool {
         self.modified.is_none() && self.accessed.is_none()
     }
@@ -117,6 +235,10 @@ pub(crate) async fn save_req_to_target(
     // result channel is answered by this function once the complete outcome
     // (including the checksum verification) is known.
     let (binary_tx, result_rx, app_result_tx) = match target {
+        FileUploadTarget::Resumable { result_tx, .. } => {
+            let _ = result_tx.send(Err("Not a resumable upload".to_string()));
+            return SaveResult::Failed;
+        }
         FileUploadTarget::Stream {
             binary_tx,
             result_rx,

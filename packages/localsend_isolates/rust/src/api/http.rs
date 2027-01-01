@@ -7,6 +7,8 @@ pub use localsend::http::dto::{
     PrepareUploadRequestDto, PrepareUploadResponseDto, PrepareUploadResult, RegisterDto,
     RegisterResponseDto,
 };
+use localsend::http::client::ResumableUpload;
+use localsend::http::dto_v2::{ResumeRequestDto, ResumeRequestFileDto};
 use localsend::model::discovery::ProtocolType;
 use localsend::util::error::ErrorChain;
 
@@ -69,21 +71,24 @@ impl RsHttpClient {
         payload: PrepareUploadRequestDto,
         public_key: Option<String>,
         pin: Option<String>,
+        resume: bool,
         cancel_token: &RsCancellationToken,
     ) -> Result<PrepareUploadResult, RsHttpClientError> {
-        let response = self
-            .inner
-            .prepare_upload(
-                protocol,
-                ip,
-                port,
-                public_key,
-                payload,
-                pin.as_deref(),
-                cancel_token.inner.clone(),
-            )
-            .await
-            .map_err(RsHttpClientError::from)?;
+        let cancel = cancel_token.inner.clone();
+        let pin = pin.as_deref();
+        let response = match resume {
+            true => {
+                self.inner
+                    .prepare_upload_resumable(protocol, ip, port, public_key, payload, pin, cancel)
+                    .await
+            }
+            false => {
+                self.inner
+                    .prepare_upload(protocol, ip, port, public_key, payload, pin, cancel)
+                    .await
+            }
+        }
+        .map_err(RsHttpClientError::from)?;
 
         Ok(response)
     }
@@ -160,6 +165,111 @@ impl RsHttpClient {
         });
     }
 
+    /// Kutuma: asks the receiver to continue an unfinished transfer.
+    pub async fn resume_transfer(
+        &self,
+        protocol: ProtocolType,
+        ip: &str,
+        port: u16,
+        transfer_id: String,
+        files: Vec<RsResumeSource>,
+        cancel_token: &RsCancellationToken,
+    ) -> Result<RsResumeAnswer, RsHttpClientError> {
+        let request = ResumeRequestDto {
+            transfer_id,
+            files: files
+                .into_iter()
+                .map(|f| ResumeRequestFileDto {
+                    id: f.id,
+                    size: f.size,
+                })
+                .collect(),
+        };
+        let response = self
+            .inner
+            .resume(protocol, ip, port, &request, cancel_token.inner.clone())
+            .await
+            .map_err(RsHttpClientError::from)?;
+        Ok(RsResumeAnswer {
+            session_id: response.session_id,
+            receipts: response.neusend_receipt == Some(1),
+            files: response
+                .files
+                .into_iter()
+                .map(|(id, state)| RsResumeState {
+                    id,
+                    done: state.done,
+                    token: state.token,
+                    offset: state.offset,
+                    prefix_sha256: state.prefix_sha256,
+                    restart_reason: state.restart_reason,
+                })
+                .collect(),
+        })
+    }
+
+    /// Kutuma: sends a file of a resumable session and has the receiver check it. Failures are emitted on [sink].
+    pub async fn upload_resumable(
+        &self,
+        sink: StreamSink<RsResumableUploadEvent>,
+        protocol: ProtocolType,
+        ip: &str,
+        port: u16,
+        session_id: &str,
+        file_id: &str,
+        token: &str,
+        path: String,
+        offset: u64,
+        prefix_sha256: Option<String>,
+        source_changed: bool,
+        content_length: u64,
+        cancel_token: &RsCancellationToken,
+    ) {
+        let progress_sink = sink.clone();
+        let last_emit = std::sync::Mutex::new(None::<std::time::Instant>);
+        let progress = move |sent: u64| {
+            let now = std::time::Instant::now();
+            let mut last_emit = last_emit.lock().expect("not poisoned");
+            let soon = last_emit
+                .is_some_and(|last| now.duration_since(last) < std::time::Duration::from_millis(20));
+            if soon && sent < content_length {
+                return;
+            }
+            *last_emit = Some(now);
+            let _ = progress_sink.add(RsResumableUploadEvent::Progress {
+                progress: (sent as f64 / content_length.max(1) as f64).min(1.0),
+            });
+        };
+        let result = self
+            .inner
+            .upload_resumable(
+                protocol,
+                ip,
+                port,
+                session_id,
+                ResumableUpload {
+                    file_id,
+                    token,
+                    path: std::path::Path::new(&path),
+                    offset,
+                    prefix_sha256: prefix_sha256.as_deref(),
+                    source_changed,
+                },
+                progress,
+                cancel_token.inner.clone(),
+            )
+            .await;
+        let _ = sink.add(match result {
+            Ok(sent) => RsResumableUploadEvent::Sent {
+                sha256: sent.sha256,
+                restarted: sent.restarted.map(str::to_string),
+            },
+            Err(error) => RsResumableUploadEvent::Failed {
+                error: error.into(),
+            },
+        });
+    }
+
     /// Kutuma: sends this device's signed receipt statement and returns the
     /// receiver's. The answer is unchecked, see `accept_receipt`.
     pub async fn post_receipt(
@@ -219,6 +329,34 @@ fn resolve_file_content(
             "Exactly one upload content source must be provided".into(),
         )),
     }
+}
+
+/// Kutuma: a source file of a transfer to resume.
+pub struct RsResumeSource {
+    pub id: String,
+    pub size: u64,
+}
+
+pub struct RsResumeAnswer {
+    pub session_id: String,
+    pub receipts: bool,
+    pub files: Vec<RsResumeState>,
+}
+
+pub struct RsResumeState {
+    pub id: String,
+    pub done: bool,
+    pub token: Option<String>,
+    pub offset: u64,
+    pub prefix_sha256: Option<String>,
+    pub restart_reason: Option<String>,
+}
+
+#[derive(Clone)]
+pub enum RsResumableUploadEvent {
+    Progress { progress: f64 },
+    Sent { sha256: String, restarted: Option<String> },
+    Failed { error: RsHttpClientError },
 }
 
 /// An event emitted while a file is being uploaded by [RsHttpClient::upload].
@@ -346,6 +484,7 @@ mod tests {
                 payload,
                 None,
                 Some("test-pin-112233".into()),
+                false,
                 &crate::api::cancel::create_cancellation_token(),
             ),
         )

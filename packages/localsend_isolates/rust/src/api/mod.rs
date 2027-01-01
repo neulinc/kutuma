@@ -7,6 +7,7 @@ pub mod logging;
 pub mod metadata;
 pub mod model;
 pub mod receipt;
+pub mod resume;
 pub mod server;
 pub mod stream;
 pub mod update;

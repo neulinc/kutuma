@@ -88,15 +88,17 @@ class PrepareUploadResponseDto {
   final String sessionId;
   final Map<String, String> files;
   final int? neusendReceipt;
+  final int? neusendResume;
 
   const PrepareUploadResponseDto({
     required this.sessionId,
     required this.files,
     this.neusendReceipt,
+    this.neusendResume,
   });
 
   @override
-  int get hashCode => sessionId.hashCode ^ files.hashCode ^ neusendReceipt.hashCode;
+  int get hashCode => sessionId.hashCode ^ files.hashCode ^ neusendReceipt.hashCode ^ neusendResume.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -105,7 +107,8 @@ class PrepareUploadResponseDto {
           runtimeType == other.runtimeType &&
           sessionId == other.sessionId &&
           files == other.files &&
-          neusendReceipt == other.neusendReceipt;
+          neusendReceipt == other.neusendReceipt &&
+          neusendResume == other.neusendResume;
 }
 
 enum ProtocolType {

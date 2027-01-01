@@ -12,6 +12,7 @@ part 'server.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `handle_server_event`, `handle_web_event`, `recv_opt`, `resolve_file_content`, `resolve_upload_target`, `stop`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `ServerInstance`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `from`
 
 /// Starts the HTTP server on the given port (IPv4 and IPv6).
 /// The server runs until [RsHttpServer::stop] is called.
@@ -38,6 +39,7 @@ Future<RsHttpServer> startServer({
   required bool verifyChecksums,
   required WebParams web,
   String? showToken,
+  String? resumeDir,
 }) => RustLib.instance.api.crateApiServerStartServer(
   port: port,
   tls: tls,
@@ -50,6 +52,7 @@ Future<RsHttpServer> startServer({
   verifyChecksums: verifyChecksums,
   web: web,
   showToken: showToken,
+  resumeDir: resumeDir,
 );
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<RsHttpServer>>
@@ -106,6 +109,15 @@ abstract class RsHttpServer implements RustOpaqueInterface {
   /// Timestamps provided in the sender's file metadata are applied to the
   /// written file by the server.
   Stream<double> respondFileUpload({required String sessionId, required String fileId, String? path, int? fileDescriptor, required BigInt fileSize});
+
+  /// Kutuma: like [Self::respond_file_upload] for a file of a resumable session. The last event is
+  /// [RsResumableEvent::Saved], once the sender's hash was checked and the file got its real name.
+  Stream<RsResumableEvent> respondFileUploadResumable({
+    required String sessionId,
+    required String fileId,
+    required String path,
+    required BigInt fileSize,
+  });
 
   /// Answers the pending [RsServerEvent::WebPrepareDownload] event.
   ///
@@ -175,6 +187,55 @@ class RegisterDtoV2 {
 }
 
 @freezed
+sealed class RsResumableEvent with _$RsResumableEvent {
+  const RsResumableEvent._();
+
+  const factory RsResumableEvent.progress({
+    required double progress,
+  }) = RsResumableEvent_Progress;
+  const factory RsResumableEvent.saved({
+    required String path,
+    required String sha256,
+  }) = RsResumableEvent_Saved;
+}
+
+/// Kutuma: a file of a transfer being resumed.
+class RsResumeFile {
+  final FileDto file;
+
+  /// Complete, saved at `path` with the hash `sha256`.
+  final bool done;
+  final String? path;
+  final String? sha256;
+  final BigInt offset;
+  final String? restartReason;
+
+  const RsResumeFile({
+    required this.file,
+    required this.done,
+    this.path,
+    this.sha256,
+    required this.offset,
+    this.restartReason,
+  });
+
+  @override
+  int get hashCode => file.hashCode ^ done.hashCode ^ path.hashCode ^ sha256.hashCode ^ offset.hashCode ^ restartReason.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RsResumeFile &&
+          runtimeType == other.runtimeType &&
+          file == other.file &&
+          done == other.done &&
+          path == other.path &&
+          sha256 == other.sha256 &&
+          offset == other.offset &&
+          restartReason == other.restartReason;
+}
+
+@freezed
 sealed class RsServerEvent with _$RsServerEvent {
   const RsServerEvent._();
 
@@ -203,7 +264,23 @@ sealed class RsServerEvent with _$RsServerEvent {
     /// browser on the receive-via-link page): the sender is anonymous.
     String? senderFingerprint,
     required Map<String, FileDto> files,
+
+    /// Kutuma: if accepted, save the files with [RsHttpServer::respond_file_upload_resumable].
+    required bool resumable,
   }) = RsServerEvent_PrepareUpload;
+
+  /// Kutuma: the sender of an unfinished transfer continues it. Its certificate was checked, so answer with
+  /// [RsHttpServer::respond_prepare_upload] without asking, accepting the unfinished files.
+  const factory RsServerEvent.resume({
+    required String sessionId,
+    required String ip,
+
+    /// The session ID of the first session of the transfer.
+    required String transferId,
+    required String peerId,
+    required String peerAlias,
+    required List<RsResumeFile> files,
+  }) = RsServerEvent_Resume;
 
   /// An accepted file is being uploaded via `POST /api/localsend/v2/upload`.
   const factory RsServerEvent.fileUpload({
