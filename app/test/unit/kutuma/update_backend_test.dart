@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localsend_app/kutuma/update/update_backend.dart';
+import 'package:localsend_app/kutuma/update/update_transport.dart';
 
 const _name = 'Kutuma-0.1.1-windows-x86-64-setup.exe';
 
@@ -14,6 +15,25 @@ List<int> _sign(String message) => [...sha256.convert(utf8.encode(message)).byte
 Future<void> _verifySignature(List<int> publicKey, String message, List<int> signature) async {
   if (signature.join(',') != _sign(message).join(',')) {
     throw StateError('bad signature');
+  }
+}
+
+class _DartTransport implements UpdateTransport {
+  @override
+  Future<(int, List<int>)> fetch(Uri url, {String? accept, required int maxBytes}) async {
+    final response = await (await HttpClient().getUrl(url)).close();
+    final body = await response.expand((chunk) => chunk).toList();
+    if (body.length > maxBytes) {
+      throw const HttpException('too large');
+    }
+    return (response.statusCode, body);
+  }
+
+  @override
+  Stream<int> download(Uri url, String path, {required int maxBytes}) async* {
+    final (_, body) = await fetch(url, maxBytes: maxBytes);
+    await File(path).writeAsBytes(body);
+    yield body.length;
   }
 }
 
@@ -30,6 +50,7 @@ void main() {
     downloadPrefix: '$base/download/',
     publicKey: const [],
     verifySignature: _verifySignature,
+    transport: _DartTransport(),
   );
 
   setUp(() async {

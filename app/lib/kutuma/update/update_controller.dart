@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:localsend_app/kutuma/update/transfer_running.dart';
 import 'package:localsend_app/kutuma/update/update_backend.dart';
+import 'package:localsend_app/kutuma/update/update_log.dart';
 import 'package:localsend_app/provider/network/send_provider.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:logging/logging.dart';
@@ -14,7 +15,14 @@ final _logger = Logger('Update');
 
 /// Kept outside of the widget, so that a download goes on when the window layout changes.
 final updateControllerProvider = Provider(
-  (ref) => UpdateController(GitHubUpdateBackend(), isBusy: () => isTransferRunning(ref.read(sendProvider), ref.read(serverProvider))),
+  (ref) {
+    final file = updateLogFile();
+    return UpdateController(
+      GitHubUpdateBackend(),
+      isBusy: () => isTransferRunning(ref.read(sendProvider), ref.read(serverProvider)),
+      log: file == null ? null : (message) => writeUpdateLog(file, '$message (${describeConnection()})'),
+    );
+  },
 );
 
 sealed class UpdateState {
@@ -77,7 +85,10 @@ class UpdateController extends ChangeNotifier {
   /// Whether a transfer is running, which installing would cut off.
   final bool Function() isBusy;
 
-  UpdateController(this.backend, {required this.isBusy, this.upToDateDuration = const Duration(seconds: 4)});
+  /// Keeps what happened, and why something failed, where it can be read later.
+  final void Function(String message)? log;
+
+  UpdateController(this.backend, {required this.isBusy, this.log, this.upToDateDuration = const Duration(seconds: 4)});
 
   UpdateState _state = const UpdateIdle();
   UpdateState get state => _state;
@@ -98,6 +109,7 @@ class UpdateController extends ChangeNotifier {
     _set(const UpdateChecking());
     try {
       final release = await backend.check(currentVersion);
+      log?.call('Checked from $currentVersion: ${release == null ? 'up to date' : '${release.version} is available'}');
       if (release != null) {
         _set(UpdateAvailable(release));
         return;
@@ -106,6 +118,7 @@ class UpdateController extends ChangeNotifier {
       _timer = Timer(upToDateDuration, () => _set(const UpdateIdle()));
     } catch (e, st) {
       _logger.warning('Update check failed', e, st);
+      log?.call('Update check from $currentVersion failed: $e');
       _set(const UpdateCheckFailed());
     }
   }
@@ -126,6 +139,7 @@ class UpdateController extends ChangeNotifier {
       _set(UpdateReady(release, installer));
     } catch (e, st) {
       _logger.warning('Update download failed', e, st);
+      log?.call('Download of ${release.version} failed: $e');
       _set(UpdateDownloadFailed(release));
     }
   }
@@ -141,9 +155,11 @@ class UpdateController extends ChangeNotifier {
       // Stays as it is; the line is disabled until the transfer is done.
     } on UpdateVerificationException catch (e, st) {
       _logger.warning('The installer changed after it was downloaded', e, st);
+      log?.call('Installer of ${release.version} no longer verifies: $e');
       _set(UpdateDownloadFailed(release));
     } catch (e, st) {
       _logger.warning('The installer could not be started', e, st);
+      log?.call('Installer of ${release.version} could not be started: $e');
       _set(UpdateInstallFailed(release, installer));
     } finally {
       _installing = false;
