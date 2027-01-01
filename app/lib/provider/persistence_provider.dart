@@ -36,7 +36,7 @@ final _logger = Logger('PersistenceService');
 
 String get _windowsFile {
   final appData = Platform.environment['APPDATA'];
-  return '$appData\\NeuSend\\settings.json';
+  return '$appData\\Kutuma\\settings.json';
 }
 
 // Version of the storage
@@ -285,7 +285,7 @@ class PersistenceService {
     await _prefs.setString(_themeKey, theme.name);
   }
 
-  /// NeuSend has one color scheme, so a color choice saved by an earlier version is ignored.
+  /// Kutuma has one color scheme, so a color choice saved by an earlier version is ignored.
   ColorMode getColorMode() => ColorMode.localsend;
 
   Future<void> setColorMode(ColorMode color) async {
@@ -296,7 +296,7 @@ class PersistenceService {
     final value = _prefs.getString(_customColorKey);
     final rgb = value == null ? null : int.tryParse(value, radix: 16);
     if (rgb == null) {
-      return NeuSendColors.light.mutedText;
+      return KutumaColors.light.mutedText;
     }
     return Color(0xff000000 | rgb);
   }

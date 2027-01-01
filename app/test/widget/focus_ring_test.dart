@@ -61,7 +61,7 @@ void main() {
 
   testWidgets('Non-TV devices keep the default focus look', (tester) async {
     await pumpButtons(tester, colorMode: ColorMode.localsend, isTv: false);
-    // NeuSend buttons have a 1px border of their own, but not the 2px focus ring.
+    // Kutuma buttons have a 1px border of their own, but not the 2px focus ring.
     expect(side(tester, 'elevated').width, isNot(2));
   });
 

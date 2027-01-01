@@ -40,7 +40,7 @@ class TranslationsKy extends Translations with BaseTranslations<AppLocale, Trans
 
   // Translations
   @override
-  String get appName => 'NeuSend';
+  String get appName => 'Kutuma';
   @override
   late final _Translations$general$ky general = _Translations$general$ky._(_root);
   @override
@@ -291,7 +291,7 @@ class _Translations$networkInterfacesPage$ky extends Translations$networkInterfa
   String get title => 'Тармак интерфейстери';
   @override
   String get info =>
-      'Демейки боюнча, NeuSend колдо бар бардык тармак интерфейстерин колдонот. Керексиз тармактарды бул жерден чыгарып салсаңыз болот. Өзгөртүүлөрдү колдонуу үчүн серверди кайра иштетүү керек.';
+      'Демейки боюнча, Kutuma колдо бар бардык тармак интерфейстерин колдонот. Керексиз тармактарды бул жерден чыгарып салсаңыз болот. Өзгөртүүлөрдү колдонуу үчүн серверди кайра иштетүү керек.';
   @override
   String get preview => 'Алдын ала көрүү';
   @override
@@ -418,7 +418,7 @@ class _Translations$receiveOptionsPage$ky extends Translations$receiveOptionsPag
   @override
   String get destination => _root.settingsTab.receive.destination;
   @override
-  String get appDirectory => '(NeuSend папкасы)';
+  String get appDirectory => '(Kutuma папкасы)';
   @override
   String get saveToGallery => _root.settingsTab.receive.saveToGallery;
   @override
@@ -497,7 +497,7 @@ class _Translations$webSharePage$ky extends Translations$webSharePage$en {
   @override
   String pinHint({required Object pin}) => 'PIN-код: "${pin}"';
   @override
-  String get encryptionHint => 'NeuSend өз алдынча кол коюлган сертификатты колдонот. Браузерде аны кабыл алышыңыз керек.';
+  String get encryptionHint => 'Kutuma өз алдынча кол коюлган сертификатты колдонот. Браузерде аны кабыл алышыңыз керек.';
   @override
   String pendingRequests({required Object n}) => 'Күтүлүп жаткан сурамдар: ${n}';
 }
@@ -521,10 +521,10 @@ class _Translations$aboutPage$ky extends Translations$aboutPage$en {
 
   // Translations
   @override
-  String get title => 'NeuSend жөнүндө';
+  String get title => 'Kutuma жөнүндө';
   @override
   List<String> get description => [
-    'NeuSend — бул интернетке туташпастан, жергиликтүү тармак аркылуу жакын жердеги түзмөктөр менен файлдарды жана билдирүүлөрдү коопсуз бөлүшүүгө мүмкүндүк берген акысыз, ачык булактуу тиркеме.',
+    'Kutuma — бул интернетке туташпастан, жергиликтүү тармак аркылуу жакын жердеги түзмөктөр менен файлдарды жана билдирүүлөрдү коопсуз бөлүшүүгө мүмкүндүк берген акысыз, ачык булактуу тиркеме.',
     'Бул тиркеме Android, iOS, macOS, Windows жана Linux үчүн жеткиликтүү. Жүктөп алуунун бардык варианттарын расмий веб-сайттан таба аласыз.',
   ];
   @override
@@ -747,7 +747,7 @@ class _Translations$tray$ky extends Translations$tray$en {
   @override
   String get open => _root.general.open;
   @override
-  String get close => 'NeuSend\'ден чыгуу';
+  String get close => 'Kutuma\'ден чыгуу';
   @override
   String get closeWindows => 'Чыгуу';
 }
@@ -962,7 +962,7 @@ class _Translations$settingsTab$general$ky extends Translations$settingsTab$gene
   @override
   String get launchMinimized => 'Автоматтык ишке киргизүү: жашыруун баштоо';
   @override
-  String get showInContextMenu => 'NeuSend\'ди контексттик менюда көрсөтүү';
+  String get showInContextMenu => 'Kutuma\'ди контексттик менюда көрсөтүү';
   @override
   String get softwareRendering => 'Программалык рендеринг';
   @override
@@ -1454,7 +1454,7 @@ class _Translations$dialogs$localNetworkUnauthorized$ky extends Translations$dia
   @override
   String get title => _root.dialogs.noPermission.title;
   @override
-  String get description => 'NeuSend жергиликтүү тармакты сканерлөөгө уруксатсыз башка түзмөктөрдү таба албайт. Жөндөөлөрдөн бул уруксатты бериңиз.';
+  String get description => 'Kutuma жергиликтүү тармакты сканерлөөгө уруксатсыз башка түзмөктөрдү таба албайт. Жөндөөлөрдөн бул уруксатты бериңиз.';
   @override
   String get gotoSettings => 'Жөндөөлөр';
 }
@@ -1597,7 +1597,7 @@ class _Translations$dialogs$sendModeHelp$ky extends Translations$dialogs$sendMod
   @override
   String get multiple => 'Файлдарды бир нече кабыл алуучуга жөнөтөт. Өткөрүү аяктагандан кийин тандоо тазаланбайт.';
   @override
-  String get link => 'NeuSend орнотулбаган кабыл алуучулар шилтемени браузерде ачып, тандалган файлдарды жүктөй алышат.';
+  String get link => 'Kutuma орнотулбаган кабыл алуучулар шилтемени браузерде ачып, тандалган файлдарды жүктөй алышат.';
 }
 
 // Path: dialogs.zoom

@@ -2,7 +2,7 @@
 // Collects the license files of the Rust crates compiled into the app.
 // The license screen of the app only knows the Dart and Flutter packages.
 //
-//   fvm dart support/scripts/neusend_rust_licenses.dart <output file>
+//   fvm dart support/scripts/kutuma_rust_licenses.dart <output file>
 import 'dart:convert';
 import 'dart:io';
 
@@ -43,7 +43,7 @@ void main(List<String> args) {
   // The crates of this repository are covered by LICENSE.
   final crates = [for (final id in linked) packages[id]!].where((p) => p['source'] != null).toList()
     ..sort((a, b) => (a['name'] as String).compareTo(b['name'] as String));
-  final out = StringBuffer('Licenses of the Rust libraries included in NeuSend\n');
+  final out = StringBuffer('Licenses of the Rust libraries included in Kutuma\n');
   final withoutFile = <String>[];
   for (final crate in crates) {
     final directory = File(crate['manifest_path'] as String).parent;

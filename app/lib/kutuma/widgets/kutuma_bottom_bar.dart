@@ -7,12 +7,12 @@ import 'package:localsend_app/provider/version_provider.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
 /// Shows under which name this device is visible, and the app version.
-class NeuSendBottomBar extends StatelessWidget {
-  const NeuSendBottomBar();
+class KutumaBottomBar extends StatelessWidget {
+  const KutumaBottomBar();
 
   @override
   Widget build(BuildContext context) {
-    final colors = NeuSendColors.of(Theme.of(context).brightness);
+    final colors = KutumaColors.of(Theme.of(context).brightness);
     final alias = context.watch(settingsProvider.select((s) => s.alias));
     final serverState = context.watch(serverProvider);
     final version = context.watch(versionProvider).maybeWhen(data: (v) => 'v${v.version}', orElse: () => '');
@@ -37,7 +37,7 @@ class NeuSendBottomBar extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  serverState == null ? t.general.offline : t.neusend.visibleAs(name: serverState.alias.isEmpty ? alias : serverState.alias),
+                  serverState == null ? t.general.offline : t.kutuma.visibleAs(name: serverState.alias.isEmpty ? alias : serverState.alias),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: style,

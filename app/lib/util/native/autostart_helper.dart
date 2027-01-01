@@ -112,7 +112,7 @@ Future<bool> isAutoStartHidden() async {
   }
 }
 
-const _windowsRegistryKeyValue = 'NeuSend';
+const _windowsRegistryKeyValue = 'Kutuma';
 
 RegistryKey _getWindowsRegistryKey() {
   return Registry.openPath(

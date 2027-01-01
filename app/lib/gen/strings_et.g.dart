@@ -40,7 +40,7 @@ class TranslationsEt extends Translations with BaseTranslations<AppLocale, Trans
 
   // Translations
   @override
-  String get appName => 'NeuSend';
+  String get appName => 'Kutuma';
   @override
   late final _Translations$general$et general = _Translations$general$et._(_root);
   @override
@@ -289,7 +289,7 @@ class _Translations$networkInterfacesPage$et extends Translations$networkInterfa
   String get title => 'Võrguliidesed';
   @override
   String get info =>
-      'Vaikimisi kasutab NeuSend kõiki võrguliideseid. Kui sul on vaja, siis saad mittesoovitud võrgud siinkohal välistada ning muudatuste jõustumine eeldab serverikomponendi uuesti käivitamist.';
+      'Vaikimisi kasutab Kutuma kõiki võrguliideseid. Kui sul on vaja, siis saad mittesoovitud võrgud siinkohal välistada ning muudatuste jõustumine eeldab serverikomponendi uuesti käivitamist.';
   @override
   String get preview => 'Eelvaade';
   @override
@@ -416,7 +416,7 @@ class _Translations$receiveOptionsPage$et extends Translations$receiveOptionsPag
   @override
   String get destination => _root.settingsTab.receive.destination;
   @override
-  String get appDirectory => '(NeuSendi kaust)';
+  String get appDirectory => '(Kutumai kaust)';
   @override
   String get saveToGallery => _root.settingsTab.receive.saveToGallery;
   @override
@@ -495,7 +495,7 @@ class _Translations$webSharePage$et extends Translations$webSharePage$en {
   @override
   String pinHint({required Object pin}) => 'PIN-kood on „${pin}“';
   @override
-  String get encryptionHint => 'NeuSend kasutab enda poolt allkirjastatud sertifikaate. Ühenduse toimimiseks palun nõustu nendega veebibrauseris.';
+  String get encryptionHint => 'Kutuma kasutab enda poolt allkirjastatud sertifikaate. Ühenduse toimimiseks palun nõustu nendega veebibrauseris.';
   @override
   String pendingRequests({required Object n}) => 'Ootel päringuid: ${n}';
 }
@@ -519,10 +519,10 @@ class _Translations$aboutPage$et extends Translations$aboutPage$en {
 
   // Translations
   @override
-  String get title => 'Rakenduse teave: NeuSend';
+  String get title => 'Rakenduse teave: Kutuma';
   @override
   List<String> get description => [
-    'NeuSend põhineb avatud lähtekoodil, on kõikide jaoks vaba ning tasuta kasutatav. Rakenduse eesmärgiks on võimaldada failide ja tekstide jagamist kohtvõrgus asuvate arvutite vahel nii, et välist internetiühendust pole vaja kasutada.',
+    'Kutuma põhineb avatud lähtekoodil, on kõikide jaoks vaba ning tasuta kasutatav. Rakenduse eesmärgiks on võimaldada failide ja tekstide jagamist kohtvõrgus asuvate arvutite vahel nii, et välist internetiühendust pole vaja kasutada.',
     'See rakendus on saadaval Androidi, iOSi, macOSi, Windowsi ja Linuxi jaoks. Kõik allalaaditavad paigaldusfailid leiad meie ametlikust veebisaidist.',
   ];
   @override
@@ -662,7 +662,7 @@ class _Translations$tray$et extends Translations$tray$en {
   @override
   String get open => _root.general.open;
   @override
-  String get close => 'Sulge NeuSend';
+  String get close => 'Sulge Kutuma';
   @override
   String get closeWindows => 'Välju';
 }
@@ -877,7 +877,7 @@ class _Translations$settingsTab$general$et extends Translations$settingsTab$gene
   @override
   String get launchMinimized => 'Automaatsel käivitamisel: käivita peidetuna';
   @override
-  String get showInContextMenu => 'Näita NeuSendi kontekstimenüüs';
+  String get showInContextMenu => 'Näita Kutumai kontekstimenüüs';
   @override
   String get softwareRendering => 'Tarkvaraline renderdamine';
   @override
@@ -1370,7 +1370,7 @@ class _Translations$dialogs$localNetworkUnauthorized$et extends Translations$dia
   String get title => _root.dialogs.noPermission.title;
   @override
   String get description =>
-      'Ilma kohtvõrgu skaneerimise õiguseta ei suuda NeuSend leida teisi seadmeid. Palun luba süsteemi seadistustest vajalikud õigused.';
+      'Ilma kohtvõrgu skaneerimise õiguseta ei suuda Kutuma leida teisi seadmeid. Palun luba süsteemi seadistustest vajalikud õigused.';
   @override
   String get gotoSettings => 'Seadistused';
 }
@@ -1513,7 +1513,7 @@ class _Translations$dialogs$sendModeHelp$et extends Translations$dialogs$sendMod
   String get multiple => 'Sellega saadame faile mitmele vastuvõtjale. Peale failide saatmise lõppu failid jäävad saatmisloendisse alles.';
   @override
   String get link =>
-      'Kui failide vastuvõtjatel pole arvutis või nutiseadmes rakendust NeuSend, siis avades etteantud lingi oma veebibrauseris, saavad nad failid alla laadida.';
+      'Kui failide vastuvõtjatel pole arvutis või nutiseadmes rakendust Kutuma, siis avades etteantud lingi oma veebibrauseris, saavad nad failid alla laadida.';
 }
 
 // Path: dialogs.zoom

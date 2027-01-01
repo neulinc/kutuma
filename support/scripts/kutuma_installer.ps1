@@ -1,7 +1,7 @@
 # Added by Neulinc
-# Builds the NeuSend installer: the release app, the Visual C++ runtime, the licenses, then Inno Setup 6.
+# Builds the Kutuma installer: the release app, the Visual C++ runtime, the licenses, then Inno Setup 6.
 #
-#   powershell -ExecutionPolicy Bypass -File support\scripts\neusend_installer.ps1
+#   powershell -ExecutionPolicy Bypass -File support\scripts\kutuma_installer.ps1
 #
 # The result is in app\build\installer\result. Nothing is signed or uploaded.
 $ErrorActionPreference = 'Stop'
@@ -26,12 +26,12 @@ $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory |
     Sort-Object { [version]$_.Parent.Parent.Name } | Select-Object -Last 1
 if (-not $crt) { throw 'The Visual C++ redistributable files were not found.' }
 
-& (Join-Path $PSScriptRoot 'neusend_build_windows.ps1') -Release
+& (Join-Path $PSScriptRoot 'kutuma_build_windows.ps1') -Release
 if ($LASTEXITCODE -ne 0) { throw 'The app did not build.' }
 
 if (Test-Path $payload) { Remove-Item $payload -Recurse -Force }
 New-Item -ItemType Directory -Force $payload | Out-Null
-Copy-Item "$release\neusend.exe", "$release\*.dll" $payload
+Copy-Item "$release\kutuma.exe", "$release\*.dll" $payload
 Copy-Item "$release\data" $payload -Recurse
 foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
     Copy-Item (Join-Path $crt.FullName $dll) $payload
@@ -43,7 +43,7 @@ $env:Path = "$env:Path;$([Environment]::GetEnvironmentVariable('Path', 'User'))"
 Push-Location $root
 try {
     $ErrorActionPreference = 'Continue'
-    & fvm dart (Join-Path $PSScriptRoot 'neusend_rust_licenses.dart') (Join-Path $payload 'THIRD-PARTY-RUST-LICENSES.txt')
+    & fvm dart (Join-Path $PSScriptRoot 'kutuma_rust_licenses.dart') (Join-Path $payload 'THIRD-PARTY-RUST-LICENSES.txt')
     if ($LASTEXITCODE -ne 0) { throw 'The Rust licenses could not be collected.' }
 } finally {
     Pop-Location

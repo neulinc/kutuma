@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
-import 'package:localsend_app/neusend/widgets/neusend_wordmark.dart';
+import 'package:localsend_app/kutuma/widgets/kutuma_wordmark.dart';
 import 'package:localsend_app/pages/home_page.dart';
 import 'package:localsend_app/provider/tv_provider.dart';
 import 'package:localsend_app/widget/tv_focus_ring.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 
 /// The navigation at the start side of the home page.
-class NeuSendSidebar extends StatelessWidget {
+class KutumaSidebar extends StatelessWidget {
   static const width = 208.0;
   static const compactWidth = 72.0;
 
@@ -22,7 +22,7 @@ class NeuSendSidebar extends StatelessWidget {
   /// so that the first key press starts from the menu.
   final HomeTab autofocusTab;
 
-  const NeuSendSidebar({
+  const KutumaSidebar({
     required this.tabs,
     required this.selected,
     required this.onSelected,
@@ -32,7 +32,7 @@ class NeuSendSidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = NeuSendColors.of(Theme.of(context).brightness);
+    final colors = KutumaColors.of(Theme.of(context).brightness);
     final isTv = context.watch(tvProvider);
     return Material(
       color: colors.sidebar,
@@ -52,7 +52,7 @@ class NeuSendSidebar extends StatelessWidget {
                 if (!compact) ...[
                   const Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: Padding(padding: EdgeInsetsDirectional.only(start: 4), child: NeuSendWordmark(width: 156)),
+                    child: Padding(padding: EdgeInsetsDirectional.only(start: 4), child: KutumaWordmark(width: 156)),
                   ),
                   const SizedBox(height: 22),
                 ],
@@ -93,7 +93,7 @@ class _SidebarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = NeuSendColors.of(Theme.of(context).brightness);
+    final colors = KutumaColors.of(Theme.of(context).brightness);
     final color = selected ? colors.text : colors.mutedText;
     final borderRadius = BorderRadius.circular(10);
     final item = Semantics(

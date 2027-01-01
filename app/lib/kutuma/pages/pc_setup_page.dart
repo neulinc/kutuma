@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/neusend/widgets/neusend_page.dart';
+import 'package:localsend_app/kutuma/widgets/kutuma_page.dart';
 
 /// Placeholder until setup packs are implemented.
 class PcSetupPage extends StatelessWidget {
@@ -8,12 +8,12 @@ class PcSetupPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return NeuSendPage(
+    return KutumaPage(
       children: [
-        NeuSendHeaderCard(
-          title: t.neusend.pcSetup,
-          badge: t.neusend.beta,
-          subtitle: t.neusend.pcSetupPlaceholder,
+        KutumaHeaderCard(
+          title: t.kutuma.pcSetup,
+          badge: t.kutuma.beta,
+          subtitle: t.kutuma.pcSetupPlaceholder,
         ),
       ],
     );

@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/kutuma/widgets/kutuma_page.dart';
 import 'package:localsend_app/model/persistence/receive_history_entry.dart';
-import 'package:localsend_app/neusend/widgets/neusend_page.dart';
 import 'package:localsend_app/pages/receive_page.dart';
 import 'package:localsend_app/provider/receive_history_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
@@ -66,9 +66,9 @@ class ReceiveHistoryPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final entries = context.watch(receiveHistoryProvider);
 
-    return NeuSendPage(
+    return KutumaPage(
       children: [
-        NeuSendHeaderCard(
+        KutumaHeaderCard(
           title: t.receiveHistoryPage.title,
           actions: [
             OutlinedButton(
@@ -105,7 +105,7 @@ class ReceiveHistoryPage extends StatelessWidget {
             child: Center(child: Text(t.receiveHistoryPage.empty, style: Theme.of(context).textTheme.titleMedium)),
           )
         else
-          NeuSendRowsCard(
+          KutumaRowsCard(
             children: entries.map((entry) {
               return Material(
                 type: MaterialType.transparency,
@@ -179,7 +179,7 @@ class ReceiveHistoryPage extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.fade,
                                   softWrap: false,
-                                  style: TextStyle(color: NeuSendColors.of(Theme.of(context).brightness).mutedText),
+                                  style: TextStyle(color: KutumaColors.of(Theme.of(context).brightness).mutedText),
                                 ),
                               ],
                             ),

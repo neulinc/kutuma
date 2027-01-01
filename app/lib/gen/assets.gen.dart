@@ -38,14 +38,14 @@ class $AssetsImgGen {
   /// File path: assets/img/logo.ico
   String get logo => 'assets/img/logo.ico';
 
-  /// File path: assets/img/neusend-logo-dark.png
-  AssetGenImage get neusendLogoDark => const AssetGenImage('assets/img/neusend-logo-dark.png');
+  /// File path: assets/img/kutuma-logo-dark.png
+  AssetGenImage get kutumaLogoDark => const AssetGenImage('assets/img/kutuma-logo-dark.png');
 
-  /// File path: assets/img/neusend-logo-light.png
-  AssetGenImage get neusendLogoLight => const AssetGenImage('assets/img/neusend-logo-light.png');
+  /// File path: assets/img/kutuma-logo-light.png
+  AssetGenImage get kutumaLogoLight => const AssetGenImage('assets/img/kutuma-logo-light.png');
 
   /// List of all assets
-  List<dynamic> get values => [logo128, logo256, logo32Black, logo32White, logo32, logo512White, logo512, logo, neusendLogoDark, neusendLogoLight];
+  List<dynamic> get values => [logo128, logo256, logo32Black, logo32White, logo32, logo512White, logo512, logo, kutumaLogoDark, kutumaLogoLight];
 }
 
 abstract final class Assets {

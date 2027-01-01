@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
 
-/// The layout of a NeuSend page: a centered, scrollable column.
-class NeuSendPage extends StatelessWidget {
+/// The layout of a Kutuma page: a centered, scrollable column.
+class KutumaPage extends StatelessWidget {
   final List<Widget> children;
 
-  const NeuSendPage({required this.children});
+  const KutumaPage({required this.children});
 
   @override
   Widget build(BuildContext context) {
@@ -23,17 +23,17 @@ class NeuSendPage extends StatelessWidget {
 }
 
 /// The card at the top of a page with its title, a short explanation and the main actions.
-class NeuSendHeaderCard extends StatelessWidget {
+class KutumaHeaderCard extends StatelessWidget {
   final String title;
   final String? badge;
   final String? subtitle;
   final List<Widget> actions;
 
-  const NeuSendHeaderCard({required this.title, this.badge, this.subtitle, this.actions = const []});
+  const KutumaHeaderCard({required this.title, this.badge, this.subtitle, this.actions = const []});
 
   @override
   Widget build(BuildContext context) {
-    final colors = NeuSendColors.of(Theme.of(context).brightness);
+    final colors = KutumaColors.of(Theme.of(context).brightness);
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -70,15 +70,15 @@ class NeuSendHeaderCard extends StatelessWidget {
 }
 
 /// The small uppercase label above a card.
-class NeuSendSectionLabel extends StatelessWidget {
+class KutumaSectionLabel extends StatelessWidget {
   final String label;
   final List<Widget> actions;
 
-  const NeuSendSectionLabel(this.label, {this.actions = const []});
+  const KutumaSectionLabel(this.label, {this.actions = const []});
 
   @override
   Widget build(BuildContext context) {
-    final colors = NeuSendColors.of(Theme.of(context).brightness);
+    final colors = KutumaColors.of(Theme.of(context).brightness);
     return Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 8),
       child: ConstrainedBox(
@@ -100,10 +100,10 @@ class NeuSendSectionLabel extends StatelessWidget {
 }
 
 /// A card with one row per child, separated by dividers.
-class NeuSendRowsCard extends StatelessWidget {
+class KutumaRowsCard extends StatelessWidget {
   final List<Widget> children;
 
-  const NeuSendRowsCard({required this.children});
+  const KutumaRowsCard({required this.children});
 
   @override
   Widget build(BuildContext context) {

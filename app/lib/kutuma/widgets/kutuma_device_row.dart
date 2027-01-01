@@ -10,7 +10,7 @@ import 'package:localsend_isolates/model/device.dart';
 ///
 /// Tapping the row sends to the device. A paired (favorite) device has a primary button that does the same,
 /// a device that is not paired yet has a button that adds the favorite.
-class NeuSendDeviceRow extends StatelessWidget {
+class KutumaDeviceRow extends StatelessWidget {
   final Device device;
   final bool isFavorite;
 
@@ -25,7 +25,7 @@ class NeuSendDeviceRow extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onDetailsTap;
 
-  const NeuSendDeviceRow({
+  const KutumaDeviceRow({
     required this.device,
     required this.isFavorite,
     this.nameOverride,
@@ -38,7 +38,7 @@ class NeuSendDeviceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = NeuSendColors.of(Theme.of(context).brightness);
+    final colors = KutumaColors.of(Theme.of(context).brightness);
     final muted = TextStyle(fontSize: 13, color: colors.mutedText);
     // A device without fingerprint can not be saved as favorite.
     final canPair = !isFavorite && !hasSession && device.fingerprint.isNotEmpty;
@@ -52,7 +52,7 @@ class NeuSendDeviceRow extends StatelessWidget {
             builder: (_) => FavoriteEditDialog(prefilledDevice: device),
           );
         },
-        child: Text(t.neusend.pair),
+        child: Text(t.kutuma.pair),
       );
     } else if (isFavorite && !hasSession) {
       button = FilledButton(onPressed: onTap, child: Text(t.sendTab.title));
@@ -92,7 +92,7 @@ class NeuSendDeviceRow extends StatelessWidget {
                         Text(
                           [
                             device.deviceModel ?? device.deviceType.name,
-                            isFavorite ? t.neusend.paired : t.neusend.notPaired,
+                            isFavorite ? t.kutuma.paired : t.kutuma.notPaired,
                             // Only unencrypted and unusual connections are worth pointing out.
                             if (device.ip == null) 'WebRTC' else if (!device.https) 'HTTP',
                           ].join(' · '),

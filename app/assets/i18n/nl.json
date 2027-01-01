@@ -1,5 +1,5 @@
 {
-  "appName": "NeuSend",
+  "appName": "Kutuma",
   "general": {
     "accept": "Accepteren",
     "accepted": "Geaccepteerd",
@@ -111,7 +111,7 @@
       "minimizeToTray": "Sluiten: minimaliseren naar systeemvak/menubalk",
       "launchAtStartup": "Automatisch starten na aanmelden",
       "launchMinimized": "Automatisch starten: verborgen",
-      "showInContextMenu": "NeuSend weergeven in contextmenu",
+      "showInContextMenu": "Kutuma weergeven in contextmenu",
       "softwareRendering": "Softwarematige weergave",
       "softwareRenderingDescription": "Gebruik dit als het venster leeg blijft, haperingen vertoont of bij het opstarten sluit. Wordt na een herstart toegepast.",
       "animations": "Animaties"
@@ -184,7 +184,7 @@
   },
   "networkInterfacesPage": {
     "title": "Netwerkinterfaces",
-    "info": "Standaard gebruikt NeuSend alle beschikbare netwerkinterfaces. Je kunt hier ongewenste netwerken uitsluiten. Je moet de server opnieuw opstarten om de wijzigingen toe te passen.",
+    "info": "Standaard gebruikt Kutuma alle beschikbare netwerkinterfaces. Je kunt hier ongewenste netwerken uitsluiten. Je moet de server opnieuw opstarten om de wijzigingen toe te passen.",
     "preview": "Voorbeeld",
     "whitelist": "Whitelist",
     "blacklist": "Blacklist"
@@ -256,7 +256,7 @@
   "receiveOptionsPage": {
     "title": "Opties",
     "destination": "@:settingsTab.receive.destination",
-    "appDirectory": "(NeuSend-map)",
+    "appDirectory": "(Kutuma-map)",
     "saveToGallery": "@:settingsTab.receive.saveToGallery",
     "saveToGalleryOff": "Automatisch uitgezet omdat er mappen bij zitten."
   },
@@ -308,16 +308,16 @@
     "autoAccept": "Verzoeken automatisch accepteren",
     "requirePin": "Code vereisen",
     "pinHint": "De PINcode is \"{pin}\"",
-    "encryptionHint": "NeuSend maakt gebruik van een zelfondertekend certificaat. Je moet dit accepteren in je browser.",
+    "encryptionHint": "Kutuma maakt gebruik van een zelfondertekend certificaat. Je moet dit accepteren in je browser.",
     "pendingRequests": "Openstaande verzoeken: {n}"
   },
   "webReceivePage": {
     "title": "Ontvangen via link"
   },
   "aboutPage": {
-    "title": "Over NeuSend",
+    "title": "Over Kutuma",
     "description": [
-      "NeuSend is een gratis en opensource app waarmee je veilig bestanden en berichten met apparaten op je lokale netwerk kunt delen, zonder internetverbinding.",
+      "Kutuma is een gratis en opensource app waarmee je veilig bestanden en berichten met apparaten op je lokale netwerk kunt delen, zonder internetverbinding.",
       "De app is beschikbaar voor Android, iOS, macOS, Windows en Linux. Je vindt alle downloadopties op de officiële website."
     ],
     "author": "Auteur",
@@ -416,7 +416,7 @@
     },
     "localNetworkUnauthorized": {
       "title": "@:dialogs.noPermission.title",
-      "description": "NeuSend heeft rechten nodig om op het lokale netwerk naar andere apparaten te kunnen zoeken. Verleen deze rechten in de instellingen.",
+      "description": "Kutuma heeft rechten nodig om op het lokale netwerk naar andere apparaten te kunnen zoeken. Verleen deze rechten in de instellingen.",
       "gotoSettings": "Instellingen"
     },
     "messageInput": {
@@ -463,7 +463,7 @@
       "title": "Verzendmodi",
       "single": "Bestanden naar één ontvanger verzenden. De selectie wordt na de bestandsoverdracht gewist.",
       "multiple": "Bestanden naar meerdere ontvangers verzenden. De selectie blijft na de bestandsoverdracht behouden.",
-      "link": "Ontvangers die NeuSend niet hebben geïnstalleerd kunnen de bestanden downloaden door de link in hun browser te openen."
+      "link": "Ontvangers die Kutuma niet hebben geïnstalleerd kunnen de bestanden downloaden door de link in hun browser te openen."
     },
     "zoom": {
       "title": "URL"
@@ -476,7 +476,7 @@
   "tray": {
     "@info": "Apple Guidelines are very strict about the \"close\" wording.",
     "open": "@:general.open",
-    "close": "NeuSend afsluiten",
+    "close": "Kutuma afsluiten",
     "closeWindows": "Sluiten"
   },
   "web": {

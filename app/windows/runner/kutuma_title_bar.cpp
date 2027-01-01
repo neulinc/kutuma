@@ -1,4 +1,4 @@
-#include "neusend_title_bar.h"
+#include "kutuma_title_bar.h"
 
 #include <dwmapi.h>
 #include <flutter/method_channel.h>
@@ -35,7 +35,7 @@ void RegisterTitleBarChannel(flutter::BinaryMessenger* messenger, HWND window) {
       channel;
   channel =
       std::make_unique<flutter::MethodChannel<flutter::EncodableValue>>(
-          messenger, "com.neulinc.neusend/titlebar",
+          messenger, "com.neulinc.kutuma/titlebar",
           &flutter::StandardMethodCodec::GetInstance());
   channel->SetMethodCallHandler([window](const auto& call, auto result) {
     const auto* args = std::get_if<flutter::EncodableMap>(call.arguments());

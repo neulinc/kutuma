@@ -40,7 +40,7 @@ class TranslationsFa extends Translations with BaseTranslations<AppLocale, Trans
 
   // Translations
   @override
-  String get appName => 'NeuSend';
+  String get appName => 'Kutuma';
   @override
   late final _Translations$general$fa general = _Translations$general$fa._(_root);
   @override
@@ -291,7 +291,7 @@ class _Translations$networkInterfacesPage$fa extends Translations$networkInterfa
   String get title => 'رابط‌های شبکه';
   @override
   String get info =>
-      'به طور پیش‌فرض، NeuSend از تمام رابط‌های شبکه موجود استفاده می‌کند. در اینجا می‌توانید شبکه‌های ناخواسته را استثنا کنید. برای اعمال تغییرات باید سرور را راه‌اندازی مجدد کنید.';
+      'به طور پیش‌فرض، Kutuma از تمام رابط‌های شبکه موجود استفاده می‌کند. در اینجا می‌توانید شبکه‌های ناخواسته را استثنا کنید. برای اعمال تغییرات باید سرور را راه‌اندازی مجدد کنید.';
   @override
   String get preview => 'پیش‌نمایش';
   @override
@@ -418,7 +418,7 @@ class _Translations$receiveOptionsPage$fa extends Translations$receiveOptionsPag
   @override
   String get destination => 'مسیر دریافت';
   @override
-  String get appDirectory => '(پوشه NeuSend)';
+  String get appDirectory => '(پوشه Kutuma)';
   @override
   String get saveToGallery => 'ذخیره در گالری';
   @override
@@ -497,7 +497,7 @@ class _Translations$webSharePage$fa extends Translations$webSharePage$en {
   @override
   String pinHint({required Object pin}) => 'رمز ورود: "${pin}"';
   @override
-  String get encryptionHint => 'NeuSend از یک گواهی خودامضا (Self-signed) استفاده می‌کند. باید آن را در مرورگر تأیید کنید.';
+  String get encryptionHint => 'Kutuma از یک گواهی خودامضا (Self-signed) استفاده می‌کند. باید آن را در مرورگر تأیید کنید.';
   @override
   String pendingRequests({required Object n}) => 'درخواست‌های در انتظار: ${n}';
 }
@@ -521,10 +521,10 @@ class _Translations$aboutPage$fa extends Translations$aboutPage$en {
 
   // Translations
   @override
-  String get title => 'درباره NeuSend';
+  String get title => 'درباره Kutuma';
   @override
   List<String> get description => [
-    'NeuSend یک برنامه رایگان و متن‌باز است که به شما امکان می‌دهد فایل‌ها و پیام‌ها را به‌طور امن با دستگاه‌های اطراف از طریق شبکه محلی و بدون نیاز به اینترنت به اشتراک بگذارید.',
+    'Kutuma یک برنامه رایگان و متن‌باز است که به شما امکان می‌دهد فایل‌ها و پیام‌ها را به‌طور امن با دستگاه‌های اطراف از طریق شبکه محلی و بدون نیاز به اینترنت به اشتراک بگذارید.',
     'این برنامه برای سیستم‌عامل‌های اندروید، آی او اس، مک او اس، ویندوز و لینوکس در دسترس است. می‌توانید با مراجعه به وب‌سایت رسمی برنامه، تمامی روش‌های دانلود را مشاهده کنید.',
   ];
   @override
@@ -747,7 +747,7 @@ class _Translations$tray$fa extends Translations$tray$en {
   @override
   String get open => _root.general.open;
   @override
-  String get close => 'خروج از NeuSend';
+  String get close => 'خروج از Kutuma';
   @override
   String get closeWindows => 'خروج';
 }
@@ -962,7 +962,7 @@ class _Translations$settingsTab$general$fa extends Translations$settingsTab$gene
   @override
   String get launchMinimized => 'اجرای خودکار: اجرا به‌صورت پنجره پنهان';
   @override
-  String get showInContextMenu => 'نمایش NeuSend در منوی راست‌کلیک';
+  String get showInContextMenu => 'نمایش Kutuma در منوی راست‌کلیک';
   @override
   String get softwareRendering => 'رندر نرم‌افزاری';
   @override
@@ -1455,7 +1455,7 @@ class _Translations$dialogs$localNetworkUnauthorized$fa extends Translations$dia
   String get title => 'عدم دسترسی به شبکه';
   @override
   String get description =>
-      'NeuSend بدون داشتن مجوز اسکن شبکه محلی نمی‌تواند دستگاه‌های دیگر را پیدا کند. لطفاً این دسترسی را در تنظیمات به برنامه اعطا کنید.';
+      'Kutuma بدون داشتن مجوز اسکن شبکه محلی نمی‌تواند دستگاه‌های دیگر را پیدا کند. لطفاً این دسترسی را در تنظیمات به برنامه اعطا کنید.';
   @override
   String get gotoSettings => 'تنظیمات';
 }
@@ -1598,7 +1598,7 @@ class _Translations$dialogs$sendModeHelp$fa extends Translations$dialogs$sendMod
   @override
   String get multiple => 'فایل‌ها را برای چندین گیرنده ارسال می‌کند. لیست فایل‌های انتخاب‌شده پس از اتمام انتقال پاک نخواهد شد.';
   @override
-  String get link => 'گیرندگانی که NeuSend را نصب نکرده‌اند، می‌توانند فایل‌ها را با باز کردن لینک در مرورگر خود دانلود کنند.';
+  String get link => 'گیرندگانی که Kutuma را نصب نکرده‌اند، می‌توانند فایل‌ها را با باز کردن لینک در مرورگر خود دانلود کنند.';
 }
 
 // Path: dialogs.zoom

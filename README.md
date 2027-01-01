@@ -1,6 +1,6 @@
-# NeuSend
+# Kutuma
 
-NeuSend is a free, open-source app that sends files and messages between devices on your local network.
+Kutuma is a free, open-source app that sends files and messages between devices on your local network.
 It needs no account and no internet connection. It is made by [Neulinc](https://neulinc.com).
 
 Version 0.1.0 is for Windows 10 and 11 (64-bit).
@@ -13,7 +13,7 @@ Version 0.1.0 is for Windows 10 and 11 (64-bit).
 - Keep a history of received files.
 - Encrypts transfers with HTTPS by default.
 
-NeuSend speaks the LocalSend protocol v2, so it can exchange files with LocalSend. Both use port 53317:
+Kutuma speaks the LocalSend protocol v2, so it can exchange files with LocalSend. Both use port 53317:
 run only one of them at a time on the same PC.
 
 ## Install
@@ -23,7 +23,7 @@ Download the installer from the releases page of this repository and run it.
 - The installer is not code-signed yet, so Windows SmartScreen shows "Windows protected your PC".
   Choose **More info**, then **Run anyway**, if you downloaded it from this repository.
 - Smart App Control, a Windows 11 feature, may block the unsigned installer, with no "Run anyway" option.
-- On first start, allow NeuSend through the Windows firewall on private networks. Otherwise other devices cannot reach it.
+- On first start, allow Kutuma through the Windows firewall on private networks. Otherwise other devices cannot reach it.
 
 ## Build from source
 
@@ -32,21 +32,21 @@ You need Git, [fvm](https://fvm.app) with the Flutter version in `.fvmrc`, rustu
 The installer also needs [Inno Setup 6](https://jrsoftware.org/isinfo.php).
 
 ```
-powershell -ExecutionPolicy Bypass -File support\scripts\neusend_build_windows.ps1 -Release
-powershell -ExecutionPolicy Bypass -File support\scripts\neusend_installer.ps1
+powershell -ExecutionPolicy Bypass -File support\scripts\kutuma_build_windows.ps1 -Release
+powershell -ExecutionPolicy Bypass -File support\scripts\kutuma_installer.ps1
 ```
 
 Use the build script instead of `fvm flutter build windows`; the script explains why.
 Tests run with `fvm flutter test` in `app/`.
 
-The Android, iOS, macOS and Linux code from LocalSend is still in the repository. NeuSend does not build,
+The Android, iOS, macOS and Linux code from LocalSend is still in the repository. Kutuma does not build,
 test or release it yet.
 
 ## License and credit
 
-NeuSend is built on [LocalSend](https://github.com/localsend/localsend) by Tien Nam Do and the LocalSend
+Kutuma is built on [LocalSend](https://github.com/localsend/localsend) by Tien Nam Do and the LocalSend
 contributors, redesigned and modified by Neulinc LLC. It is licensed under the [Apache License 2.0](LICENSE).
 See [NOTICE](NOTICE) for what was changed.
 
-NeuSend is a separate project. It is not affiliated with or endorsed by LocalSend, so please do not report
-NeuSend problems to them.
+Kutuma is a separate project. It is not affiliated with or endorsed by LocalSend, so please do not report
+Kutuma problems to them.

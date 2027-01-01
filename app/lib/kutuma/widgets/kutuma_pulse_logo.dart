@@ -4,22 +4,22 @@ import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/assets.gen.dart';
 
-/// The NeuSend mark, with thin rings slowly expanding from it while [animate] is true.
+/// The Kutuma mark, with thin rings slowly expanding from it while [animate] is true.
 ///
 /// The rings stay inside the widget, which has the same size with and without them.
-class NeuSendPulseLogo extends StatefulWidget {
+class KutumaPulseLogo extends StatefulWidget {
   static const size = 168.0;
   static const logoSize = 96.0;
 
   final bool animate;
 
-  const NeuSendPulseLogo({required this.animate});
+  const KutumaPulseLogo({required this.animate});
 
   @override
-  State<NeuSendPulseLogo> createState() => _NeuSendPulseLogoState();
+  State<KutumaPulseLogo> createState() => _KutumaPulseLogoState();
 }
 
-class _NeuSendPulseLogoState extends State<NeuSendPulseLogo> with SingleTickerProviderStateMixin {
+class _KutumaPulseLogoState extends State<KutumaPulseLogo> with SingleTickerProviderStateMixin {
   late final _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 4800));
 
   @override
@@ -29,7 +29,7 @@ class _NeuSendPulseLogoState extends State<NeuSendPulseLogo> with SingleTickerPr
   }
 
   @override
-  void didUpdateWidget(NeuSendPulseLogo oldWidget) {
+  void didUpdateWidget(KutumaPulseLogo oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.animate != oldWidget.animate) {
       _update();
@@ -52,17 +52,17 @@ class _NeuSendPulseLogoState extends State<NeuSendPulseLogo> with SingleTickerPr
 
   @override
   Widget build(BuildContext context) {
-    final color = NeuSendColors.of(Theme.of(context).brightness).mutedText;
+    final color = KutumaColors.of(Theme.of(context).brightness).mutedText;
     return SizedBox.square(
-      dimension: NeuSendPulseLogo.size,
+      dimension: KutumaPulseLogo.size,
       // Only this box is repainted while the rings move.
       child: RepaintBoundary(
         child: CustomPaint(
           painter: widget.animate ? _RingPainter(progress: _controller, color: color) : null,
           child: Center(
             child: Assets.img.logo512.image(
-              width: NeuSendPulseLogo.logoSize,
-              height: NeuSendPulseLogo.logoSize,
+              width: KutumaPulseLogo.logoSize,
+              height: KutumaPulseLogo.logoSize,
               filterQuality: FilterQuality.medium,
             ),
           ),

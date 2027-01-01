@@ -58,7 +58,7 @@ Future<bool> isContextMenuEnabled() async {
   }
 }
 
-const _windowsFileName = 'NeuSend';
+const _windowsFileName = 'Kutuma';
 
 String _getWindowsFilePath(String appName) {
   final appData = Platform.environment['APPDATA'];

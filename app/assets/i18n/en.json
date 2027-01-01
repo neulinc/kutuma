@@ -1,5 +1,5 @@
 {
-  "appName": "NeuSend",
+  "appName": "Kutuma",
   "general": {
     "accept": "Accept",
     "accepted": "Accepted",
@@ -111,7 +111,7 @@
       "minimizeToTray": "Minimize to the System Tray/Menu Bar when closing",
       "launchAtStartup": "Autostart after login",
       "launchMinimized": "Autostart: Start hidden",
-      "showInContextMenu": "Show NeuSend in context menu",
+      "showInContextMenu": "Show Kutuma in context menu",
       "softwareRendering": "Software rendering",
       "softwareRenderingDescription": "Use if the window stays blank, glitches or closes on start. Takes effect after a restart.",
       "animations": "Animations"
@@ -184,7 +184,7 @@
   },
   "networkInterfacesPage": {
     "title": "Network Interfaces",
-    "info": "By default, NeuSend uses all available network interfaces. You can exclude unwanted networks here. You need to restart the server to apply the changes.",
+    "info": "By default, Kutuma uses all available network interfaces. You can exclude unwanted networks here. You need to restart the server to apply the changes.",
     "preview": "Preview",
     "whitelist": "Whitelist",
     "blacklist": "Blacklist"
@@ -256,7 +256,7 @@
   "receiveOptionsPage": {
     "title": "Options",
     "destination": "@:settingsTab.receive.destination",
-    "appDirectory": "(NeuSend folder)",
+    "appDirectory": "(Kutuma folder)",
     "saveToGallery": "@:settingsTab.receive.saveToGallery",
     "saveToGalleryOff": "Turned off automatically because there are folders."
   },
@@ -308,16 +308,16 @@
     "autoAccept": "Automatically accept requests",
     "requirePin": "Require PIN",
     "pinHint": "The PIN is \"{pin}\"",
-    "encryptionHint": "NeuSend uses a self-signed certificate. You need to accept it in your browser.",
+    "encryptionHint": "Kutuma uses a self-signed certificate. You need to accept it in your browser.",
     "pendingRequests": "Pending requests: {n}"
   },
   "webReceivePage": {
     "title": "Receive via link"
   },
   "aboutPage": {
-    "title": "About NeuSend",
+    "title": "About Kutuma",
     "description": [
-      "NeuSend is a free, open-source app that allows you to securely share files and messages with nearby devices over your local network without needing an internet connection.",
+      "Kutuma is a free, open-source app that allows you to securely share files and messages with nearby devices over your local network without needing an internet connection.",
       "This app is available on Android, iOS, macOS, Windows and Linux. You can find all download options on the official homepage."
     ],
     "author": "Author",
@@ -486,7 +486,7 @@
     },
     "localNetworkUnauthorized": {
       "title": "@:dialogs.noPermission.title",
-      "description": "NeuSend can't find other devices without having the permission to scan the local network. Please grant this permission in the settings.",
+      "description": "Kutuma can't find other devices without having the permission to scan the local network. Please grant this permission in the settings.",
       "gotoSettings": "Settings"
     },
     "messageInput": {
@@ -533,7 +533,7 @@
       "title": "Send modes",
       "single": "Sends files to one recipient. Selection will be cleared after finished files transfer.",
       "multiple": "Sends files to multiple recipients. Selection will not be cleared after finished files transfer.",
-      "link": "Recipients who do not have NeuSend installed can download the selected files by opening the link in their browser."
+      "link": "Recipients who do not have Kutuma installed can download the selected files by opening the link in their browser."
     },
     "zoom": {
       "title": "URL"
@@ -546,7 +546,7 @@
   "tray": {
     "@info": "Apple Guidelines are very strict about the \"close\" wording.",
     "open": "@:general.open",
-    "close": "Quit NeuSend",
+    "close": "Quit Kutuma",
     "closeWindows": "Exit"
   },
   "web": {
@@ -590,12 +590,12 @@
     "sNameDurationLabel": "duration",
     "sUnitAssetCountLabel": "count"
   },
-  "neusend": {
+  "kutuma": {
     "chooseFiles": "Choose files",
     "clipboard": "Clipboard",
     "sendSubtitle": "Files go straight to devices on your network, encrypted. No account needed.",
     "sendSubtitleUnencrypted": "Files go straight to devices on your network. Encryption is turned off. No account needed.",
-    "receiveSubtitle": "Keep NeuSend open to receive files from devices on your network.",
+    "receiveSubtitle": "Keep Kutuma open to receive files from devices on your network.",
     "selected": "Selected",
     "clear": "Clear",
     "paired": "paired",

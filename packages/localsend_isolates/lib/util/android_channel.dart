@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:localsend_isolates/util/content_uri_helper.dart';
 import 'package:logging/logging.dart';
 
-const _methodChannel = MethodChannel('com.neulinc.neusend/localsend');
+const _methodChannel = MethodChannel('com.neulinc.kutuma/localsend');
 final _logger = Logger('AndroidSaf');
 
 /// Scans a saved file at an absolute filesystem [path]

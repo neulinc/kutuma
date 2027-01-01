@@ -40,7 +40,7 @@ class TranslationsGu extends Translations with BaseTranslations<AppLocale, Trans
 
   // Translations
   @override
-  String get appName => 'NeuSend';
+  String get appName => 'Kutuma';
   @override
   late final _Translations$general$gu general = _Translations$general$gu._(_root);
   @override
@@ -291,7 +291,7 @@ class _Translations$networkInterfacesPage$gu extends Translations$networkInterfa
   String get title => 'નેટવર્ક ઇન્ટરફેસ';
   @override
   String get info =>
-      'ડિફૌલ્ટ રૂપે, NeuSend બધા ઉપલબ્ધ નેટવર્ક ઇન્ટરફેસ વાપરશે. તમે અહી નજોયતા નેટવર્ક ને કાઢી શકો છો. બદલાવ જોયા માટે તમને સર્વર ને ફરી ચાલુ કરવું પડસે.';
+      'ડિફૌલ્ટ રૂપે, Kutuma બધા ઉપલબ્ધ નેટવર્ક ઇન્ટરફેસ વાપરશે. તમે અહી નજોયતા નેટવર્ક ને કાઢી શકો છો. બદલાવ જોયા માટે તમને સર્વર ને ફરી ચાલુ કરવું પડસે.';
   @override
   String get preview => 'પ્રીવ્યૂ';
   @override
@@ -418,7 +418,7 @@ class _Translations$receiveOptionsPage$gu extends Translations$receiveOptionsPag
   @override
   String get destination => _root.settingsTab.receive.destination;
   @override
-  String get appDirectory => '(NeuSend ફોલ્ડર)';
+  String get appDirectory => '(Kutuma ફોલ્ડર)';
   @override
   String get saveToGallery => _root.settingsTab.receive.saveToGallery;
   @override
@@ -497,7 +497,7 @@ class _Translations$webSharePage$gu extends Translations$webSharePage$en {
   @override
   String pinHint({required Object pin}) => 'પિન "${pin}" છે';
   @override
-  String get encryptionHint => 'NeuSend એ સ્વ-સાઇન્ડ સર્ટિફિકેટનો ઉપયોગ કરે છે. તમારે તેને તમારા બ્રાઉઝરમાં સ્વીકારવું પડશે.';
+  String get encryptionHint => 'Kutuma એ સ્વ-સાઇન્ડ સર્ટિફિકેટનો ઉપયોગ કરે છે. તમારે તેને તમારા બ્રાઉઝરમાં સ્વીકારવું પડશે.';
   @override
   String pendingRequests({required Object n}) => 'બાકી વિનંતિઓ: ${n}';
 }
@@ -521,10 +521,10 @@ class _Translations$aboutPage$gu extends Translations$aboutPage$en {
 
   // Translations
   @override
-  String get title => 'NeuSend વિશે';
+  String get title => 'Kutuma વિશે';
   @override
   List<String> get description => [
-    'NeuSend એક મફત, ઓપન-સોર્સ એપ છે જે તમને તમારા સ્થાનિક નેટવર્ક પર નજીકના ઉપકરણો સાથે સુરક્ષિત રીતે ફાઈલો અને સંદેશાઓ શેર કરવાની મંજૂરી આપે છે અને તે માટે ઈન્ટરનેટ કનેક્શનની જરૂર નથી.',
+    'Kutuma એક મફત, ઓપન-સોર્સ એપ છે જે તમને તમારા સ્થાનિક નેટવર્ક પર નજીકના ઉપકરણો સાથે સુરક્ષિત રીતે ફાઈલો અને સંદેશાઓ શેર કરવાની મંજૂરી આપે છે અને તે માટે ઈન્ટરનેટ કનેક્શનની જરૂર નથી.',
     'આ એપ એન્ડ્રોઇડ, ios, મેકઓએસ, વિન્ડોઝ અને લિનક્સ પર ઉપલબ્ધ છે. તમે તમામ ડાઉનલોડ વિકલ્પો આધિકારીક હોમપેજ પર શોધી શકો છો.',
   ];
   @override
@@ -547,7 +547,7 @@ class _Translations$donationPage$gu extends Translations$donationPage$en {
   @override
   String get title => 'દાન આપો';
   @override
-  String get info => 'NeuSend મફત, ઓપન-સોર્સ છે અને તેમાં કોઈ જ જાહેરાતો નથી. જો તમને એપ ગમે, તો તમે દાન દ્વારા વિકાસને સપોર્ટ કરી શકો છો.';
+  String get info => 'Kutuma મફત, ઓપન-સોર્સ છે અને તેમાં કોઈ જ જાહેરાતો નથી. જો તમને એપ ગમે, તો તમે દાન દ્વારા વિકાસને સપોર્ટ કરી શકો છો.';
   @override
   String donate({required Object amount}) => 'દાન આપો ${amount}';
   @override
@@ -746,7 +746,7 @@ class _Translations$tray$gu extends Translations$tray$en {
   @override
   String get open => _root.general.open;
   @override
-  String get close => 'NeuSend બંધ કરો';
+  String get close => 'Kutuma બંધ કરો';
   @override
   String get closeWindows => 'બહાર નિકડો';
 }
@@ -960,7 +960,7 @@ class _Translations$settingsTab$general$gu extends Translations$settingsTab$gene
   @override
   String get launchMinimized => 'સ્વયંચાલિત શરૂઆત: છુપાવેલી સ્થિતિમાં શરૂ કરો';
   @override
-  String get showInContextMenu => 'કૉટેક્સ્ટ મેન્યુ માં NeuSend દેખાડો';
+  String get showInContextMenu => 'કૉટેક્સ્ટ મેન્યુ માં Kutuma દેખાડો';
   @override
   String get softwareRendering => 'સોફ્ટવેર રેન્ડરિંગ';
   @override
@@ -1066,7 +1066,7 @@ class _Translations$settingsTab$other$gu extends Translations$settingsTab$other$
   @override
   String get title => 'અન્ય';
   @override
-  String get support => 'NeuSendને સપોર્ટ કરો';
+  String get support => 'Kutumaને સપોર્ટ કરો';
   @override
   String get donate => 'દાન આપો';
   @override
@@ -1451,7 +1451,7 @@ class _Translations$dialogs$localNetworkUnauthorized$gu extends Translations$dia
   @override
   String get title => _root.dialogs.noPermission.title;
   @override
-  String get description => 'NeuSendને સ્થાનિક નેટવર્ક સ્કેન કરવાની પરવાનગી વિના અન્ય ઉપકરણો શોધી શકતા નથી. કૃપા કરીને સેટિંગ્સમાં આ પરવાનગી આપો.';
+  String get description => 'Kutumaને સ્થાનિક નેટવર્ક સ્કેન કરવાની પરવાનગી વિના અન્ય ઉપકરણો શોધી શકતા નથી. કૃપા કરીને સેટિંગ્સમાં આ પરવાનગી આપો.';
   @override
   String get gotoSettings => 'સેટિંગ્સ';
 }
@@ -1593,7 +1593,7 @@ class _Translations$dialogs$sendModeHelp$gu extends Translations$dialogs$sendMod
   @override
   String get multiple => 'ફાઈલોને ઘણા પ્રાપ્તકર્તાઓને મોકલવામાં આવે છે. પસંદગી સાફ કરવામાં આવશે નહીં.';
   @override
-  String get link => 'જે પ્રાપ્તકર્તાઓ પાસે NeuSend સ્થાપિત નથી તેઓ તેમના બ્રાઉઝરમાં લિંક ખોલીને પસંદ કરેલી ફાઈલો ડાઉનલોડ કરી શકે છે.';
+  String get link => 'જે પ્રાપ્તકર્તાઓ પાસે Kutuma સ્થાપિત નથી તેઓ તેમના બ્રાઉઝરમાં લિંક ખોલીને પસંદ કરેલી ફાઈલો ડાઉનલોડ કરી શકે છે.';
 }
 
 // Path: dialogs.zoom

@@ -1,11 +1,11 @@
-# NeuSend spec
+# Kutuma spec
 
-NeuSend is Neulinc's fork of LocalSend. Windows is the first release; Android and iOS are planned for later phases. Domain: neusend.app. App ID on Android and iOS: `com.neulinc.neusend`.
+Kutuma is Neulinc's fork of LocalSend. Windows is the first release; Android and iOS are planned for later phases. Domain: neulinc.com/kutuma. App ID on Android and iOS: `com.neulinc.kutuma`.
 
 ## Rules
 - Stay wire-compatible with LocalSend protocol v2. Do not change port 53317 or the multicast group.
 - Keep LICENSE and existing copyright notices. Mark changed files with a short "Modified by Neulinc" comment where the format allows. Show "Built on LocalSend (Apache-2.0). Redesigned and modified by Neulinc LLC." and the LocalSend copyright line in About.
-- Keep upstream merges easy: do not rename Dart packages, Rust crates or internal classes. Put new code in new folders (`app/lib/neusend/`).
+- Keep upstream merges easy: do not rename Dart packages, Rust crates or internal classes. Put new code in new folders (`app/lib/kutuma/`).
 - Keep the `[FOSS_REMOVE]` markers unless the code they wrap is being deleted.
 - Use `fvm flutter` and `fvm dart`.
 - PC Setup is Windows only. UI and setup code must not break Android or iOS builds: guard Windows-only code with a platform check and add no dependency that fails to build on mobile.

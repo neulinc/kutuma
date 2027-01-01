@@ -11,9 +11,9 @@ import 'package:yaru/yaru.dart' as yaru;
 
 final _borderRadius = BorderRadius.circular(5);
 
-/// The NeuSend design tokens, see neusend-kit/docs/neusend/SPEC.md.
+/// The Kutuma design tokens, see neusend-kit/docs/kutuma/SPEC.md.
 /// Color appears only in the logo, so every token is a neutral.
-class NeuSendColors {
+class KutumaColors {
   final Color background;
   final Color sidebar;
   final Color card;
@@ -25,7 +25,7 @@ class NeuSendColors {
   final Color onPrimary;
   final Color badge;
 
-  const NeuSendColors._({
+  const KutumaColors._({
     required this.background,
     required this.sidebar,
     required this.card,
@@ -38,7 +38,7 @@ class NeuSendColors {
     required this.badge,
   });
 
-  static const light = NeuSendColors._(
+  static const light = KutumaColors._(
     background: Color(0xfff6f6f5),
     sidebar: Color(0xffefefee),
     card: Color(0xffffffff),
@@ -51,7 +51,7 @@ class NeuSendColors {
     badge: Color(0xffebebe9),
   );
 
-  static const dark = NeuSendColors._(
+  static const dark = KutumaColors._(
     background: Color(0xff19181b),
     sidebar: Color(0xff1d1c1f),
     card: Color(0xff232226),
@@ -64,11 +64,11 @@ class NeuSendColors {
     badge: Color(0xff35343a),
   );
 
-  static NeuSendColors of(Brightness brightness) => brightness == Brightness.light ? light : dark;
+  static KutumaColors of(Brightness brightness) => brightness == Brightness.light ? light : dark;
 }
 
-ColorScheme neuSendColorScheme(Brightness brightness) {
-  final c = NeuSendColors.of(brightness);
+ColorScheme kutumaColorScheme(Brightness brightness) {
+  final c = KutumaColors.of(brightness);
   final error = brightness == Brightness.light ? const Color(0xffba1a1a) : const Color(0xffffb4ab);
   return ColorScheme(
     brightness: brightness,
@@ -104,8 +104,8 @@ ColorScheme neuSendColorScheme(Brightness brightness) {
 }
 
 /// Cards, buttons and navigation as in neusend-kit/design/.
-ThemeData _withNeuSendStyle(ThemeData theme) {
-  final c = NeuSendColors.of(theme.brightness);
+ThemeData _withKutumaStyle(ThemeData theme) {
+  final c = KutumaColors.of(theme.brightness);
   final buttonShape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
   const buttonSize = Size(64, 44);
   const buttonPadding = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
@@ -168,8 +168,8 @@ ThemeData _withNeuSendStyle(ThemeData theme) {
 
 ThemeData getTheme(ColorMode colorMode, Color customColor, Brightness brightness, DynamicColors? dynamicColors, {required bool isTv}) {
   final theme = colorMode == ColorMode.yaru ? _getYaruTheme(brightness) : _getLocalSendTheme(colorMode, customColor, brightness, dynamicColors);
-  // ColorMode.localsend is the NeuSend look; the name is kept so saved settings and upstream merges still work.
-  final styled = colorMode == ColorMode.localsend || colorMode == ColorMode.oled ? _withNeuSendStyle(theme) : theme;
+  // ColorMode.localsend is the Kutuma look; the name is kept so saved settings and upstream merges still work.
+  final styled = colorMode == ColorMode.localsend || colorMode == ColorMode.oled ? _withKutumaStyle(theme) : theme;
   return isTv ? _withFocusRing(styled) : styled;
 }
 
@@ -325,12 +325,12 @@ ThemeData _withFocusRing(ThemeData theme) {
 }
 
 ColorScheme _determineColorScheme(ColorMode mode, Color customColor, Brightness brightness, DynamicColors? dynamicColors) {
-  final defaultColorScheme = neuSendColorScheme(brightness);
+  final defaultColorScheme = kutumaColorScheme(brightness);
 
   final colorScheme = switch (mode) {
     ColorMode.system => brightness == Brightness.light ? dynamicColors?.light : dynamicColors?.dark,
     ColorMode.localsend => null,
-    ColorMode.oled => neuSendColorScheme(Brightness.dark).copyWith(
+    ColorMode.oled => kutumaColorScheme(Brightness.dark).copyWith(
       surface: Colors.black,
     ),
     ColorMode.yaru => throw 'Should reach here',

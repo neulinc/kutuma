@@ -3,9 +3,9 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/kutuma/widgets/kutuma_device_row.dart';
+import 'package:localsend_app/kutuma/widgets/kutuma_page.dart';
 import 'package:localsend_app/model/send_mode.dart';
-import 'package:localsend_app/neusend/widgets/neusend_device_row.dart';
-import 'package:localsend_app/neusend/widgets/neusend_page.dart';
 import 'package:localsend_app/pages/device_details_page.dart';
 import 'package:localsend_app/pages/selected_files_page.dart';
 import 'package:localsend_app/pages/tabs/send_tab_vm.dart';
@@ -45,26 +45,26 @@ class SendTab extends StatelessWidget {
       init: (context) async => context.global.dispatchAsync(SendTabInitAction(context)), // ignore: discarded_futures
       builder: (context, vm) {
         final ref = context.ref;
-        final colors = NeuSendColors.of(Theme.of(context).brightness);
+        final colors = KutumaColors.of(Theme.of(context).brightness);
         final encrypted = ref.watch(settingsProvider.select((s) => s.https));
-        return NeuSendPage(
+        return KutumaPage(
           children: [
-            NeuSendHeaderCard(
+            KutumaHeaderCard(
               title: t.sendTab.title,
-              subtitle: encrypted ? t.neusend.sendSubtitle : t.neusend.sendSubtitleUnencrypted,
+              subtitle: encrypted ? t.kutuma.sendSubtitle : t.kutuma.sendSubtitleUnencrypted,
               actions: pickerOptions.map((option) {
                 Future<void> onPressed() async => ref.global.dispatchAsync(PickFileAction(option: option, context: context));
                 if (option == FilePickerOption.file) {
-                  return FilledButton(onPressed: onPressed, child: Text(t.neusend.chooseFiles));
+                  return FilledButton(onPressed: onPressed, child: Text(t.kutuma.chooseFiles));
                 }
                 return OutlinedButton(
                   onPressed: onPressed,
-                  child: Text(option == FilePickerOption.clipboard ? t.neusend.clipboard : option.label),
+                  child: Text(option == FilePickerOption.clipboard ? t.kutuma.clipboard : option.label),
                 );
               }).toList(),
             ),
             if (vm.selectedFiles.isNotEmpty) ...[
-              NeuSendSectionLabel(t.neusend.selected),
+              KutumaSectionLabel(t.kutuma.selected),
               Card(
                 margin: EdgeInsets.zero,
                 child: Padding(
@@ -98,7 +98,7 @@ class SendTab extends StatelessWidget {
                           const SizedBox(width: 8),
                           OutlinedButton(
                             onPressed: () => ref.redux(selectedSendingFilesProvider).dispatch(ClearSelectionAction()),
-                            child: Text(t.neusend.clear),
+                            child: Text(t.kutuma.clear),
                           ),
                         ],
                       ),
@@ -122,7 +122,7 @@ class SendTab extends StatelessWidget {
                 ),
               ),
             ],
-            NeuSendSectionLabel(
+            KutumaSectionLabel(
               t.sendTab.nearbyDevices,
               actions: [
                 _ScanButton(
@@ -153,7 +153,7 @@ class SendTab extends StatelessWidget {
                 child: DevicePlaceholderListTile(),
               )
             else
-              NeuSendRowsCard(
+              KutumaRowsCard(
                 children: vm.nearbyDevices.map((device) {
                   final favoriteEntry = vm.favoriteDevices.findDevice(device);
                   return Hero(
@@ -171,7 +171,7 @@ class SendTab extends StatelessWidget {
                             nameOverride: favoriteEntry?.alias,
                             vm: vm,
                           )
-                        : NeuSendDeviceRow(
+                        : KutumaDeviceRow(
                             device: device,
                             isFavorite: favoriteEntry != null,
                             nameOverride: favoriteEntry?.alias,
@@ -498,7 +498,7 @@ class _MultiSendDeviceRow extends StatelessWidget {
       progress = null;
       info = null;
     }
-    return NeuSendDeviceRow(
+    return KutumaDeviceRow(
       device: device,
       // The sessions that tapping opens, any other one is replaced by a new transfer.
       hasSession: const [SessionStatus.waiting, SessionStatus.sending, SessionStatus.finishedWithErrors].contains(session?.status),

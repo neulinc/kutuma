@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:logging/logging.dart';
 
-const _channel = MethodChannel('com.neulinc.neusend/titlebar');
+const _channel = MethodChannel('com.neulinc.kutuma/titlebar');
 final _logger = Logger('TitleBar');
 
 /// Gives the Windows title bar the colors of the app. Does nothing elsewhere.

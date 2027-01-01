@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/neusend/widgets/neusend_page.dart';
+import 'package:localsend_app/kutuma/widgets/kutuma_page.dart';
 import 'package:localsend_app/pages/settings/network_interfaces_page.dart';
 import 'package:localsend_app/pages/tabs/settings_tab_controller.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
@@ -40,9 +40,9 @@ class SettingsTab extends StatelessWidget {
       provider: (ref) => settingsTabControllerProvider,
       builder: (context, vm) {
         final ref = context.ref;
-        return NeuSendPage(
+        return KutumaPage(
           children: [
-            NeuSendHeaderCard(title: t.settingsTab.title),
+            KutumaHeaderCard(title: t.settingsTab.title),
             _SettingsSection(
               title: t.settingsTab.general.title,
               children: [
@@ -521,7 +521,7 @@ class SettingsTab extends StatelessWidget {
                   buttonLabel: t.general.open,
                   onTap: () async {
                     await launchUrl(
-                      Uri.parse('https://neusend.app/privacy'),
+                      Uri.parse('https://neulinc.com/kutuma/privacy/'),
                       mode: LaunchMode.externalApplication,
                     );
                   },
@@ -727,7 +727,7 @@ class _SettingsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        NeuSendSectionLabel(title),
+        KutumaSectionLabel(title),
         Card(
           margin: EdgeInsets.zero,
           child: Padding(

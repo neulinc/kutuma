@@ -5,9 +5,9 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/init.dart';
 import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/neusend/pages/pc_setup_page.dart';
-import 'package:localsend_app/neusend/widgets/neusend_bottom_bar.dart';
-import 'package:localsend_app/neusend/widgets/neusend_sidebar.dart';
+import 'package:localsend_app/kutuma/pages/pc_setup_page.dart';
+import 'package:localsend_app/kutuma/widgets/kutuma_bottom_bar.dart';
+import 'package:localsend_app/kutuma/widgets/kutuma_sidebar.dart';
 import 'package:localsend_app/pages/about/about_page.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
 import 'package:localsend_app/pages/receive_history_page.dart';
@@ -48,13 +48,13 @@ enum HomeTab {
       case HomeTab.receive:
         return t.receiveTab.title;
       case HomeTab.pcSetup:
-        return t.neusend.pcSetup;
+        return t.kutuma.pcSetup;
       case HomeTab.history:
         return t.receiveHistoryPage.title;
       case HomeTab.settings:
         return t.settingsTab.title;
       case HomeTab.about:
-        return t.neusend.about;
+        return t.kutuma.about;
     }
   }
 
@@ -149,7 +149,7 @@ class _HomePageState extends State<HomePage> with Refena {
                     selectedIndex: selectedIndex,
                     menu: sizingInformation.isMobile
                         ? null
-                        : NeuSendSidebar(
+                        : KutumaSidebar(
                             tabs: tabs,
                             selected: vm.currentTab,
                             onSelected: vm.changeTab,
@@ -186,7 +186,7 @@ class _HomePageState extends State<HomePage> with Refena {
                     ),
                   ),
                 ),
-                SafeArea(top: false, bottom: false, child: const NeuSendBottomBar()),
+                SafeArea(top: false, bottom: false, child: const KutumaBottomBar()),
               ],
             ),
             bottomNavigationBar: sizingInformation.isMobile

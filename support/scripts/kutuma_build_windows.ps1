@@ -1,8 +1,8 @@
 # Added by Neulinc
-# Builds the NeuSend Windows app. Use this instead of `fvm flutter build windows`.
+# Builds the Kutuma Windows app. Use this instead of `fvm flutter build windows`.
 #
-#   powershell -ExecutionPolicy Bypass -File support\scripts\neusend_build_windows.ps1            # debug
-#   powershell -ExecutionPolicy Bypass -File support\scripts\neusend_build_windows.ps1 -Release
+#   powershell -ExecutionPolicy Bypass -File support\scripts\kutuma_build_windows.ps1            # debug
+#   powershell -ExecutionPolicy Bypass -File support\scripts\kutuma_build_windows.ps1 -Release
 #
 # Why: Flutter records each build output by its full path and, when the build configuration changes,
 # deletes the previous outputs that are not in the new list. It compares the paths as case-sensitive text,

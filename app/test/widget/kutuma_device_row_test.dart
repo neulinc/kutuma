@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/neusend/widgets/neusend_device_row.dart';
+import 'package:localsend_app/kutuma/widgets/kutuma_device_row.dart';
 import 'package:localsend_app/provider/tv_provider.dart';
 import 'package:localsend_isolates/model/device.dart';
 import 'package:refena_flutter/refena_flutter.dart';
@@ -30,7 +30,7 @@ void main() {
             home: Scaffold(
               body: Column(
                 children: [
-                  for (var i = 0; i < count; i++) NeuSendDeviceRow(device: device, isFavorite: isFavorite, onTap: () {}, onDetailsTap: () {}),
+                  for (var i = 0; i < count; i++) KutumaDeviceRow(device: device, isFavorite: isFavorite, onTap: () {}, onDetailsTap: () {}),
                 ],
               ),
             ),

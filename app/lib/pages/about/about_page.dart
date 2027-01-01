@@ -1,7 +1,7 @@
 // Modified by Neulinc
 import 'package:flutter/material.dart';
 import 'package:localsend_app/gen/strings.g.dart';
-import 'package:localsend_app/neusend/widgets/neusend_page.dart';
+import 'package:localsend_app/kutuma/widgets/kutuma_page.dart';
 import 'package:localsend_app/pages/debug/debug_page.dart';
 import 'package:localsend_app/widget/local_send_logo.dart';
 import 'package:routerino/routerino.dart';
@@ -12,9 +12,9 @@ class AboutPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return NeuSendPage(
+    return KutumaPage(
       children: [
-        NeuSendHeaderCard(title: t.aboutPage.title),
+        KutumaHeaderCard(title: t.aboutPage.title),
         const SizedBox(height: 14),
         Card(
           margin: EdgeInsets.zero,
@@ -24,6 +24,11 @@ class AboutPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const LocalSendLogo(withText: true),
+                const Text(
+                  'Kutuma by Neulinc',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
                 Text(
                   '© ${DateTime.now().year} Neulinc LLC',
                   textAlign: TextAlign.center,
@@ -32,9 +37,9 @@ class AboutPage extends StatelessWidget {
                 Center(
                   child: TextButton(
                     onPressed: () async {
-                      await launchUrl(Uri.parse('https://neusend.app'));
+                      await launchUrl(Uri.parse('https://neulinc.com/kutuma'));
                     },
-                    child: const Text('neusend.app'),
+                    child: const Text('neulinc.com/kutuma'),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -95,15 +100,15 @@ class _NeulincCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(t.neusend.neulincTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(t.kutuma.neulincTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
-            Text(t.neusend.neulincText),
+            Text(t.kutuma.neulincText),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () async {
-                await launchUrl(Uri.parse('https://neulinc.com/contact/?ref=neusend'), mode: LaunchMode.externalApplication);
+                await launchUrl(Uri.parse('https://neulinc.com/contact/?ref=kutuma'), mode: LaunchMode.externalApplication);
               },
-              child: Text(t.neusend.neulincButton),
+              child: Text(t.kutuma.neulincButton),
             ),
           ],
         ),

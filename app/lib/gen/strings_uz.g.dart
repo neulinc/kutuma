@@ -40,7 +40,7 @@ class TranslationsUz extends Translations with BaseTranslations<AppLocale, Trans
 
   // Translations
   @override
-  String get appName => 'NeuSend';
+  String get appName => 'Kutuma';
   @override
   late final _Translations$general$uz general = _Translations$general$uz._(_root);
   @override
@@ -289,7 +289,7 @@ class _Translations$networkInterfacesPage$uz extends Translations$networkInterfa
   String get title => 'Tarmoq interfeyslari';
   @override
   String get info =>
-      'Standart holatda NeuSend barcha mavjud tarmoq interfeyslaridan foydalanadi. Bu yerda keraksiz tarmoqlarni chiqarib tashlashingiz mumkin. Oʻzgarishlarni qoʻllash uchun serverni qayta ishga tushirishingiz kerak.';
+      'Standart holatda Kutuma barcha mavjud tarmoq interfeyslaridan foydalanadi. Bu yerda keraksiz tarmoqlarni chiqarib tashlashingiz mumkin. Oʻzgarishlarni qoʻllash uchun serverni qayta ishga tushirishingiz kerak.';
   @override
   String get preview => 'Oldindan koʻrish';
   @override
@@ -416,7 +416,7 @@ class _Translations$receiveOptionsPage$uz extends Translations$receiveOptionsPag
   @override
   String get destination => _root.settingsTab.receive.destination;
   @override
-  String get appDirectory => '(NeuSend papkasi)';
+  String get appDirectory => '(Kutuma papkasi)';
   @override
   String get saveToGallery => _root.settingsTab.receive.saveToGallery;
   @override
@@ -495,7 +495,7 @@ class _Translations$webSharePage$uz extends Translations$webSharePage$en {
   @override
   String pinHint({required Object pin}) => 'PIN "${pin}"';
   @override
-  String get encryptionHint => 'NeuSend oʻz-oʻzini imzolagan sertifikatdan foydalanadi. Uni brauzeringizda qabul qilishingiz kerak.';
+  String get encryptionHint => 'Kutuma oʻz-oʻzini imzolagan sertifikatdan foydalanadi. Uni brauzeringizda qabul qilishingiz kerak.';
   @override
   String pendingRequests({required Object n}) => 'Kutilayotgan soʻrovlar: ${n}';
 }
@@ -519,10 +519,10 @@ class _Translations$aboutPage$uz extends Translations$aboutPage$en {
 
   // Translations
   @override
-  String get title => 'NeuSend haqida';
+  String get title => 'Kutuma haqida';
   @override
   List<String> get description => [
-    'NeuSend — bu bepul, ochiq manbali ilova boʻlib, u internet ulanishisiz mahalliy tarmoq orqali yaqin atrofdagi qurilmalar bilan fayllar va xabarlarni xavfsiz ulashish imkonini beradi.',
+    'Kutuma — bu bepul, ochiq manbali ilova boʻlib, u internet ulanishisiz mahalliy tarmoq orqali yaqin atrofdagi qurilmalar bilan fayllar va xabarlarni xavfsiz ulashish imkonini beradi.',
     'Ushbu ilova Android, iOS, macOS, Windows va Linuxda mavjud. Barcha yuklab olish variantlarini rasmiy sahifada topishingiz mumkin.',
   ];
   @override
@@ -662,7 +662,7 @@ class _Translations$tray$uz extends Translations$tray$en {
   @override
   String get open => _root.general.open;
   @override
-  String get close => 'NeuSenddan chiqish';
+  String get close => 'Kutumadan chiqish';
   @override
   String get closeWindows => 'Chiqish';
 }
@@ -877,7 +877,7 @@ class _Translations$settingsTab$general$uz extends Translations$settingsTab$gene
   @override
   String get launchMinimized => 'Avtomatik ishga tushirish: yashirin holda boshlash';
   @override
-  String get showInContextMenu => 'NeuSendni kontekst menyusida koʻrsatish';
+  String get showInContextMenu => 'Kutumani kontekst menyusida koʻrsatish';
   @override
   String get softwareRendering => 'Dasturiy renderlash';
   @override
@@ -1371,7 +1371,7 @@ class _Translations$dialogs$localNetworkUnauthorized$uz extends Translations$dia
   String get title => _root.dialogs.noPermission.title;
   @override
   String get description =>
-      'NeuSend mahalliy tarmoqni skanerlash ruxsatisiz boshqa qurilmalarni topa olmaydi. Iltimos, ushbu ruxsatni sozlamalarda bering.';
+      'Kutuma mahalliy tarmoqni skanerlash ruxsatisiz boshqa qurilmalarni topa olmaydi. Iltimos, ushbu ruxsatni sozlamalarda bering.';
   @override
   String get gotoSettings => 'Sozlamalar';
 }
@@ -1514,7 +1514,7 @@ class _Translations$dialogs$sendModeHelp$uz extends Translations$dialogs$sendMod
   @override
   String get multiple => 'Fayllarni bir nechta qabul qiluvchiga yuboradi. Fayl uzatish tugagandan soʻng tanlov tozalanmaydi.';
   @override
-  String get link => 'NeuSend oʻrnatilmagan qabul qiluvchilar havolani brauzerlarida ochish orqali tanlangan fayllarni yuklab olishlari mumkin.';
+  String get link => 'Kutuma oʻrnatilmagan qabul qiluvchilar havolani brauzerlarida ochish orqali tanlangan fayllarni yuklab olishlari mumkin.';
 }
 
 // Path: dialogs.zoom

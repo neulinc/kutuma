@@ -8,7 +8,7 @@
     -->
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="NeuSend Debug"
+        android:label="Kutuma Debug"
         tools:ignore="MissingApplicationIcon"
         tools:replace="android:label" />
 </manifest>

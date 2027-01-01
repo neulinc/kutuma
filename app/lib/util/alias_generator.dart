@@ -1,7 +1,7 @@
 // Modified by Neulinc
 import 'dart:math';
 
-import 'package:localsend_app/neusend/alias_words.dart';
+import 'package:localsend_app/kutuma/alias_words.dart';
 
 String generateRandomAlias() {
   final random = Random();
