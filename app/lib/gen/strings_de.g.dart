@@ -40,7 +40,7 @@ class TranslationsDe extends Translations with BaseTranslations<AppLocale, Trans
 
   // Translations
   @override
-  String get appName => 'NeuSend';
+  String get appName => 'Kutuma';
   @override
   late final _Translations$general$de general = _Translations$general$de._(_root);
   @override
@@ -289,7 +289,7 @@ class _Translations$networkInterfacesPage$de extends Translations$networkInterfa
   String get title => 'Netzwerkschnittstellen';
   @override
   String get info =>
-      'Standardmäßig verwendet NeuSend alle verfügbaren Netzwerkschnittstellen. Hier können Sie unerwünschte Netzwerke ausschließen. Sie müssen den Server neu starten, um die Änderungen zu übernehmen.';
+      'Standardmäßig verwendet Kutuma alle verfügbaren Netzwerkschnittstellen. Hier können Sie unerwünschte Netzwerke ausschließen. Sie müssen den Server neu starten, um die Änderungen zu übernehmen.';
   @override
   String get preview => 'Vorschau';
   @override
@@ -416,7 +416,7 @@ class _Translations$receiveOptionsPage$de extends Translations$receiveOptionsPag
   @override
   String get destination => _root.settingsTab.receive.destination;
   @override
-  String get appDirectory => '(NeuSend-Ordner)';
+  String get appDirectory => '(Kutuma-Ordner)';
   @override
   String get saveToGallery => _root.settingsTab.receive.saveToGallery;
   @override
@@ -495,7 +495,7 @@ class _Translations$webSharePage$de extends Translations$webSharePage$en {
   @override
   String pinHint({required Object pin}) => 'Die PIN lautet "${pin}"';
   @override
-  String get encryptionHint => 'NeuSend verwendet ein selbstsigniertes Zertifikat. Du musst es im Browser akzeptieren.';
+  String get encryptionHint => 'Kutuma verwendet ein selbstsigniertes Zertifikat. Du musst es im Browser akzeptieren.';
   @override
   String pendingRequests({required Object n}) => 'Offene Anfragen: ${n}';
 }
@@ -519,10 +519,10 @@ class _Translations$aboutPage$de extends Translations$aboutPage$en {
 
   // Translations
   @override
-  String get title => 'Über NeuSend';
+  String get title => 'Über Kutuma';
   @override
   List<String> get description => [
-    'NeuSend ist eine kostenlose Open-Source-App, mit der du Dateien und Nachrichten sicher über dein lokales Netzwerk mit Geräten in der Nähe teilen kannst, ohne dass eine Internetverbindung erforderlich ist.',
+    'Kutuma ist eine kostenlose Open-Source-App, mit der du Dateien und Nachrichten sicher über dein lokales Netzwerk mit Geräten in der Nähe teilen kannst, ohne dass eine Internetverbindung erforderlich ist.',
     'Diese App ist für Android, iOS, macOS, Windows und Linux verfügbar. Alle Downloadmöglichkeiten findest du auf der offiziellen Homepage.',
   ];
   @override
@@ -662,7 +662,7 @@ class _Translations$tray$de extends Translations$tray$en {
   @override
   String get open => _root.general.open;
   @override
-  String get close => 'NeuSend beenden';
+  String get close => 'Kutuma beenden';
   @override
   String get closeWindows => 'Beenden';
 }
@@ -877,7 +877,7 @@ class _Translations$settingsTab$general$de extends Translations$settingsTab$gene
   @override
   String get launchMinimized => 'Autostart: versteckt starten';
   @override
-  String get showInContextMenu => 'NeuSend im Kontextmenü anzeigen';
+  String get showInContextMenu => 'Kutuma im Kontextmenü anzeigen';
   @override
   String get softwareRendering => 'Software-Rendering';
   @override
@@ -1372,7 +1372,7 @@ class _Translations$dialogs$localNetworkUnauthorized$de extends Translations$dia
   String get title => _root.dialogs.noPermission.title;
   @override
   String get description =>
-      'NeuSend kann nicht auf das lokale Netzwerk zugreifen. Bitte erlaube NeuSend den Zugriff auf das lokale Netzwerk in den Einstellungen.';
+      'Kutuma kann nicht auf das lokale Netzwerk zugreifen. Bitte erlaube Kutuma den Zugriff auf das lokale Netzwerk in den Einstellungen.';
   @override
   String get gotoSettings => 'Einstellungen';
 }
@@ -1515,7 +1515,7 @@ class _Translations$dialogs$sendModeHelp$de extends Translations$dialogs$sendMod
   String get multiple => 'Sende Dateien an mehrere Empfänger. Die Auswahl bleibt erhalten.';
   @override
   String get link =>
-      'Empfänger, die NeuSend nicht installiert haben, können die ausgewählten Dateien herunterladen, in dem sie den Link im Browser öffnen.';
+      'Empfänger, die Kutuma nicht installiert haben, können die ausgewählten Dateien herunterladen, in dem sie den Link im Browser öffnen.';
 }
 
 // Path: dialogs.zoom

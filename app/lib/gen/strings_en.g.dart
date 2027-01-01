@@ -43,8 +43,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
   // Translations
 
-  /// en: 'NeuSend'
-  String get appName => 'NeuSend';
+  /// en: 'Kutuma'
+  String get appName => 'Kutuma';
 
   late final Translations$general$en general = Translations$general$en.internal(_root);
   late final Translations$receiveTab$en receiveTab = Translations$receiveTab$en.internal(_root);
@@ -73,7 +73,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
   late final Translations$tray$en tray = Translations$tray$en.internal(_root);
   late final Translations$web$en web = Translations$web$en.internal(_root);
   late final Translations$assetPicker$en assetPicker = Translations$assetPicker$en.internal(_root);
-  late final Translations$neusend$en neusend = Translations$neusend$en.internal(_root);
+  late final Translations$kutuma$en kutuma = Translations$kutuma$en.internal(_root);
 }
 
 // Path: general
@@ -318,9 +318,9 @@ class Translations$networkInterfacesPage$en {
   /// en: 'Network Interfaces'
   String get title => 'Network Interfaces';
 
-  /// en: 'By default, NeuSend uses all available network interfaces. You can exclude unwanted networks here. You need to restart the server to apply the changes.'
+  /// en: 'By default, Kutuma uses all available network interfaces. You can exclude unwanted networks here. You need to restart the server to apply the changes.'
   String get info =>
-      'By default, NeuSend uses all available network interfaces. You can exclude unwanted networks here. You need to restart the server to apply the changes.';
+      'By default, Kutuma uses all available network interfaces. You can exclude unwanted networks here. You need to restart the server to apply the changes.';
 
   /// en: 'Preview'
   String get preview => 'Preview';
@@ -470,8 +470,8 @@ class Translations$receiveOptionsPage$en {
   /// en: 'Save to folder'
   String get destination => _root.settingsTab.receive.destination;
 
-  /// en: '(NeuSend folder)'
-  String get appDirectory => '(NeuSend folder)';
+  /// en: '(Kutuma folder)'
+  String get appDirectory => '(Kutuma folder)';
 
   /// en: 'Save media to gallery'
   String get saveToGallery => _root.settingsTab.receive.saveToGallery;
@@ -570,8 +570,8 @@ class Translations$webSharePage$en {
   /// en: 'The PIN is "{pin}"'
   String pinHint({required Object pin}) => 'The PIN is "${pin}"';
 
-  /// en: 'NeuSend uses a self-signed certificate. You need to accept it in your browser.'
-  String get encryptionHint => 'NeuSend uses a self-signed certificate. You need to accept it in your browser.';
+  /// en: 'Kutuma uses a self-signed certificate. You need to accept it in your browser.'
+  String get encryptionHint => 'Kutuma uses a self-signed certificate. You need to accept it in your browser.';
 
   /// en: 'Pending requests: {n}'
   String pendingRequests({required Object n}) => 'Pending requests: ${n}';
@@ -597,11 +597,11 @@ class Translations$aboutPage$en {
 
   // Translations
 
-  /// en: 'About NeuSend'
-  String get title => 'About NeuSend';
+  /// en: 'About Kutuma'
+  String get title => 'About Kutuma';
 
   List<String> get description => [
-    'NeuSend is a free, open-source app that allows you to securely share files and messages with nearby devices over your local network without needing an internet connection.',
+    'Kutuma is a free, open-source app that allows you to securely share files and messages with nearby devices over your local network without needing an internet connection.',
     'This app is available on Android, iOS, macOS, Windows and Linux. You can find all download options on the official homepage.',
   ];
 
@@ -815,8 +815,8 @@ class Translations$tray$en {
   /// en: 'Open'
   String get open => _root.general.open;
 
-  /// en: 'Quit NeuSend'
-  String get close => 'Quit NeuSend';
+  /// en: 'Quit Kutuma'
+  String get close => 'Quit Kutuma';
 
   /// en: 'Exit'
   String get closeWindows => 'Exit';
@@ -949,9 +949,9 @@ class Translations$assetPicker$en {
   String get sUnitAssetCountLabel => 'count';
 }
 
-// Path: neusend
-class Translations$neusend$en {
-  Translations$neusend$en.internal(this._root);
+// Path: kutuma
+class Translations$kutuma$en {
+  Translations$kutuma$en.internal(this._root);
 
   final Translations _root; // ignore: unused_field
 
@@ -969,8 +969,8 @@ class Translations$neusend$en {
   /// en: 'Files go straight to devices on your network. Encryption is turned off. No account needed.'
   String get sendSubtitleUnencrypted => 'Files go straight to devices on your network. Encryption is turned off. No account needed.';
 
-  /// en: 'Keep NeuSend open to receive files from devices on your network.'
-  String get receiveSubtitle => 'Keep NeuSend open to receive files from devices on your network.';
+  /// en: 'Keep Kutuma open to receive files from devices on your network.'
+  String get receiveSubtitle => 'Keep Kutuma open to receive files from devices on your network.';
 
   /// en: 'Selected'
   String get selected => 'Selected';
@@ -1011,7 +1011,7 @@ class Translations$neusend$en {
   /// en: 'Visible as "{name}"'
   String visibleAs({required Object name}) => 'Visible as "${name}"';
 
-  late final Translations$neusend$receipts$en receipts = Translations$neusend$receipts$en.internal(_root);
+  late final Translations$kutuma$receipts$en receipts = Translations$kutuma$receipts$en.internal(_root);
 }
 
 // Path: receiveTab.infoBox
@@ -1164,8 +1164,8 @@ class Translations$settingsTab$general$en {
   /// en: 'Autostart: Start hidden'
   String get launchMinimized => 'Autostart: Start hidden';
 
-  /// en: 'Show NeuSend in context menu'
-  String get showInContextMenu => 'Show NeuSend in context menu';
+  /// en: 'Show Kutuma in context menu'
+  String get showInContextMenu => 'Show Kutuma in context menu';
 
   /// en: 'Software rendering'
   String get softwareRendering => 'Software rendering';
@@ -1763,9 +1763,9 @@ class Translations$dialogs$localNetworkUnauthorized$en {
   /// en: 'No permission'
   String get title => _root.dialogs.noPermission.title;
 
-  /// en: 'NeuSend can't find other devices without having the permission to scan the local network. Please grant this permission in the settings.'
+  /// en: 'Kutuma can't find other devices without having the permission to scan the local network. Please grant this permission in the settings.'
   String get description =>
-      'NeuSend can\'t find other devices without having the permission to scan the local network. Please grant this permission in the settings.';
+      'Kutuma can\'t find other devices without having the permission to scan the local network. Please grant this permission in the settings.';
 
   /// en: 'Settings'
   String get gotoSettings => 'Settings';
@@ -1930,8 +1930,8 @@ class Translations$dialogs$sendModeHelp$en {
   /// en: 'Sends files to multiple recipients. Selection will not be cleared after finished files transfer.'
   String get multiple => 'Sends files to multiple recipients. Selection will not be cleared after finished files transfer.';
 
-  /// en: 'Recipients who do not have NeuSend installed can download the selected files by opening the link in their browser.'
-  String get link => 'Recipients who do not have NeuSend installed can download the selected files by opening the link in their browser.';
+  /// en: 'Recipients who do not have Kutuma installed can download the selected files by opening the link in their browser.'
+  String get link => 'Recipients who do not have Kutuma installed can download the selected files by opening the link in their browser.';
 }
 
 // Path: dialogs.zoom
@@ -1946,9 +1946,9 @@ class Translations$dialogs$zoom$en {
   String get title => 'URL';
 }
 
-// Path: neusend.receipts
-class Translations$neusend$receipts$en {
-  Translations$neusend$receipts$en.internal(this._root);
+// Path: kutuma.receipts
+class Translations$kutuma$receipts$en {
+  Translations$kutuma$receipts$en.internal(this._root);
 
   final Translations _root; // ignore: unused_field
 
@@ -2123,12 +2123,12 @@ class Translations$neusend$receipts$en {
   /// en: 'Did not arrive'
   String get fileMissing => 'Did not arrive';
 
-  /// en: 'Records what two NeuSend devices exchanged, using each device's own clock. It does not show who was at the keyboard or whether a file was opened.'
+  /// en: 'Records what two Kutuma devices exchanged, using each device's own clock. It does not show who was at the keyboard or whether a file was opened.'
   String get disclaimer =>
-      'Records what two NeuSend devices exchanged, using each device\'s own clock. It does not show who was at the keyboard or whether a file was opened.';
+      'Records what two Kutuma devices exchanged, using each device\'s own clock. It does not show who was at the keyboard or whether a file was opened.';
 
-  /// en: 'This file is not a receipt NeuSend can read.'
-  String get invalidFile => 'This file is not a receipt NeuSend can read.';
+  /// en: 'This file is not a receipt Kutuma can read.'
+  String get invalidFile => 'This file is not a receipt Kutuma can read.';
 
   /// en: 'The file could not be saved.'
   String get saveFailed => 'The file could not be saved.';
@@ -2136,17 +2136,18 @@ class Translations$neusend$receipts$en {
   /// en: 'Saved.'
   String get saved => 'Saved.';
 
-  /// en: 'This PDF is not signed. The .neureceipt file saved with it is signed by both devices.'
-  String get pdfSignedBoth => 'This PDF is not signed. The .neureceipt file saved with it is signed by both devices.';
+  /// en: 'This PDF is not signed. The .kutumareceipt file saved with it is signed by both devices.'
+  String get pdfSignedBoth => 'This PDF is not signed. The .kutumareceipt file saved with it is signed by both devices.';
 
-  /// en: 'This PDF is not signed. The .neureceipt file saved with it is signed by one device only.'
-  String get pdfSignedOne => 'This PDF is not signed. The .neureceipt file saved with it is signed by one device only.';
+  /// en: 'This PDF is not signed. The .kutumareceipt file saved with it is signed by one device only.'
+  String get pdfSignedOne => 'This PDF is not signed. The .kutumareceipt file saved with it is signed by one device only.';
 
-  /// en: 'This PDF is not signed. The signatures in the .neureceipt file saved with it do not match.'
-  String get pdfSignedBroken => 'This PDF is not signed. The signatures in the .neureceipt file saved with it do not match.';
+  /// en: 'This PDF is not signed. The signatures in the .kutumareceipt file saved with it do not match.'
+  String get pdfSignedBroken => 'This PDF is not signed. The signatures in the .kutumareceipt file saved with it do not match.';
 
-  /// en: 'Some characters could not be printed and show as [?]. The exact names are in the .neureceipt file saved with this PDF.'
-  String get pdfMissing => 'Some characters could not be printed and show as [?]. The exact names are in the .neureceipt file saved with this PDF.';
+  /// en: 'Some characters could not be printed and show as [?]. The exact names are in the .kutumareceipt file saved with this PDF.'
+  String get pdfMissing =>
+      'Some characters could not be printed and show as [?]. The exact names are in the .kutumareceipt file saved with this PDF.';
 }
 
 // Path: settingsTab.general.brightnessOptions

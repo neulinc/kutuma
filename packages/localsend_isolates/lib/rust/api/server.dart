@@ -118,7 +118,7 @@ abstract class RsHttpServer implements RustOpaqueInterface {
   /// Passing `None` declines the request.
   Future<void> respondPrepareUpload({List<String>? acceptedFileIds});
 
-  /// NeuSend: answers a [RsServerEvent::Receipt] with this device's signed
+  /// Kutuma: answers a [RsServerEvent::Receipt] with this device's signed
   /// statement, or with `None` to answer with an error.
   Future<void> respondReceipt({required String sessionId, String? envelope});
 
@@ -212,7 +212,7 @@ sealed class RsServerEvent with _$RsServerEvent {
     required FileDto file,
   }) = RsServerEvent_FileUpload;
 
-  /// NeuSend: the sender posted its signed receipt statement, already checked
+  /// Kutuma: the sender posted its signed receipt statement, already checked
   /// against its certificate and this session. Answer with
   /// [RsHttpServer::respond_receipt].
   const factory RsServerEvent.receipt({

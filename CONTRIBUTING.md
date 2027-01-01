@@ -1,6 +1,6 @@
-# Contributing to NeuSend
+# Contributing to Kutuma
 
-NeuSend is Neulinc's fork of [LocalSend](https://github.com/localsend/localsend). Bug reports and small, focused
+Kutuma is Neulinc's fork of [LocalSend](https://github.com/localsend/localsend). Bug reports and small, focused
 pull requests are welcome.
 
 ## Build and check

@@ -1,5 +1,5 @@
 {
-  "appName": "NeuSend",
+  "appName": "Kutuma",
   "general": {
     "accept": "Aceptar",
     "accepted": "Aceptado",
@@ -111,7 +111,7 @@
       "minimizeToTray": "Cerrar: Minimizar ventana",
       "launchAtStartup": "Inicio automático",
       "launchMinimized": "Inicio automático: Iniciar minimizado",
-      "showInContextMenu": "Mostrar NeuSend en el menú contextual",
+      "showInContextMenu": "Mostrar Kutuma en el menú contextual",
       "softwareRendering": "Renderizado por software",
       "softwareRenderingDescription": "Úsalo si la ventana se queda en blanco, presenta errores gráficos o se cierra al iniciar. Se aplica tras reiniciar.",
       "animations": "Animaciones"
@@ -184,7 +184,7 @@
   },
   "networkInterfacesPage": {
     "title": "Interfaces de la red",
-    "info": "De forma predeterminada, NeuSend utiliza todas las interfaces de red disponibles. Aquí puede desactivar las redes no deseadas. Debe reiniciar el servidor para aplicar los cambios.",
+    "info": "De forma predeterminada, Kutuma utiliza todas las interfaces de red disponibles. Aquí puede desactivar las redes no deseadas. Debe reiniciar el servidor para aplicar los cambios.",
     "preview": "Vista previa",
     "whitelist": "Lista blanca",
     "blacklist": "Lista negra"
@@ -256,7 +256,7 @@
   "receiveOptionsPage": {
     "title": "Opciones",
     "destination": "@:settingsTab.receive.destination",
-    "appDirectory": "(Carpeta NeuSend)",
+    "appDirectory": "(Carpeta Kutuma)",
     "saveToGallery": "@:settingsTab.receive.saveToGallery",
     "saveToGalleryOff": "Desactivado automáticamente porque hay carpetas."
   },
@@ -308,16 +308,16 @@
     "autoAccept": "Aceptar solicitudes automáticamente",
     "requirePin": "Requerir PIN",
     "pinHint": "El PIN es \"{pin}\"",
-    "encryptionHint": "NeuSend utiliza un certificado autofirmado. Necesitas aceptarlo en el navegador.",
+    "encryptionHint": "Kutuma utiliza un certificado autofirmado. Necesitas aceptarlo en el navegador.",
     "pendingRequests": "Solicitudes pendientes: {n}"
   },
   "webReceivePage": {
     "title": "Recibir mediante enlace"
   },
   "aboutPage": {
-    "title": "Sobre NeuSend",
+    "title": "Sobre Kutuma",
     "description": [
-      "NeuSend es una aplicación libre, de código abierto, que te permite compartir archivos y mensajes de forma segura con dispositivos cercanos a través de tu red local sin necesidad de conexión a Internet.",
+      "Kutuma es una aplicación libre, de código abierto, que te permite compartir archivos y mensajes de forma segura con dispositivos cercanos a través de tu red local sin necesidad de conexión a Internet.",
       "Está disponible para Android, iOS, macOS, Windows y Linux. Puedes encontrar todas las opciones de descarga en la página web oficial."
     ],
     "author": "Autor",
@@ -416,7 +416,7 @@
     },
     "localNetworkUnauthorized": {
       "title": "@:dialogs.noPermission.title",
-      "description": "NeuSend no puede encontrar otros dispositivos sin tener permiso para escanear la red local. Por favor, concede este permiso en los ajustes.",
+      "description": "Kutuma no puede encontrar otros dispositivos sin tener permiso para escanear la red local. Por favor, concede este permiso en los ajustes.",
       "gotoSettings": "Ajustes"
     },
     "messageInput": {
@@ -463,7 +463,7 @@
       "title": "Modos de envío",
       "single": "Enviar archivos a un solo destino. La selección se borrará una vez finalizada la transferencia.",
       "multiple": "Enviar archivos a múltiples destinos. La selección no se borrará.",
-      "link": "Los destinatarios que no tengan NeuSend instalado pueden descargar los archivos seleccionados abriendo el enlace en su navegador."
+      "link": "Los destinatarios que no tengan Kutuma instalado pueden descargar los archivos seleccionados abriendo el enlace en su navegador."
     },
     "zoom": {
       "title": "URL"
@@ -476,7 +476,7 @@
   "tray": {
     "@info": "Las directrices de Apple son muy estrictas en cuanto a la expresión 'cerrar'.",
     "open": "@:general.open",
-    "close": "Cerrar NeuSend",
+    "close": "Cerrar Kutuma",
     "closeWindows": "Cerrar"
   },
   "web": {

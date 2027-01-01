@@ -40,7 +40,7 @@ class TranslationsJa extends Translations with BaseTranslations<AppLocale, Trans
 
   // Translations
   @override
-  String get appName => 'NeuSend';
+  String get appName => 'Kutuma';
   @override
   late final _Translations$general$ja general = _Translations$general$ja._(_root);
   @override
@@ -288,7 +288,7 @@ class _Translations$networkInterfacesPage$ja extends Translations$networkInterfa
   @override
   String get title => 'ネットワークインターフェース';
   @override
-  String get info => 'デフォルトでは、NeuSend は利用可能なすべてのネットワークインターフェースを使用します。不要なネットワークを除外するには、ここで設定できます。変更を適用するには、サーバーを再起動する必要があります。';
+  String get info => 'デフォルトでは、Kutuma は利用可能なすべてのネットワークインターフェースを使用します。不要なネットワークを除外するには、ここで設定できます。変更を適用するには、サーバーを再起動する必要があります。';
   @override
   String get preview => 'プレビュー';
   @override
@@ -415,7 +415,7 @@ class _Translations$receiveOptionsPage$ja extends Translations$receiveOptionsPag
   @override
   String get destination => _root.settingsTab.receive.destination;
   @override
-  String get appDirectory => '(NeuSend フォルダー)';
+  String get appDirectory => '(Kutuma フォルダー)';
   @override
   String get saveToGallery => _root.settingsTab.receive.saveToGallery;
   @override
@@ -494,7 +494,7 @@ class _Translations$webSharePage$ja extends Translations$webSharePage$en {
   @override
   String pinHint({required Object pin}) => 'PINコードは "${pin}" です';
   @override
-  String get encryptionHint => 'NeuSendは自己署名証明書を使用しているため、ブラウザーで証明書を許可する必要があります。';
+  String get encryptionHint => 'Kutumaは自己署名証明書を使用しているため、ブラウザーで証明書を許可する必要があります。';
   @override
   String pendingRequests({required Object n}) => '保留中のリクエスト数: ${n}';
 }
@@ -518,10 +518,10 @@ class _Translations$aboutPage$ja extends Translations$aboutPage$en {
 
   // Translations
   @override
-  String get title => 'NeuSendについて';
+  String get title => 'Kutumaについて';
   @override
   List<String> get description => [
-    'NeuSendは無料のオープンソースアプリで、インターネットに接続することなく、ローカルネットワーク経由で近くにあるデバイスとファイルやメッセージを安全に共有することができます。',
+    'Kutumaは無料のオープンソースアプリで、インターネットに接続することなく、ローカルネットワーク経由で近くにあるデバイスとファイルやメッセージを安全に共有することができます。',
     '本アプリはAndroid、iOS、macOS、Windows、Linuxで利用でき、公式ホームページからダウンロードすることができます。',
   ];
   @override
@@ -660,7 +660,7 @@ class _Translations$tray$ja extends Translations$tray$en {
   @override
   String get open => _root.general.open;
   @override
-  String get close => 'NeuSendを終了';
+  String get close => 'Kutumaを終了';
   @override
   String get closeWindows => '終了';
 }
@@ -874,7 +874,7 @@ class _Translations$settingsTab$general$ja extends Translations$settingsTab$gene
   @override
   String get launchMinimized => '自動起動時: 隠れた状態で開始';
   @override
-  String get showInContextMenu => 'コンテキストメニューにNeuSendを表示';
+  String get showInContextMenu => 'コンテキストメニューにKutumaを表示';
   @override
   String get softwareRendering => 'ソフトウェアレンダリング';
   @override
@@ -1361,7 +1361,7 @@ class _Translations$dialogs$localNetworkUnauthorized$ja extends Translations$dia
   @override
   String get title => _root.dialogs.noPermission.title;
   @override
-  String get description => 'ローカルネットワークをスキャンする権限がないと、NeuSendは他のデバイスを見つけることができません。設定よりこの権限を付与してください。';
+  String get description => 'ローカルネットワークをスキャンする権限がないと、Kutumaは他のデバイスを見つけることができません。設定よりこの権限を付与してください。';
   @override
   String get gotoSettings => '設定';
 }
@@ -1503,7 +1503,7 @@ class _Translations$dialogs$sendModeHelp$ja extends Translations$dialogs$sendMod
   @override
   String get multiple => '複数の受信者にファイルを送信します。ファイルの選択は解除されません。';
   @override
-  String get link => 'NeuSendをインストールしていない受信者でも、ブラウザでリンクを開くことで選択したファイルをダウンロードできます。';
+  String get link => 'Kutumaをインストールしていない受信者でも、ブラウザでリンクを開くことで選択したファイルをダウンロードできます。';
 }
 
 // Path: dialogs.zoom

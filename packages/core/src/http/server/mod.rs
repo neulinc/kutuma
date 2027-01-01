@@ -49,7 +49,7 @@ pub struct ServerConfigV2 {
     /// Channel on which the server emits events that must be handled by the application.
     pub event_tx: mpsc::Sender<ServerEventV2>,
 
-    /// NeuSend: whether the application exchanges transfer receipts, i.e.
+    /// Kutuma: whether the application exchanges transfer receipts, i.e.
     /// answers [ServerEventV2::Receipt]. Senders are only told so if it does.
     pub receipts: bool,
 }
@@ -70,7 +70,7 @@ pub(crate) struct V2State {
 
     pub(crate) offers_receipts: bool,
 
-    /// Sessions that may still exchange a NeuSend receipt, by session ID.
+    /// Sessions that may still exchange a Kutuma receipt, by session ID.
     pub(crate) receipts: Mutex<common::receipt::ReceiptSlots>,
 
     /// Maps client IPs to the number of failed PIN attempts.

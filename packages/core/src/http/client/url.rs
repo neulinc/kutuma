@@ -15,8 +15,8 @@ pub struct TargetUrl<'a> {
 pub enum ApiVersion {
     V2,
     V3,
-    /// NeuSend additions, outside of the LocalSend paths.
-    NeuSend,
+    /// Kutuma additions, outside of the LocalSend paths.
+    Kutuma,
 }
 
 impl<'a> TargetUrl<'a> {
@@ -37,7 +37,7 @@ impl<'a> TargetUrl<'a> {
             match self.version {
                 ApiVersion::V2 => "localsend/v2",
                 ApiVersion::V3 => "localsend/v3",
-                ApiVersion::NeuSend => "neusend/v1",
+                ApiVersion::Kutuma => "neusend/v1",
             },
             self.path
         );

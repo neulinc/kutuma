@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "Neulinc LLC" "\0"
-            VALUE "FileDescription", "NeuSend" "\0"
+            VALUE "FileDescription", "Kutuma" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "neusend" "\0"
+            VALUE "InternalName", "kutuma" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2022-2026 Tien Nam Do. Modifications (C) 2026 Neulinc LLC" "\0"
-            VALUE "OriginalFilename", "neusend.exe" "\0"
-            VALUE "ProductName", "NeuSend" "\0"
+            VALUE "OriginalFilename", "kutuma.exe" "\0"
+            VALUE "ProductName", "Kutuma" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

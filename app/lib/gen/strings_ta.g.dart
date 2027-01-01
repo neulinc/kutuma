@@ -40,7 +40,7 @@ class TranslationsTa extends Translations with BaseTranslations<AppLocale, Trans
 
   // Translations
   @override
-  String get appName => 'NeuSend';
+  String get appName => 'Kutuma';
   @override
   late final _Translations$general$ta general = _Translations$general$ta._(_root);
   @override
@@ -418,7 +418,7 @@ class _Translations$receiveOptionsPage$ta extends Translations$receiveOptionsPag
   @override
   String get destination => '@: setsionStab.receive.destination';
   @override
-  String get appDirectory => '(NeuSend கோப்புறை)';
+  String get appDirectory => '(Kutuma கோப்புறை)';
   @override
   String get saveToGallery => '@: settionstab.receive.savetogallery';
   @override
@@ -497,7 +497,7 @@ class _Translations$webSharePage$ta extends Translations$webSharePage$en {
   @override
   String pinHint({required Object pin}) => 'PIN "${pin}" ஆகும்';
   @override
-  String get encryptionHint => 'NeuSend ஒரு சுய கையொப்பம் செய்யப்பட்ட சான்றிதழைப் பயன்படுத்துகிறது. உங்களின் உலாவியில் அதை ஏற்க வேண்டும்.';
+  String get encryptionHint => 'Kutuma ஒரு சுய கையொப்பம் செய்யப்பட்ட சான்றிதழைப் பயன்படுத்துகிறது. உங்களின் உலாவியில் அதை ஏற்க வேண்டும்.';
   @override
   String pendingRequests({required Object n}) => 'நிலுவை கோரிக்கைகள்: ${n}';
 }
@@ -521,10 +521,10 @@ class _Translations$aboutPage$ta extends Translations$aboutPage$en {
 
   // Translations
   @override
-  String get title => 'NeuSend பற்றி';
+  String get title => 'Kutuma பற்றி';
   @override
   List<String> get description => [
-    'NeuSend என்பது ஒரு இலவச, திறந்த மூல செயலி ஆகும், இது உங்களுக்கு உங்களின் உள்ளூர் நெட்வொர்க்கின் மூலம் அருகிலுள்ள சாதனங்களுடன் இணையம் தேவையின்றி பாதுகாப்பாக கோப்புகள் மற்றும் செய்திகளை பகிர அனுமதிக்கிறது.',
+    'Kutuma என்பது ஒரு இலவச, திறந்த மூல செயலி ஆகும், இது உங்களுக்கு உங்களின் உள்ளூர் நெட்வொர்க்கின் மூலம் அருகிலுள்ள சாதனங்களுடன் இணையம் தேவையின்றி பாதுகாப்பாக கோப்புகள் மற்றும் செய்திகளை பகிர அனுமதிக்கிறது.',
     'இந்த செயலி Android, iOS, macOS, Windows மற்றும் Linux-ல் கிடைக்கிறது. அனைத்து பதிவிறக்கம் விருப்பங்களையும் உத்தியோகபூர்வ இணையதளத்தில் காணலாம்.',
   ];
   @override
@@ -747,7 +747,7 @@ class _Translations$tray$ta extends Translations$tray$en {
   @override
   String get open => '@: general.open';
   @override
-  String get close => 'NeuSend-ஐ நிறுத்து';
+  String get close => 'Kutuma-ஐ நிறுத்து';
   @override
   String get closeWindows => 'வெளியேறு';
 }
@@ -962,7 +962,7 @@ class _Translations$settingsTab$general$ta extends Translations$settingsTab$gene
   @override
   String get launchMinimized => 'ஆட்டோஸ்டார்ட்: மறைக்கப்பட்ட தொடக்கம்';
   @override
-  String get showInContextMenu => 'சூழல் மெனுவில் NeuSend ஐக் காட்டு';
+  String get showInContextMenu => 'சூழல் மெனுவில் Kutuma ஐக் காட்டு';
   @override
   String get softwareRendering => 'மென்பொருள் ரெண்டரிங்';
   @override
@@ -1456,7 +1456,7 @@ class _Translations$dialogs$localNetworkUnauthorized$ta extends Translations$dia
   String get title => '@: உரையாடல்.நோபர்மிசன்.டிடில்';
   @override
   String get description =>
-      'NeuSend உள்நாட்டு நெட்வொர்க்கை ஸ்கேன் செய்ய அனுமதியின்றி சாதனங்களை கண்டறிய முடியாது. தயவுசெய்து அமைப்புகளில் இந்த அனுமதியை வழங்கவும்.';
+      'Kutuma உள்நாட்டு நெட்வொர்க்கை ஸ்கேன் செய்ய அனுமதியின்றி சாதனங்களை கண்டறிய முடியாது. தயவுசெய்து அமைப்புகளில் இந்த அனுமதியை வழங்கவும்.';
   @override
   String get gotoSettings => 'அமைப்புகள்';
 }
@@ -1600,7 +1600,7 @@ class _Translations$dialogs$sendModeHelp$ta extends Translations$dialogs$sendMod
   String get multiple => 'கோப்புகளை பல பெறுநர்களுக்கு அனுப்புகிறது. கோப்புகள் பரிமாற்றம் முடிந்த பிறகு தேர்வு அழிக்கப்படாது.';
   @override
   String get link =>
-      'NeuSend நிறுவப்படாத பெறுநர்கள் தங்கள் உலாவியில் இணைப்பைத் திறக்க மூலம் தேர்ந்தெடுக்கப்பட்ட கோப்புகளை பதிவிறக்கம் செய்ய முடியும்.';
+      'Kutuma நிறுவப்படாத பெறுநர்கள் தங்கள் உலாவியில் இணைப்பைத் திறக்க மூலம் தேர்ந்தெடுக்கப்பட்ட கோப்புகளை பதிவிறக்கம் செய்ய முடியும்.';
 }
 
 // Path: dialogs.zoom

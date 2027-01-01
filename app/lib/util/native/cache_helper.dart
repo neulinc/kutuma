@@ -37,7 +37,7 @@ Future<void> _clear(RootIsolateToken token) async {
     checkPlatform([TargetPlatform.iOS])
         ? PathProviderFoundation()
               .getContainerPath(
-                appGroupIdentifier: 'group.com.neulinc.neusend',
+                appGroupIdentifier: 'group.com.neulinc.kutuma',
               )
               .then((directoryPath) async {
                 if (directoryPath == null) {

@@ -58,7 +58,7 @@ pub enum RsServerEvent {
         file: FileDto,
     },
 
-    /// NeuSend: the sender posted its signed receipt statement, already checked
+    /// Kutuma: the sender posted its signed receipt statement, already checked
     /// against its certificate and this session. Answer with
     /// [RsHttpServer::respond_receipt].
     Receipt {
@@ -508,7 +508,7 @@ impl RsHttpServer {
         }
     }
 
-    /// NeuSend: answers a [RsServerEvent::Receipt] with this device's signed
+    /// Kutuma: answers a [RsServerEvent::Receipt] with this device's signed
     /// statement, or with `None` to answer with an error.
     pub async fn respond_receipt(&self, session_id: String, envelope: Option<String>) {
         let reply_tx = self.pending_receipts.lock().await.remove(&session_id);

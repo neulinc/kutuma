@@ -1,5 +1,5 @@
 {
-  "appName": "NeuSend",
+  "appName": "Kutuma",
   "general": {
     "accept": "Aceitar",
     "accepted": "Aceito",
@@ -111,7 +111,7 @@
       "minimizeToTray": "Minimizar para a área de notificação ao fechar",
       "launchAtStartup": "Abrir automaticamente após iniciar sessão",
       "launchMinimized": "Início automático: Abrir minimizado",
-      "showInContextMenu": "Mostrar NeuSend no menu de contexto",
+      "showInContextMenu": "Mostrar Kutuma no menu de contexto",
       "softwareRendering": "Renderização por software",
       "softwareRenderingDescription": "Utilize se a janela ficar em branco, apresentar falhas ou fechar ao iniciar. Tem efeito após reiniciar.",
       "animations": "Animações"
@@ -184,7 +184,7 @@
   },
   "networkInterfacesPage": {
     "title": "Interfaces de rede",
-    "info": "Por padrão, o NeuSend utiliza todas as interfaces de rede disponíveis. Pode excluir as redes indesejadas aqui. É necessário reiniciar o servidor para aplicar as alterações.",
+    "info": "Por padrão, o Kutuma utiliza todas as interfaces de rede disponíveis. Pode excluir as redes indesejadas aqui. É necessário reiniciar o servidor para aplicar as alterações.",
     "preview": "Anterior",
     "whitelist": "Lista branca",
     "blacklist": "Lista negra"
@@ -256,7 +256,7 @@
   "receiveOptionsPage": {
     "title": "Opções",
     "destination": "@:settingsTab.receive.destination",
-    "appDirectory": "(pasta NeuSend)",
+    "appDirectory": "(pasta Kutuma)",
     "saveToGallery": "@:settingsTab.receive.saveToGallery",
     "saveToGalleryOff": "Opção desligada automaticamente pois uma pasta está a ser transferida."
   },
@@ -308,16 +308,16 @@
     "autoAccept": "Aceitar pedidos automaticamente",
     "requirePin": "Solicitar PIN",
     "pinHint": "O PIN é \"{pin}\"",
-    "encryptionHint": "O NeuSend utiliza um certificado assinado automaticamente. Precisa de aceitá-lo no navegador.",
+    "encryptionHint": "O Kutuma utiliza um certificado assinado automaticamente. Precisa de aceitá-lo no navegador.",
     "pendingRequests": "Pedidos pendentes: {n}"
   },
   "webReceivePage": {
     "title": "Receber via ligação"
   },
   "aboutPage": {
-    "title": "Acerca do NeuSend",
+    "title": "Acerca do Kutuma",
     "description": [
-      "O NeuSend é uma aplicação gratuita e de código aberto que permite partilhar ficheiros e mensagens de forma segura com dispositivos próximos através da sua rede local, sem a necessidade de uma ligação à Internet.",
+      "O Kutuma é uma aplicação gratuita e de código aberto que permite partilhar ficheiros e mensagens de forma segura com dispositivos próximos através da sua rede local, sem a necessidade de uma ligação à Internet.",
       "Esta aplicação está disponível para Android, iOS, macOS, Windows e Linux. Pode encontrar todas as opções para descarregar na página oficial."
     ],
     "author": "Autor",
@@ -489,7 +489,7 @@
     },
     "localNetworkUnauthorized": {
       "title": "@:dialogs.noPermission.title",
-      "description": "O NeuSend não consegue encontrar outros dispositivos sem ter a permissão para analisar a rede local. Conceda esta permissão nas definições.",
+      "description": "O Kutuma não consegue encontrar outros dispositivos sem ter a permissão para analisar a rede local. Conceda esta permissão nas definições.",
       "gotoSettings": "Definições"
     },
     "messageInput": {
@@ -536,7 +536,7 @@
       "title": "Modos de envio",
       "single": "Envia ficheiros para um destinatário. A seleção será apagada após a conclusão da transferência dos ficheiros.",
       "multiple": "Envia ficheiros para vários destinatários. A seleção não será apagada.",
-      "link": "Os destinatários que não têm o NeuSend instalado podem descarregar os ficheiros selecionados abrindo o link fornecido no navegador."
+      "link": "Os destinatários que não têm o Kutuma instalado podem descarregar os ficheiros selecionados abrindo o link fornecido no navegador."
     },
     "zoom": {
       "title": "URL"
@@ -549,7 +549,7 @@
   "tray": {
     "@info": "Apple Guidelines are very strict about the 'close' wording.",
     "open": "@:general.open",
-    "close": "Fechar o NeuSend",
+    "close": "Fechar o Kutuma",
     "closeWindows": "Sair"
   },
   "web": {

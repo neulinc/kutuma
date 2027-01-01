@@ -32,7 +32,7 @@ class DeviceListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final badgeColor = NeuSendColors.of(Theme.of(context).brightness).badge;
+    final badgeColor = KutumaColors.of(Theme.of(context).brightness).badge;
     return CustomListTile(
       icon: Icon(device.deviceType.icon, size: 46),
       title: Row(

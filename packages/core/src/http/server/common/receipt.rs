@@ -1,4 +1,4 @@
-//! NeuSend (Modified by Neulinc: new file): which sessions may exchange a receipt.
+//! Kutuma (Modified by Neulinc: new file): which sessions may exchange a receipt.
 
 use std::collections::HashMap;
 use std::time::{Duration, Instant};

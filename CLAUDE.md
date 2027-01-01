@@ -6,8 +6,8 @@ Flutter version in `.fvmrc` and the system-wide toolchain will not match it.
 Build the Windows app with the script, not with `fvm flutter build windows`:
 
 ```
-powershell -ExecutionPolicy Bypass -File support/scripts/neusend_build_windows.ps1            # debug
-powershell -ExecutionPolicy Bypass -File support/scripts/neusend_build_windows.ps1 -Release
+powershell -ExecutionPolicy Bypass -File support/scripts/kutuma_build_windows.ps1            # debug
+powershell -ExecutionPolicy Bypass -File support/scripts/kutuma_build_windows.ps1 -Release
 ```
 
 Flutter compares recorded build paths case-sensitively, so mixing `c:\` and `C:\` builds makes it delete the C++
@@ -18,4 +18,4 @@ Checks, from `app/`: `fvm dart format --set-exit-if-changed lib test` (150 colum
 `fvm flutter test`. After changing translations run `fvm dart run slang`. In `packages/core`, always build and test
 with `--features full`.
 
-@neusend-kit/docs/neusend/SPEC.md
+@neusend-kit/docs/kutuma/SPEC.md

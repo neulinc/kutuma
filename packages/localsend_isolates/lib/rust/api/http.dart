@@ -39,7 +39,7 @@ RsHttpClient createClient({
 abstract class RsHttpClient implements RustOpaqueInterface {
   Future<void> cancel({required ProtocolType protocol, required String ip, required int port, required String sessionId});
 
-  /// NeuSend: sends this device's signed receipt statement and returns the
+  /// Kutuma: sends this device's signed receipt statement and returns the
   /// receiver's. The answer is unchecked, see `accept_receipt`.
   Future<String> postReceipt({
     required ProtocolType protocol,

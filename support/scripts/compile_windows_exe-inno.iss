@@ -1,5 +1,5 @@
 ; Modified by Neulinc
-; The NeuSend installer. Build it with support/scripts/neusend_installer.ps1, which also collects the files it packs.
+; The Kutuma installer. Build it with support/scripts/kutuma_installer.ps1, which also collects the files it packs.
 ; The script is not signed: Windows SmartScreen warns about the installer until it is.
 
 #ifndef PayloadDir
@@ -9,16 +9,16 @@
   #define ResultDir "..\..\app\build\installer\result"
 #endif
 
-#define MyAppName "NeuSend"
+#define MyAppName "Kutuma"
 #define MyAppVersion "0.2.0"
 #define MyAppPublisher "Neulinc LLC"
-#define MyAppURL "https://neusend.app"
-#define MyAppExeName "neusend.exe"
+#define MyAppURL "https://neulinc.com/kutuma"
+#define MyAppExeName "kutuma.exe"
 
 [Setup]
 ; NOTE: AppId identifies the application, so that an update replaces the installed version. Never change it,
 ; and never use LocalSend's: both must be installable next to each other.
-AppId={{ED6A4730-F389-4AEE-9B7B-8DDDDE9E89CA}
+AppId={{2F4B9AB7-37F7-4C43-AF6F-A4A0581E6183}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
@@ -33,7 +33,7 @@ PrivilegesRequiredOverridesAllowed=dialog
 ; Flutter needs Windows 10 or later.
 MinVersion=10.0
 OutputDir={#ResultDir}
-OutputBaseFilename=NeuSend-{#MyAppVersion}-windows-x86-64-setup
+OutputBaseFilename=Kutuma-{#MyAppVersion}-windows-x86-64-setup
 SetupIconFile=..\..\app\windows\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 LicenseFile=..\..\LICENSE
@@ -66,9 +66,9 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-; [UninstallRun] runs before any file is removed. NeuSend may still be running (e.g. hidden in the tray after autostart),
+; [UninstallRun] runs before any file is removed. Kutuma may still be running (e.g. hidden in the tray after autostart),
 ; which would keep its exe and DLLs in use. Terminate the instances started from this installation, also those of other users.
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$exe = Join-Path $PWD.Path '{#MyAppExeName}'; Get-Process neusend -ErrorAction SilentlyContinue | Where-Object Path -eq $exe | ForEach-Object {{ $_.Kill(); $_.WaitForExit(10000) }"""; WorkingDir: {app}; Flags: runhidden waituntilterminated; RunOnceId: "CloseApp"
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$exe = Join-Path $PWD.Path '{#MyAppExeName}'; Get-Process kutuma -ErrorAction SilentlyContinue | Where-Object Path -eq $exe | ForEach-Object {{ $_.Kill(); $_.WaitForExit(10000) }"""; WorkingDir: {app}; Flags: runhidden waituntilterminated; RunOnceId: "CloseApp"
 ; The app itself, not this installer, creates the "Send to" shortcut on its first start (context_menu_helper.dart). Remove it if it
 ; starts this installation. This runs in 64-bit PowerShell because a 32-bit process, like the uninstaller, reads a shortcut
 ; into C:\Program Files as C:\Program Files (x86).
@@ -79,14 +79,14 @@ Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=
 [Code]
 const
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
-  RunValue = 'NeuSend';
+  RunValue = 'Kutuma';
 
 function IsAppExe(Path: String): Boolean;
 begin
   Result := CompareText(Path, ExpandConstant('{app}\{#MyAppExeName}')) = 0;
 end;
 
-// The exe of a command line like "C:\Program Files\NeuSend\neusend.exe" --hidden
+// The exe of a command line like "C:\Program Files\Kutuma\kutuma.exe" --hidden
 function CommandExe(Command: String): String;
 var
   P: Integer;

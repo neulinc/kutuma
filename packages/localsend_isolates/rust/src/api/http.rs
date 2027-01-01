@@ -160,7 +160,7 @@ impl RsHttpClient {
         });
     }
 
-    /// NeuSend: sends this device's signed receipt statement and returns the
+    /// Kutuma: sends this device's signed receipt statement and returns the
     /// receiver's. The answer is unchecked, see `accept_receipt`.
     pub async fn post_receipt(
         &self,

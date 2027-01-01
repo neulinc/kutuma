@@ -26,7 +26,7 @@ import java.util.Locale
 import java.util.TimeZone
 
 
-private const val CHANNEL = "com.neulinc.neusend/localsend"
+private const val CHANNEL = "com.neulinc.kutuma/localsend"
 private const val REQUEST_CODE_PICK_DIRECTORY = 1
 private const val REQUEST_CODE_PICK_DIRECTORY_PATH = 2
 private const val REQUEST_CODE_PICK_FILE = 3

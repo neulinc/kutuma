@@ -109,7 +109,7 @@ pub struct PrepareUploadResponseDtoV2 {
     /// Only contains files that were accepted by the receiver.
     pub files: HashMap<String, String>,
 
-    /// Set by NeuSend receivers that exchange signed transfer receipts.
+    /// Set by Kutuma receivers that exchange signed transfer receipts.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub neusend_receipt: Option<u32>,
 }

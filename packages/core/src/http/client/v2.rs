@@ -285,7 +285,7 @@ impl LsHttpClientV2 {
         }
     }
 
-    /// NeuSend: exchanges signed receipt statements.
+    /// Kutuma: exchanges signed receipt statements.
     ///
     /// POST /api/neusend/v1/receipt?sessionId=...
     pub async fn post_receipt(
@@ -297,7 +297,7 @@ impl LsHttpClientV2 {
         body: String,
     ) -> Result<String, ClientError> {
         let url = TargetUrl {
-            version: ApiVersion::NeuSend,
+            version: ApiVersion::Kutuma,
             protocol: protocol.as_str(),
             host: ip.to_string(),
             port,

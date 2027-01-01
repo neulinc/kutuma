@@ -7007,7 +7007,7 @@ class RsHttpClientImpl extends RustOpaque implements RsHttpClient {
   Future<void> cancel({required ProtocolType protocol, required String ip, required int port, required String sessionId}) =>
       RustLib.instance.api.crateApiHttpRsHttpClientCancel(that: this, protocol: protocol, ip: ip, port: port, sessionId: sessionId);
 
-  /// NeuSend: sends this device's signed receipt statement and returns the
+  /// Kutuma: sends this device's signed receipt statement and returns the
   /// receiver's. The answer is unchecked, see `accept_receipt`.
   Future<String> postReceipt({
     required ProtocolType protocol,
@@ -7179,7 +7179,7 @@ class RsHttpServerImpl extends RustOpaque implements RsHttpServer {
   Future<void> respondPrepareUpload({List<String>? acceptedFileIds}) =>
       RustLib.instance.api.crateApiServerRsHttpServerRespondPrepareUpload(that: this, acceptedFileIds: acceptedFileIds);
 
-  /// NeuSend: answers a [RsServerEvent::Receipt] with this device's signed
+  /// Kutuma: answers a [RsServerEvent::Receipt] with this device's signed
   /// statement, or with `None` to answer with an error.
   Future<void> respondReceipt({required String sessionId, String? envelope}) =>
       RustLib.instance.api.crateApiServerRsHttpServerRespondReceipt(that: this, sessionId: sessionId, envelope: envelope);

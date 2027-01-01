@@ -2,9 +2,9 @@
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/kutuma/widgets/kutuma_page.dart';
+import 'package:localsend_app/kutuma/widgets/kutuma_pulse_logo.dart';
 import 'package:localsend_app/model/state/server/server_state.dart';
-import 'package:localsend_app/neusend/widgets/neusend_page.dart';
-import 'package:localsend_app/neusend/widgets/neusend_pulse_logo.dart';
 import 'package:localsend_app/pages/home_page.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
 import 'package:localsend_app/pages/web_share_page.dart';
@@ -32,13 +32,13 @@ class _ReceiveTabState extends State<ReceiveTab> {
     final alias = context.watch(settingsProvider.select((s) => s.alias));
     final serverState = context.watch(serverProvider);
     final localIps = context.watch(localIpProvider.select((s) => s.localIps));
-    final colors = NeuSendColors.of(Theme.of(context).brightness);
+    final colors = KutumaColors.of(Theme.of(context).brightness);
 
-    return NeuSendPage(
+    return KutumaPage(
       children: [
-        NeuSendHeaderCard(
+        KutumaHeaderCard(
           title: t.receiveTab.title,
-          subtitle: t.neusend.receiveSubtitle,
+          subtitle: t.kutuma.receiveSubtitle,
           actions: [
             OutlinedButton(
               onPressed: () async {
@@ -66,7 +66,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
                           builder: (context, ref) {
                             final animations = ref.watch(animationProvider);
                             final activeTab = ref.watch(homePageControllerProvider.select((state) => state.currentTab));
-                            return NeuSendPulseLogo(
+                            return KutumaPulseLogo(
                               animate: serverState != null && animations && activeTab == HomeTab.receive,
                             );
                           },

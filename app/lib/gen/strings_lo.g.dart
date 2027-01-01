@@ -40,7 +40,7 @@ class TranslationsLo extends Translations with BaseTranslations<AppLocale, Trans
 
   // Translations
   @override
-  String get appName => 'NeuSend';
+  String get appName => 'Kutuma';
   @override
   late final _Translations$general$lo general = _Translations$general$lo._(_root);
   @override
@@ -291,7 +291,7 @@ class _Translations$networkInterfacesPage$lo extends Translations$networkInterfa
   String get title => 'ອິນເຕີເຟສເຄືອຂ່າຍ';
   @override
   String get info =>
-      'ໂດຍຄ່າເລີ່ມຕົ້ນ NeuSend ໃຊ້ອິນເຕີເຟສເຄືອຂ່າຍທັງໝົດທີ່ມີ. ທ່ານສາມາດຍົກເວັ້ນເຄືອຂ່າຍທີ່ບໍ່ຕ້ອງການໄດ້ຢູ່ນີ້. ທ່ານຕ້ອງເລີ່ມເຊີບເວີໃໝ່ເພື່ອນຳໃຊ້ການປ່ຽນແປງ.';
+      'ໂດຍຄ່າເລີ່ມຕົ້ນ Kutuma ໃຊ້ອິນເຕີເຟສເຄືອຂ່າຍທັງໝົດທີ່ມີ. ທ່ານສາມາດຍົກເວັ້ນເຄືອຂ່າຍທີ່ບໍ່ຕ້ອງການໄດ້ຢູ່ນີ້. ທ່ານຕ້ອງເລີ່ມເຊີບເວີໃໝ່ເພື່ອນຳໃຊ້ການປ່ຽນແປງ.';
   @override
   String get preview => 'ຕົວຢ່າງ';
   @override
@@ -418,7 +418,7 @@ class _Translations$receiveOptionsPage$lo extends Translations$receiveOptionsPag
   @override
   String get destination => _root.settingsTab.receive.destination;
   @override
-  String get appDirectory => '(ໂຟລເດີ NeuSend)';
+  String get appDirectory => '(ໂຟລເດີ Kutuma)';
   @override
   String get saveToGallery => _root.settingsTab.receive.saveToGallery;
   @override
@@ -497,7 +497,7 @@ class _Translations$webSharePage$lo extends Translations$webSharePage$en {
   @override
   String pinHint({required Object pin}) => 'PIN ຄື "${pin}"';
   @override
-  String get encryptionHint => 'NeuSend ໃຊ້ໃບຮັບຮອງທີ່ເຊັນດ້ວຍຕົນເອງ. ທ່ານຕ້ອງຍອມຮັບມັນຢູ່ໃນບຣາວເຊີຂອງທ່ານ.';
+  String get encryptionHint => 'Kutuma ໃຊ້ໃບຮັບຮອງທີ່ເຊັນດ້ວຍຕົນເອງ. ທ່ານຕ້ອງຍອມຮັບມັນຢູ່ໃນບຣາວເຊີຂອງທ່ານ.';
   @override
   String pendingRequests({required Object n}) => 'ຄຳຂໍທີ່ລໍຖ້າ: ${n}';
 }
@@ -521,10 +521,10 @@ class _Translations$aboutPage$lo extends Translations$aboutPage$en {
 
   // Translations
   @override
-  String get title => 'ກ່ຽວກັບ NeuSend';
+  String get title => 'ກ່ຽວກັບ Kutuma';
   @override
   List<String> get description => [
-    'NeuSend ເປັນແອັບຟຣີແບບໂອເພັນຊອດ ທີ່ໃຫ້ທ່ານແບ່ງປັນໄຟລ໌ ແລະ ຂໍ້ຄວາມກັບອຸປະກອນໃກ້ຄຽງຜ່ານເຄືອຂ່າຍທ້ອງຖິ່ນຂອງທ່ານໄດ້ຢ່າງປອດໄພ ໂດຍບໍ່ຈຳເປັນຕ້ອງມີການເຊື່ອມຕໍ່ອິນເຕີເນັດ.',
+    'Kutuma ເປັນແອັບຟຣີແບບໂອເພັນຊອດ ທີ່ໃຫ້ທ່ານແບ່ງປັນໄຟລ໌ ແລະ ຂໍ້ຄວາມກັບອຸປະກອນໃກ້ຄຽງຜ່ານເຄືອຂ່າຍທ້ອງຖິ່ນຂອງທ່ານໄດ້ຢ່າງປອດໄພ ໂດຍບໍ່ຈຳເປັນຕ້ອງມີການເຊື່ອມຕໍ່ອິນເຕີເນັດ.',
     'ແອັບນີ້ມີໃຫ້ໃຊ້ໃນ Android, iOS, macOS, Windows ແລະ Linux. ທ່ານສາມາດຊອກຫາທາງເລືອກການດາວໂຫຼດທັງໝົດໄດ້ຢູ່ໜ້າຫຼັກຢ່າງເປັນທາງການ.',
   ];
   @override
@@ -744,7 +744,7 @@ class _Translations$tray$lo extends Translations$tray$en {
   @override
   String get open => _root.general.open;
   @override
-  String get close => 'ອອກຈາກ NeuSend';
+  String get close => 'ອອກຈາກ Kutuma';
   @override
   String get closeWindows => 'ອອກ';
 }
@@ -958,7 +958,7 @@ class _Translations$settingsTab$general$lo extends Translations$settingsTab$gene
   @override
   String get launchMinimized => 'ເປີດອັດຕະໂນມັດ: ເລີ່ມແບບເຊື່ອງ';
   @override
-  String get showInContextMenu => 'ສະແດງ NeuSend ໃນເມນູຄລິກຂວາ';
+  String get showInContextMenu => 'ສະແດງ Kutuma ໃນເມນູຄລິກຂວາ';
   @override
   String get softwareRendering => 'ສະແດງຜົນດ້ວຍຊອບແວ';
   @override
@@ -1448,7 +1448,7 @@ class _Translations$dialogs$localNetworkUnauthorized$lo extends Translations$dia
   @override
   String get title => _root.dialogs.noPermission.title;
   @override
-  String get description => 'NeuSend ບໍ່ສາມາດຄົ້ນຫາອຸປະກອນອື່ນໄດ້ ຫາກບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ສະແກນເຄືອຂ່າຍທ້ອງຖິ່ນ. ກະລຸນາອະນຸຍາດສິດນີ້ໃນການຕັ້ງຄ່າ.';
+  String get description => 'Kutuma ບໍ່ສາມາດຄົ້ນຫາອຸປະກອນອື່ນໄດ້ ຫາກບໍ່ໄດ້ຮັບອະນຸຍາດໃຫ້ສະແກນເຄືອຂ່າຍທ້ອງຖິ່ນ. ກະລຸນາອະນຸຍາດສິດນີ້ໃນການຕັ້ງຄ່າ.';
   @override
   String get gotoSettings => 'ການຕັ້ງຄ່າ';
 }
@@ -1590,7 +1590,7 @@ class _Translations$dialogs$sendModeHelp$lo extends Translations$dialogs$sendMod
   @override
   String get multiple => 'ສົ່ງໄຟລ໌ໃຫ້ຜູ້ຮັບຫຼາຍຄົນ. ການເລືອກຈະບໍ່ຖືກລ້າງຫຼັງຈາກການໂອນໄຟລ໌ສຳເລັດ.';
   @override
-  String get link => 'ຜູ້ຮັບທີ່ບໍ່ໄດ້ຕິດຕັ້ງ NeuSend ສາມາດດາວໂຫຼດໄຟລ໌ທີ່ເລືອກໄດ້ ໂດຍການເປີດລິ້ງໃນບຣາວເຊີ.';
+  String get link => 'ຜູ້ຮັບທີ່ບໍ່ໄດ້ຕິດຕັ້ງ Kutuma ສາມາດດາວໂຫຼດໄຟລ໌ທີ່ເລືອກໄດ້ ໂດຍການເປີດລິ້ງໃນບຣາວເຊີ.';
 }
 
 // Path: dialogs.zoom

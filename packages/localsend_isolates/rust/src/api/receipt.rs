@@ -1,4 +1,4 @@
-//! NeuSend transfer receipts (Modified by Neulinc: new file).
+//! Kutuma transfer receipts (Modified by Neulinc: new file).
 
 use localsend::receipt::{self, PeerExpectation, Role};
 

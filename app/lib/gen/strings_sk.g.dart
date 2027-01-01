@@ -40,7 +40,7 @@ class TranslationsSk extends Translations with BaseTranslations<AppLocale, Trans
 
   // Translations
   @override
-  String get appName => 'NeuSend';
+  String get appName => 'Kutuma';
   @override
   late final _Translations$general$sk general = _Translations$general$sk._(_root);
   @override
@@ -291,7 +291,7 @@ class _Translations$networkInterfacesPage$sk extends Translations$networkInterfa
   String get title => 'Sieťové rozhrania';
   @override
   String get info =>
-      'V predvolenom nastavení NeuSend používa všetky dostupné sieťové rozhrania. Nežiaduce siete tu môžete vylúčiť. Na uplatnenie zmien je potrebné reštartovať server.';
+      'V predvolenom nastavení Kutuma používa všetky dostupné sieťové rozhrania. Nežiaduce siete tu môžete vylúčiť. Na uplatnenie zmien je potrebné reštartovať server.';
   @override
   String get preview => 'Náhľad';
   @override
@@ -418,7 +418,7 @@ class _Translations$receiveOptionsPage$sk extends Translations$receiveOptionsPag
   @override
   String get destination => _root.settingsTab.receive.destination;
   @override
-  String get appDirectory => '(Priečinok NeuSend)';
+  String get appDirectory => '(Priečinok Kutuma)';
   @override
   String get saveToGallery => _root.settingsTab.receive.saveToGallery;
   @override
@@ -497,7 +497,7 @@ class _Translations$webSharePage$sk extends Translations$webSharePage$en {
   @override
   String pinHint({required Object pin}) => 'PIN je "${pin}"';
   @override
-  String get encryptionHint => 'NeuSend používa certifikát s vlastným podpisom. Musíte ho prijať vo svojom prehliadači.';
+  String get encryptionHint => 'Kutuma používa certifikát s vlastným podpisom. Musíte ho prijať vo svojom prehliadači.';
   @override
   String pendingRequests({required Object n}) => 'Nespracované žiadosti: ${n}';
 }
@@ -521,10 +521,10 @@ class _Translations$aboutPage$sk extends Translations$aboutPage$en {
 
   // Translations
   @override
-  String get title => 'O aplikácii NeuSend';
+  String get title => 'O aplikácii Kutuma';
   @override
   List<String> get description => [
-    'NeuSend je bezplatná aplikácia s otvoreným zdrojovým kódom, ktorá vám umožňuje bezpečne zdieľať súbory a správy so zariadeniami v okolí cez vašu lokálnu sieť bez potreby pripojenia k internetu.',
+    'Kutuma je bezplatná aplikácia s otvoreným zdrojovým kódom, ktorá vám umožňuje bezpečne zdieľať súbory a správy so zariadeniami v okolí cez vašu lokálnu sieť bez potreby pripojenia k internetu.',
     'Táto aplikácia je dostupná pre Android, iOS, macOS, Windows a Linux. Všetky možnosti stiahnutia nájdete na oficiálnej domovskej stránke.',
   ];
   @override
@@ -746,7 +746,7 @@ class _Translations$tray$sk extends Translations$tray$en {
   @override
   String get open => _root.general.open;
   @override
-  String get close => 'Ukončiť NeuSend';
+  String get close => 'Ukončiť Kutuma';
   @override
   String get closeWindows => 'Ukončiť';
 }
@@ -961,7 +961,7 @@ class _Translations$settingsTab$general$sk extends Translations$settingsTab$gene
   @override
   String get launchMinimized => 'Autoštart: Spustiť skryté';
   @override
-  String get showInContextMenu => 'Zobraziť NeuSend v kontextovej ponuke';
+  String get showInContextMenu => 'Zobraziť Kutuma v kontextovej ponuke';
   @override
   String get softwareRendering => 'Softvérové vykresľovanie';
   @override
@@ -1454,7 +1454,7 @@ class _Translations$dialogs$localNetworkUnauthorized$sk extends Translations$dia
   String get title => _root.dialogs.noPermission.title;
   @override
   String get description =>
-      'NeuSend nemôže nájsť iné zariadenia bez povolenia na prehľadanie lokálnej siete. Povoľte prosím toto povolenie v nastaveniach.';
+      'Kutuma nemôže nájsť iné zariadenia bez povolenia na prehľadanie lokálnej siete. Povoľte prosím toto povolenie v nastaveniach.';
   @override
   String get gotoSettings => 'Nastavenia';
 }
@@ -1596,7 +1596,7 @@ class _Translations$dialogs$sendModeHelp$sk extends Translations$dialogs$sendMod
   @override
   String get multiple => 'Posiela súbory viacerým príjemcom. Výber sa vymaže po dokončení prenosu súborov.';
   @override
-  String get link => 'Príjemcovia, ktorí nemajú nainštalovaný NeuSend, si môžu stiahnuť vybrané súbory otvorením odkazu vo svojom prehliadači.';
+  String get link => 'Príjemcovia, ktorí nemajú nainštalovaný Kutuma, si môžu stiahnuť vybrané súbory otvorením odkazu vo svojom prehliadači.';
 }
 
 // Path: dialogs.zoom

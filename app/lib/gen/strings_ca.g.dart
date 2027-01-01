@@ -40,7 +40,7 @@ class TranslationsCa extends Translations with BaseTranslations<AppLocale, Trans
 
   // Translations
   @override
-  String get appName => 'NeuSend';
+  String get appName => 'Kutuma';
   @override
   late final _Translations$general$ca general = _Translations$general$ca._(_root);
   @override
@@ -292,7 +292,7 @@ class _Translations$networkInterfacesPage$ca extends Translations$networkInterfa
   String get title => 'Interfícies de xarxa';
   @override
   String get info =>
-      'De manera predefinida, el NeuSend utilitza totes les interfícies de xarxa disponibles. Podeu excloure les xarxes no desitjades aquí. Cal que reinicieu el servidor per a aplicar els canvis.';
+      'De manera predefinida, el Kutuma utilitza totes les interfícies de xarxa disponibles. Podeu excloure les xarxes no desitjades aquí. Cal que reinicieu el servidor per a aplicar els canvis.';
   @override
   String get preview => 'Previsualitza';
   @override
@@ -419,7 +419,7 @@ class _Translations$receiveOptionsPage$ca extends Translations$receiveOptionsPag
   @override
   String get destination => _root.settingsTab.receive.destination;
   @override
-  String get appDirectory => '(Carpeta NeuSend)';
+  String get appDirectory => '(Carpeta Kutuma)';
   @override
   String get saveToGallery => _root.settingsTab.receive.saveToGallery;
   @override
@@ -498,7 +498,7 @@ class _Translations$webSharePage$ca extends Translations$webSharePage$en {
   @override
   String pinHint({required Object pin}) => 'El PIN és «${pin}»';
   @override
-  String get encryptionHint => 'El NeuSend utilitza un certificat auto-signat. Cal que l\'accepteu al navegador.';
+  String get encryptionHint => 'El Kutuma utilitza un certificat auto-signat. Cal que l\'accepteu al navegador.';
   @override
   String pendingRequests({required Object n}) => 'Peticions pendents: ${n}';
 }
@@ -522,10 +522,10 @@ class _Translations$aboutPage$ca extends Translations$aboutPage$en {
 
   // Translations
   @override
-  String get title => 'Quant al NeuSend';
+  String get title => 'Quant al Kutuma';
   @override
   List<String> get description => [
-    'El NeuSend és una aplicació gratuïta i de codi obert que us permet compartir fitxers i missatges de manera segura amb dispositius propers a la vostra xarxa local sense necessitat de connexió a Internet.',
+    'El Kutuma és una aplicació gratuïta i de codi obert que us permet compartir fitxers i missatges de manera segura amb dispositius propers a la vostra xarxa local sense necessitat de connexió a Internet.',
     'Aquesta aplicació està disponible per a Android, iOS, macOS, Windows i Linux. Podeu trobar totes les opcions de baixada a la pàgina d\'inici oficial.',
   ];
   @override
@@ -748,7 +748,7 @@ class _Translations$tray$ca extends Translations$tray$en {
   @override
   String get open => _root.general.open;
   @override
-  String get close => 'Surt del NeuSend';
+  String get close => 'Surt del Kutuma';
   @override
   String get closeWindows => 'Surt';
 }
@@ -963,7 +963,7 @@ class _Translations$settingsTab$general$ca extends Translations$settingsTab$gene
   @override
   String get launchMinimized => 'Inici automàtic: Inici minimitzat';
   @override
-  String get showInContextMenu => 'Mostra el NeuSend al menú contextual';
+  String get showInContextMenu => 'Mostra el Kutuma al menú contextual';
   @override
   String get softwareRendering => 'Renderització per programari';
   @override
@@ -1456,7 +1456,7 @@ class _Translations$dialogs$localNetworkUnauthorized$ca extends Translations$dia
   String get title => _root.dialogs.noPermission.title;
   @override
   String get description =>
-      'El NeuSend no pot trobar altres dispositius sense tenir permís per a escanejar la xarxa local. Concediu aquest permís a la configuració.';
+      'El Kutuma no pot trobar altres dispositius sense tenir permís per a escanejar la xarxa local. Concediu aquest permís a la configuració.';
   @override
   String get gotoSettings => 'Configuració';
 }
@@ -1599,7 +1599,7 @@ class _Translations$dialogs$sendModeHelp$ca extends Translations$dialogs$sendMod
   @override
   String get multiple => 'Envia fitxers a diversos destinataris. La selecció no s\'esborrarà en finalitzar la trasferència.';
   @override
-  String get link => 'Els destinataris que no tinguin el NeuSend instal·lat poden baixar els fitxers seleccionats obrint l\'enllaç al seu navegador.';
+  String get link => 'Els destinataris que no tinguin el Kutuma instal·lat poden baixar els fitxers seleccionats obrint l\'enllaç al seu navegador.';
 }
 
 // Path: dialogs.zoom

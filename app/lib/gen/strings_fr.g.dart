@@ -40,7 +40,7 @@ class TranslationsFr extends Translations with BaseTranslations<AppLocale, Trans
 
   // Translations
   @override
-  String get appName => 'NeuSend';
+  String get appName => 'Kutuma';
   @override
   late final _Translations$general$fr general = _Translations$general$fr._(_root);
   @override
@@ -290,7 +290,7 @@ class _Translations$networkInterfacesPage$fr extends Translations$networkInterfa
   String get title => 'Interfaces réseau';
   @override
   String get info =>
-      'Par défaut, NeuSend utilise toutes les interfaces réseau disponibles. Vous pouvez exclure les réseaux indésirables ici. Vous aurez besoin de redémarrer le serveur pour appliquer les changements.';
+      'Par défaut, Kutuma utilise toutes les interfaces réseau disponibles. Vous pouvez exclure les réseaux indésirables ici. Vous aurez besoin de redémarrer le serveur pour appliquer les changements.';
   @override
   String get preview => 'Aperçu';
   @override
@@ -417,7 +417,7 @@ class _Translations$receiveOptionsPage$fr extends Translations$receiveOptionsPag
   @override
   String get destination => _root.settingsTab.receive.destination;
   @override
-  String get appDirectory => '(dossier NeuSend)';
+  String get appDirectory => '(dossier Kutuma)';
   @override
   String get saveToGallery => _root.settingsTab.receive.saveToGallery;
   @override
@@ -496,7 +496,7 @@ class _Translations$webSharePage$fr extends Translations$webSharePage$en {
   @override
   String pinHint({required Object pin}) => 'Le code PIN est "${pin}"';
   @override
-  String get encryptionHint => 'NeuSend utilise un certificat auto-signé. Vous devez l\'accepter dans le navigateur.';
+  String get encryptionHint => 'Kutuma utilise un certificat auto-signé. Vous devez l\'accepter dans le navigateur.';
   @override
   String pendingRequests({required Object n}) => 'Requêtes en attente : ${n}';
 }
@@ -520,11 +520,11 @@ class _Translations$aboutPage$fr extends Translations$aboutPage$en {
 
   // Translations
   @override
-  String get title => 'À propos de NeuSend';
+  String get title => 'À propos de Kutuma';
   @override
   List<String> get description => [
-    'NeuSend est un logiciel gratuit et open-source qui vous permet de partager de manière sécurisée des fichiers et des messages avec d\'autres appareils connectés à votre réseau local. Une connexion à internet n\'est pas requise.',
-    'NeuSend est disponible sur Android, iOS, macOS, Windows et Linux. Vous pouvez accéder à ces téléchargements depuis la page officielle.',
+    'Kutuma est un logiciel gratuit et open-source qui vous permet de partager de manière sécurisée des fichiers et des messages avec d\'autres appareils connectés à votre réseau local. Une connexion à internet n\'est pas requise.',
+    'Kutuma est disponible sur Android, iOS, macOS, Windows et Linux. Vous pouvez accéder à ces téléchargements depuis la page officielle.',
   ];
   @override
   String get author => 'Auteur';
@@ -663,7 +663,7 @@ class _Translations$tray$fr extends Translations$tray$en {
   @override
   String get open => _root.general.open;
   @override
-  String get close => 'Quitter NeuSend';
+  String get close => 'Quitter Kutuma';
   @override
   String get closeWindows => 'Fermer';
 }
@@ -874,11 +874,11 @@ class _Translations$settingsTab$general$fr extends Translations$settingsTab$gene
   @override
   String get minimizeToTray => 'Réduire dans la barre des tâches à la fermeture';
   @override
-  String get launchAtStartup => 'Lancer NeuSend à la connexion de l\'utilisateur';
+  String get launchAtStartup => 'Lancer Kutuma à la connexion de l\'utilisateur';
   @override
-  String get launchMinimized => 'Minimiser NeuSend lors du lancement';
+  String get launchMinimized => 'Minimiser Kutuma lors du lancement';
   @override
-  String get showInContextMenu => 'Afficher NeuSend dans le menu contextuel';
+  String get showInContextMenu => 'Afficher Kutuma dans le menu contextuel';
   @override
   String get softwareRendering => 'Rendu logiciel';
   @override
@@ -1371,7 +1371,7 @@ class _Translations$dialogs$localNetworkUnauthorized$fr extends Translations$dia
   String get title => _root.dialogs.noPermission.title;
   @override
   String get description =>
-      'NeuSend ne peut pas trouver d\'autres appareils sans la permission de scanner votre réseau local. Veuillez donner cette permission à NeuSend dans les paramètres système.';
+      'Kutuma ne peut pas trouver d\'autres appareils sans la permission de scanner votre réseau local. Veuillez donner cette permission à Kutuma dans les paramètres système.';
   @override
   String get gotoSettings => 'Paramètres';
 }
@@ -1410,7 +1410,7 @@ class _Translations$dialogs$noPermission$fr extends Translations$dialogs$noPermi
 
   // Translations
   @override
-  String get title => 'NeuSend n\'a pas la permission';
+  String get title => 'Kutuma n\'a pas la permission';
   @override
   String get content => 'Vous n\'avez pas accordé les autorisations nécessaires. Veuillez les accorder dans les paramètres systèmes.';
 }
@@ -1515,7 +1515,7 @@ class _Translations$dialogs$sendModeHelp$fr extends Translations$dialogs$sendMod
   String get multiple => 'Envoyer des fichiers à plusieurs destinataires. La sélection ne sera pas effacée.';
   @override
   String get link =>
-      'Les destinataires n\'ayant pas NeuSend installé peuvent télécharger les fichiers sélectionnés en ouvrant le lien dans leur navigateur.';
+      'Les destinataires n\'ayant pas Kutuma installé peuvent télécharger les fichiers sélectionnés en ouvrant le lien dans leur navigateur.';
 }
 
 // Path: dialogs.zoom

@@ -44,7 +44,7 @@ pub enum ServerEventV2 {
         info: RegisterDtoV2,
     },
 
-    /// NeuSend: the sender of a session posted its signed receipt statement.
+    /// Kutuma: the sender of a session posted its signed receipt statement.
     /// It is already checked: signed by the certificate that opened the
     /// session, and about this session and these two devices.
     ///
@@ -515,7 +515,7 @@ pub(crate) async fn upload(
     }
 }
 
-/// NeuSend: `POST /api/neusend/v1/receipt?sessionId=...`
+/// Kutuma: `POST /api/neusend/v1/receipt?sessionId=...`
 pub(crate) async fn receipt(
     req: Request<Incoming>,
     state: AppState,

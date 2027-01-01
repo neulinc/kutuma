@@ -1,8 +1,8 @@
-//! NeuSend transfer receipts (Modified by Neulinc: new module).
+//! Kutuma transfer receipts (Modified by Neulinc: new module).
 //!
 //! Each device writes a [Statement] of what it observed and signs the exact
 //! bytes with the RSA key of its TLS certificate. A receipt file holds one or
-//! two such statements. See `neusend-kit/docs/neusend/RECEIPTS.md`.
+//! two such statements. See `neusend-kit/docs/kutuma/RECEIPTS.md`.
 //!
 //! Everything read here may come from another device and is untrusted.
 
