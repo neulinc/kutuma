@@ -648,6 +648,11 @@
     },
     "receipts": {
       "title": "Transfer receipt",
+      "includeAccount": "Include my Windows account name on receipts",
+      "includeAccountHint": "The other device will see it, and so will anyone you give a receipt to.",
+      "windowsAccount": "Windows account (reported by that device)",
+      "accountsDiffer": "the two records differ",
+      "accountNoteInvalid": "A Windows account note on this receipt does not match it and is not shown.",
       "viewReceipt": "View receipt",
       "historySubtitle": "Transfers between devices keep a receipt on this PC.",
       "sentOne": "Sent 1 file to {name}",

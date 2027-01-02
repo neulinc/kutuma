@@ -65,6 +65,7 @@ pub struct _FileMetadata {
 pub struct _PrepareUploadRequestDto {
     pub info: RegisterDto,
     pub files: HashMap<String, FileDto>,
+    pub neusend_accounts: Option<u32>,
 }
 
 #[frb(mirror(PrepareUploadResponseDto))]
@@ -73,4 +74,6 @@ pub struct _PrepareUploadResponseDto {
     pub files: HashMap<String, String>,
     pub neusend_receipt: Option<u32>,
     pub neusend_resume: Option<u32>,
+    pub neusend_accounts: Option<u32>,
+    pub neusend_account: Option<String>,
 }

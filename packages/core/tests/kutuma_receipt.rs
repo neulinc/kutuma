@@ -154,6 +154,7 @@ async fn send(client: &LsHttpClient, sender: &SelfSignedCert, port: u16) -> (Str
             has_web_interface: false,
         },
         files: HashMap::from([("f".to_string(), file)]),
+        neusend_accounts: None,
     };
     let response = client
         .prepare_upload(
@@ -269,4 +270,61 @@ async fn a_receiver_without_receipt_support_does_not_offer_them() {
     assert!(!offered);
 
     let _ = std::fs::remove_file(&server.path);
+}
+
+#[tokio::test]
+async fn the_account_is_only_told_to_a_sender_that_can_use_it() {
+    let sender = generate_self_signed().unwrap();
+    let receiver = generate_self_signed().unwrap();
+
+    // (the sender understands accounts, the receiver's setting, capability answered, account answered)
+    for (understands, setting, capability, told) in [
+        (true, Some("PC\\jsmith"), Some(1), Some("PC\\jsmith")),
+        (true, None, Some(1), None),
+        (false, Some("PC\\jsmith"), None, None),
+    ] {
+        let server = server(&receiver, true).await;
+        server.handle.set_receipt_account(setting.map(String::from));
+        let request = PrepareUploadRequestDto {
+            info: RegisterDto {
+                alias: "A".to_string(),
+                version: "2.2".to_string(),
+                device_model: None,
+                device_type: None,
+                token: sender.fingerprint.clone(),
+                port: 53317,
+                protocol: ProtocolType::Https,
+                has_web_interface: false,
+            },
+            files: HashMap::from([(
+                "f".to_string(),
+                FileDto {
+                    id: "f".to_string(),
+                    file_name: "a.txt".to_string(),
+                    size: 1,
+                    file_type: "text/plain".to_string(),
+                    sha256: None,
+                    preview: None,
+                    metadata: None,
+                },
+            )]),
+            neusend_accounts: understands.then_some(1),
+        };
+        let response = client(&sender, &receiver.fingerprint)
+            .prepare_upload(
+                ProtocolType::Https,
+                "127.0.0.1",
+                server.handle.port(),
+                None,
+                request,
+                None,
+                CancellationToken::new(),
+            )
+            .await
+            .unwrap()
+            .response
+            .unwrap();
+        assert_eq!(response.neusend_accounts, capability);
+        assert_eq!(response.neusend_account.as_deref(), told);
+    }
 }

@@ -19,6 +19,19 @@ class _Signer implements ReceiptSigner {
     required bool peerIsSender,
     required String transferId,
   }) async {}
+
+  @override
+  Future<String> signAccounts({required String envelope, required String? senderAccount, required String? receiverAccount}) async =>
+      jsonEncode({'for': envelope, 'sender': senderAccount, 'receiver': receiverAccount});
+
+  @override
+  Future<({String? sender, String? receiver})> readAccounts({required String note, required String envelope}) async {
+    final json = jsonDecode(note) as Map<String, dynamic>;
+    if (json['for'] != envelope) {
+      throw Exception('note is about another statement');
+    }
+    return (sender: json['sender'] as String?, receiver: json['receiver'] as String?);
+  }
 }
 
 void main() {

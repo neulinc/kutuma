@@ -256,6 +256,7 @@ fn payload(sender: &SelfSignedCert, size: usize) -> PrepareUploadRequestDto {
             has_web_interface: false,
         },
         files: [("f".to_string(), file)].into(),
+        neusend_accounts: None,
     }
 }
 
@@ -378,6 +379,7 @@ async fn ask(
             server.handle.port(),
             &ResumeRequestDto {
                 transfer_id: transfer_id.to_string(),
+                neusend_accounts: None,
                 files,
             },
             CancellationToken::new(),
@@ -398,6 +400,7 @@ async fn ask_resume(
             server.handle.port(),
             &ResumeRequestDto {
                 transfer_id: transfer_id.to_string(),
+                neusend_accounts: None,
                 files: vec![requested("f", size, false)],
             },
             CancellationToken::new(),
@@ -637,6 +640,7 @@ async fn an_abandoned_question_changes_nothing() {
     let cancel = CancellationToken::new();
     let request = ResumeRequestDto {
         transfer_id: transfer.clone(),
+        neusend_accounts: None,
         files: vec![requested("f", 2_500_000, false)],
     };
     let client = client(&sender, &server);
@@ -710,6 +714,7 @@ async fn a_source_that_is_gone_is_reported_and_not_accepted() {
 
     let request = ResumeRequestDto {
         transfer_id: transfer,
+        neusend_accounts: None,
         files: Vec::new(),
     };
     let response = client(&sender, &server)

@@ -44,8 +44,8 @@ class ReceiptPage extends StatelessWidget {
     final to = device(verdict.receiverName, verdict.receiverId);
     final details = [
       (r.sentAt, receiptTime(verdict.startedAt)),
-      (r.from, from),
-      (r.to, to),
+      (r.from, [from, ?accountLine(verdict.senderAccounts)].join('\n')),
+      (r.to, [to, ?accountLine(verdict.receiverAccounts)].join('\n')),
       (r.acceptedBy, acceptedByText(verdict)),
       (r.result, resultSummary(verdict)),
     ];
@@ -139,6 +139,10 @@ class ReceiptPage extends StatelessWidget {
                       decoration: BoxDecoration(color: colors.badge, borderRadius: BorderRadius.circular(10)),
                       child: Text(signatureSummary(verdict, own: stored != null)),
                     ),
+                    if (verdict.accountNoteInvalid) ...[
+                      const SizedBox(height: 8),
+                      Text(r.accountNoteInvalid),
+                    ],
                     const SizedBox(height: 14),
                     Text(r.disclaimer, style: muted.copyWith(fontSize: 12)),
                   ],

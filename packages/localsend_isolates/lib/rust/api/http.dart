@@ -216,16 +216,22 @@ sealed class RsResumableUploadEvent with _$RsResumableUploadEvent {
 class RsResumeAnswer {
   final String sessionId;
   final bool receipts;
+
+  /// The receiver understands Windows account notes.
+  final bool accounts;
+  final String? account;
   final List<RsResumeState> files;
 
   const RsResumeAnswer({
     required this.sessionId,
     required this.receipts,
+    required this.accounts,
+    this.account,
     required this.files,
   });
 
   @override
-  int get hashCode => sessionId.hashCode ^ receipts.hashCode ^ files.hashCode;
+  int get hashCode => sessionId.hashCode ^ receipts.hashCode ^ accounts.hashCode ^ account.hashCode ^ files.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -234,6 +240,8 @@ class RsResumeAnswer {
           runtimeType == other.runtimeType &&
           sessionId == other.sessionId &&
           receipts == other.receipts &&
+          accounts == other.accounts &&
+          account == other.account &&
           files == other.files;
 }
 

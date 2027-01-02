@@ -59,6 +59,7 @@ async fn main() -> anyhow::Result<()> {
         },
         files,
         neusend_resume: None,
+        neusend_accounts: None,
     };
 
     let client = LsHttpClientV2::try_new_without_cert()?;

@@ -1,6 +1,7 @@
 //! Kutuma transfer receipts (Modified by Neulinc: new file).
 
-use localsend::receipt::{self, PeerExpectation, Role};
+use localsend::receipt::accounts::{self, SignedNote};
+use localsend::receipt::{self, Envelope, PeerExpectation, Role};
 
 /// Signs a statement of this device and returns the envelope as JSON.
 pub fn sign_receipt(
@@ -35,6 +36,28 @@ pub fn accept_receipt(
         },
     )?;
     Ok(())
+}
+
+/// Signs the Windows account names for this device's statement `envelope` and returns the note as JSON.
+pub fn sign_account_note(
+    envelope: String,
+    sender_account: Option<String>,
+    receiver_account: Option<String>,
+    private_key: String,
+) -> anyhow::Result<String> {
+    let envelope: Envelope = localsend::serde_json::from_str(&envelope)?;
+    let note = accounts::sign_note(&envelope, sender_account, receiver_account, &private_key)?;
+    Ok(localsend::serde_json::to_string(&note)?)
+}
+
+/// Returns `{"senderAccount": .., "receiverAccount": ..}` of a note, or fails unless it is signed by the
+/// device of `envelope` and belongs to its statement.
+pub fn read_account_note(note: String, envelope: String) -> anyhow::Result<String> {
+    let envelope: Envelope = localsend::serde_json::from_str(&envelope)?;
+    let note: SignedNote = localsend::serde_json::from_str(&note)?;
+    Ok(localsend::serde_json::to_string(&accounts::open_note(
+        &note, &envelope,
+    )?)?)
 }
 
 /// Checks the content of a receipt file and returns the verdict as JSON.

@@ -73,6 +73,8 @@ pub(crate) struct V2State {
     pub(crate) session: Mutex<Option<SessionStateV2>>,
 
     pub(crate) offers_receipts: bool,
+    /// Kutuma: the Windows account to tell senders, if the user chose to.
+    pub(crate) receipt_account: std::sync::Mutex<Option<String>>,
     pub(crate) resume_dir: Option<std::path::PathBuf>,
 
     /// Sessions that may still exchange a Kutuma receipt, by session ID.
@@ -125,6 +127,7 @@ impl AppState {
                 session: Mutex::new(None),
                 receipts: Mutex::new(Default::default()),
                 offers_receipts: config.receipts,
+                receipt_account: Default::default(),
                 resume_dir: config.resume_dir,
                 pin_attempts: Mutex::new(LruCache::new(NonZeroUsize::new(200).unwrap())),
             })
@@ -166,6 +169,13 @@ pub struct ServerHandle {
 }
 
 impl ServerHandle {
+    /// Kutuma: the Windows account told to senders that accept receipts with accounts; `None` tells none.
+    pub fn set_receipt_account(&self, account: Option<String>) {
+        if let Some(v2) = &self.v2 {
+            *v2.receipt_account.lock().expect("not poisoned") = account;
+        }
+    }
+
     /// The port the listeners are bound to. Relevant when the server was
     /// started with port 0, where the OS picks the port.
     pub fn port(&self) -> u16 {

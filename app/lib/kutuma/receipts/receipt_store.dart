@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:localsend_app/kutuma/receipts/receipt_model.dart';
 import 'package:localsend_app/kutuma/receipts/receipt_recorder.dart';
+import 'package:localsend_app/kutuma/receipts/windows_account.dart';
 import 'package:localsend_app/provider/persistence_provider.dart';
 import 'package:localsend_app/provider/security_provider.dart';
 import 'package:localsend_isolates/model/stored_security_context.dart';
@@ -124,11 +125,22 @@ class _RustSigner implements ReceiptSigner {
     required bool peerIsSender,
     required String transferId,
   }) => rust.acceptReceipt(envelope: envelope, peerId: peerId, ownId: ownId, peerIsSender: peerIsSender, transferId: transferId);
+
+  @override
+  Future<String> signAccounts({required String envelope, required String? senderAccount, required String? receiverAccount}) =>
+      rust.signAccountNote(envelope: envelope, senderAccount: senderAccount, receiverAccount: receiverAccount, privateKey: _context.privateKey);
+
+  @override
+  Future<({String? sender, String? receiver})> readAccounts({required String note, required String envelope}) async {
+    final json = jsonDecode(await rust.readAccountNote(note: note, envelope: envelope)) as Map<String, dynamic>;
+    return (sender: json['senderAccount'] as String?, receiver: json['receiverAccount'] as String?);
+  }
 }
 
 final receiptRecorderProvider = Provider(
   (ref) => ReceiptRecorder(
     signer: () => _RustSigner(ref.read(securityProvider)),
+    account: () => ownReceiptAccount(ref),
     save: (receipt) async {
       // History off means no receipts are stored. Signing still happens, so the other side's record can be complete.
       if (ref.read(persistenceProvider).isSaveToHistory()) {

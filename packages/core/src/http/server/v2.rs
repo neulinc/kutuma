@@ -356,6 +356,7 @@ pub(crate) async fn prepare_upload(
     let mut pending_guard = PendingSessionGuard::new(v2.clone(), session_id.clone());
 
     let resume_alias = payload.info.alias.clone();
+    let understands_accounts = payload.neusend_accounts == Some(1);
     // Kutuma: resuming needs a sender that proved its identity, now and later.
     let resume_peer = client_info
         .certificate_fingerprint()
@@ -492,6 +493,9 @@ pub(crate) async fn prepare_upload(
 
     tracing::info!("Upload session created: {session_id}");
 
+    // Kutuma: told only to a sender that proved its identity and can use it.
+    let accounts = receipt_sender.is_some() && understands_accounts;
+
     Ok(JsonResponse {
         status: StatusCode::OK,
         body: PrepareUploadResponseDtoV2 {
@@ -499,9 +503,15 @@ pub(crate) async fn prepare_upload(
             files: tokens,
             neusend_receipt: receipt_sender.map(|_| 1),
             neusend_resume: resumable.then_some(1),
+            neusend_accounts: accounts.then_some(1),
+            neusend_account: accounts.then(|| receipt_account(&v2)).flatten(),
         },
     }
     .into_response())
+}
+
+fn receipt_account(v2: &V2State) -> Option<String> {
+    v2.receipt_account.lock().expect("not poisoned").clone()
 }
 
 pub(crate) async fn upload(
@@ -942,6 +952,7 @@ pub(crate) async fn resume(
         .into_body()
         .collect_to_json::<ResumeRequestDto>(PREPARE_UPLOAD_BODY_LIMIT)
         .await?;
+    let understands_accounts = request.neusend_accounts == Some(1);
 
     let record = resume::load(&dir, &request.transfer_id).ok_or_else(forbidden)?;
     if record.peer_id != peer_id {
@@ -1156,12 +1167,16 @@ pub(crate) async fn resume(
     }
     pending_guard.disarm();
 
+    let accounts = v2.offers_receipts && understands_accounts;
+
     Ok(JsonResponse {
         status: StatusCode::OK,
         body: ResumeResponseDto {
             session_id,
             files: states,
             neusend_receipt: v2.offers_receipts.then_some(1),
+            neusend_accounts: accounts.then_some(1),
+            neusend_account: accounts.then(|| receipt_account(&v2)).flatten(),
         },
     })
 }

@@ -48,7 +48,11 @@ class HttpServerStartTask implements BaseHttpServerTask {
   /// Kutuma: where unfinished incoming transfers are remembered; `null` turns resume off.
   final String? resumeDir;
 
+  /// Kutuma: the Windows account told to senders, if the user chose to.
+  final String? receiptAccount;
+
   HttpServerStartTask({
+    this.receiptAccount,
     required this.pin,
     required this.verifyChecksums,
     required this.web,
@@ -123,6 +127,13 @@ class HttpServerCancelSessionTask implements BaseHttpServerTask {
   HttpServerCancelSessionTask({
     required this.sessionId,
   });
+}
+
+/// Kutuma: the Windows account to tell senders changed; `null` tells none.
+class HttpServerReceiptAccountTask implements BaseHttpServerTask {
+  final String? account;
+
+  HttpServerReceiptAccountTask({required this.account});
 }
 
 /// Answers a [HttpServerReceiptEvent] with this device's signed statement.
@@ -485,6 +496,7 @@ Future<void> setupHttpServerIsolate(
                   web: startTask.web,
                   showToken: startTask.showToken,
                   resumeDir: startTask.resumeDir,
+                  receiptAccount: startTask.receiptAccount,
                 );
           } catch (e) {
             // Starting failed (e.g. the port is already in use).
@@ -662,6 +674,9 @@ Future<void> setupHttpServerIsolate(
           }
           await ref.read(httpServerProvider).cancelSession(sessionId: cancelTask.sessionId);
           return;
+        case HttpServerReceiptAccountTask accountTask:
+          await ref.read(httpServerProvider).setReceiptAccount(accountTask.account);
+          return;
         case HttpServerReceiptReplyTask replyTask:
           await ref.read(httpServerProvider).respondReceipt(sessionId: replyTask.sessionId, envelope: replyTask.envelope);
           return;
@@ -767,7 +782,9 @@ Future<void> _handleFileUpload({
       String? savedPath;
       String? savedHash;
       await for (final event
-          in ref.read(httpServerProvider).respondFileUploadResumable(sessionId: sessionId, fileId: fileId, path: target.path!, fileSize: dartFile.size)) {
+          in ref
+              .read(httpServerProvider)
+              .respondFileUploadResumable(sessionId: sessionId, fileId: fileId, path: target.path!, fileSize: dartFile.size)) {
         switch (event) {
           case RsResumableEvent_Progress(:final progress):
             emit(HttpServerFileUploadProgressEvent(sessionId: sessionId, fileId: fileId, progress: progress));

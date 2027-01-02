@@ -582,6 +582,11 @@ impl RsHttpServer {
         }
     }
 
+    /// Kutuma: the Windows account told to senders that accept receipts with accounts; `None` tells none.
+    pub fn set_receipt_account(&self, account: Option<String>) {
+        self.instance.handle.set_receipt_account(account);
+    }
+
     /// Kutuma: answers a [RsServerEvent::Receipt] with this device's signed
     /// statement, or with `None` to answer with an error.
     pub async fn respond_receipt(&self, session_id: String, envelope: Option<String>) {

@@ -134,6 +134,9 @@ abstract class RsHttpServer implements RustOpaqueInterface {
   /// statement, or with `None` to answer with an error.
   Future<void> respondReceipt({required String sessionId, String? envelope});
 
+  /// Kutuma: the Windows account told to senders that accept receipts with accounts; `None` tells none.
+  Future<void> setReceiptAccount({String? account});
+
   /// Stops the server.
   /// Returns after the listeners are closed, so the port can be bound again.
   Future<void> stop();

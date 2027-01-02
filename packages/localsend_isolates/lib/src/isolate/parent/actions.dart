@@ -367,7 +367,11 @@ class IsolateHttpServerStartAction extends ReduxActionWithResult<IsolateControll
   /// Kutuma: where unfinished incoming transfers are remembered; `null` turns resume off.
   final String? resumeDir;
 
+  /// Kutuma: the Windows account told to senders, if the user chose to.
+  final String? receiptAccount;
+
   IsolateHttpServerStartAction({
+    this.receiptAccount,
     required this.pin,
     required this.verifyChecksums,
     required this.web,
@@ -391,6 +395,7 @@ class IsolateHttpServerStartAction extends ReduxActionWithResult<IsolateControll
           web: web,
           showToken: showToken,
           resumeDir: resumeDir,
+          receiptAccount: receiptAccount,
         ),
       ),
     );
@@ -449,6 +454,24 @@ class IsolateHttpServerPrepareUploadDecisionAction extends ReduxAction<IsolateCo
       ),
     );
 
+    return state;
+  }
+}
+
+/// Kutuma: tells a running server which Windows account to give senders.
+class IsolateHttpServerReceiptAccountAction extends ReduxAction<IsolateController, ParentIsolateState> {
+  final String? account;
+
+  IsolateHttpServerReceiptAccountAction({required this.account});
+
+  @override
+  ParentIsolateState reduce() {
+    state.httpServer?.sendToIsolate(
+      SendToIsolateData(
+        syncState: null,
+        data: IsolateTask(data: HttpServerReceiptAccountTask(account: account)),
+      ),
+    );
     return state;
   }
 }

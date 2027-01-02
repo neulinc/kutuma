@@ -116,10 +116,12 @@ Future<Uint8List> buildReceiptPdf({
   }
 
   final r = t.kutuma.receipts;
+  // Cleaned line by line: a line break is not a character of the font.
+  String party(String label, List<String> accounts) => [clean(label), if (accountLine(accounts) case final String line) clean(line)].join('\n');
   final details = [
     (r.sentAt, clean(receiptTime(verdict.startedAt))),
-    (r.from, clean(fromLabel)),
-    (r.to, clean(toLabel)),
+    (r.from, party(fromLabel, verdict.senderAccounts)),
+    (r.to, party(toLabel, verdict.receiverAccounts)),
     (r.acceptedBy, clean(acceptedByText(verdict))),
     (r.result, clean(resultSummary(verdict))),
   ];
@@ -189,6 +191,7 @@ Future<Uint8List> buildReceiptPdf({
         pw.Text(signatures, style: const pw.TextStyle(fontSize: 10)),
         pw.SizedBox(height: 4),
         pw.Text(pdfNote, style: const pw.TextStyle(fontSize: 10)),
+        if (verdict.accountNoteInvalid) pw.Text(r.accountNoteInvalid, style: const pw.TextStyle(fontSize: 10)),
       ],
     ),
   );

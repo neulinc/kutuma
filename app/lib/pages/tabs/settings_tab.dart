@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/kutuma/receipts/windows_account.dart';
 import 'package:localsend_app/kutuma/widgets/kutuma_page.dart';
 import 'package:localsend_app/pages/settings/network_interfaces_page.dart';
 import 'package:localsend_app/pages/tabs/settings_tab_controller.dart';
@@ -54,6 +55,15 @@ class SettingsTab extends StatelessWidget {
                     await ref.notifier(settingsProvider).setSaveToHistory(b);
                   },
                 ),
+                if (windowsAccountSupported)
+                  _BooleanEntry(
+                    label: t.kutuma.receipts.includeAccount,
+                    description: t.kutuma.receipts.includeAccountHint,
+                    value: context.watch(includeAccountProvider),
+                    onChanged: (b) async {
+                      await ref.notifier(includeAccountProvider).set(b);
+                    },
+                  ),
                 _SettingsEntry(
                   label: t.settingsTab.general.brightness,
                   child: CustomDropdownButton<ThemeMode>(

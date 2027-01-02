@@ -177,6 +177,7 @@ impl RsHttpClient {
     ) -> Result<RsResumeAnswer, RsHttpClientError> {
         let request = ResumeRequestDto {
             transfer_id,
+            neusend_accounts: Some(1),
             files: files
                 .into_iter()
                 .map(|f| ResumeRequestFileDto {
@@ -194,6 +195,8 @@ impl RsHttpClient {
         Ok(RsResumeAnswer {
             session_id: response.session_id,
             receipts: response.neusend_receipt == Some(1),
+            accounts: response.neusend_accounts == Some(1),
+            account: response.neusend_account,
             files: response
                 .files
                 .into_iter()
@@ -343,6 +346,9 @@ pub struct RsResumeSource {
 pub struct RsResumeAnswer {
     pub session_id: String,
     pub receipts: bool,
+    /// The receiver understands Windows account notes.
+    pub accounts: bool,
+    pub account: Option<String>,
     pub files: Vec<RsResumeState>,
 }
 
@@ -478,6 +484,7 @@ mod tests {
                 has_web_interface: false,
             },
             files: Default::default(),
+            neusend_accounts: None,
         };
 
         let result = tokio::time::timeout(

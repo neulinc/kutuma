@@ -33,6 +33,8 @@ Windows-only by nature:
 - Reading the Windows proxy setting (`app/lib/kutuma/update/update_proxy.dart`; the proxy environment variables work
   everywhere).
 - Letting the running app come to the front when another app opens a file with it (`app/windows/runner/main.cpp`).
+- Reading the Windows account name for receipts (`app/lib/kutuma/receipts/windows_account.dart`, same channel). The
+  setting is shown only on Windows; names on a receipt are shown everywhere.
 - The Inno Setup installer and the `kutuma_*.ps1` build and release scripts.
 
 Windows-only for now, needs a Linux version for 0.5.0:

@@ -6,6 +6,8 @@
 //!
 //! Everything read here may come from another device and is untrusted.
 
+pub mod accounts;
+
 use crate::crypto::cert::fingerprint_from_cert_der;
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
@@ -200,6 +202,17 @@ pub fn sign(
         return Err(ReceiptError::Invalid("statement is not about this device"));
     }
 
+    let signature = sign_bytes(SIGNING_PREFIX, statement_json.as_bytes(), private_key_pem)?;
+
+    Ok(Envelope {
+        statement: STANDARD.encode(statement_json),
+        alg: ALGORITHM.to_string(),
+        certificate: STANDARD.encode(certificate.contents()),
+        signature: STANDARD.encode(signature),
+    })
+}
+
+fn sign_bytes(prefix: &[u8], bytes: &[u8], private_key_pem: &str) -> Result<Vec<u8>> {
     let key = pem_contents(private_key_pem)?;
     let key = match key.tag() {
         "RSA PRIVATE KEY" => RsaKeyPair::from_der(key.contents()),
@@ -207,7 +220,7 @@ pub fn sign(
     }
     .map_err(|_| ReceiptError::Invalid("private key"))?;
 
-    let message = [SIGNING_PREFIX, statement_json.as_bytes()].concat();
+    let message = [prefix, bytes].concat();
     let mut signature = vec![0; key.public().modulus_len()];
     key.sign(
         &RSA_PSS_SHA256,
@@ -216,13 +229,7 @@ pub fn sign(
         &mut signature,
     )
     .map_err(|_| ReceiptError::Invalid("signing failed"))?;
-
-    Ok(Envelope {
-        statement: STANDARD.encode(statement_json),
-        alg: ALGORITHM.to_string(),
-        certificate: STANDARD.encode(certificate.contents()),
-        signature: STANDARD.encode(signature),
-    })
+    Ok(signature)
 }
 
 fn parse_statement(bytes: &[u8]) -> Result<Statement> {
@@ -262,6 +269,18 @@ fn verify_signature(envelope: &Envelope, statement: &[u8], signer_id: &str) -> R
     if !fingerprint_from_cert_der(&certificate).eq_ignore_ascii_case(signer_id) {
         return Err(ReceiptError::Signature);
     }
+    verify_bytes(
+        SIGNING_PREFIX,
+        statement,
+        &envelope.certificate,
+        &envelope.signature,
+    )
+}
+
+/// Checks a signature of the key of `certificate` (base64 DER).
+fn verify_bytes(prefix: &[u8], bytes: &[u8], certificate: &str, signature: &str) -> Result<()> {
+    let decode = |s: &str| STANDARD.decode(s).map_err(|_| ReceiptError::Signature);
+    let certificate = decode(certificate)?;
     let (rest, parsed) =
         X509Certificate::from_der(&certificate).map_err(|_| ReceiptError::Signature)?;
     if !rest.is_empty() {
@@ -271,10 +290,7 @@ fn verify_signature(envelope: &Envelope, statement: &[u8], signer_id: &str) -> R
         &RSA_PSS_2048_8192_SHA256,
         parsed.public_key().subject_public_key.data.as_ref(),
     )
-    .verify(
-        &[SIGNING_PREFIX, statement].concat(),
-        &decode(&envelope.signature)?,
-    )
+    .verify(&[prefix, bytes].concat(), &decode(signature)?)
     .map_err(|_| ReceiptError::Signature)
 }
 
@@ -294,8 +310,7 @@ pub fn accept_peer(envelope_json: &str, expected: &PeerExpectation) -> Result<En
     if envelope_json.len() > MAX_ENVELOPE_BYTES {
         return Err(ReceiptError::Invalid("too large"));
     }
-    let envelope: Envelope =
-        serde_json::from_str(envelope_json).map_err(|_| ReceiptError::Invalid("envelope"))?;
+    let envelope = accounts::without_note(envelope_json)?;
     let (statement, signed) = open(&envelope)?;
     if !signed || !statement.signer_id().eq_ignore_ascii_case(expected.peer_id) {
         return Err(ReceiptError::Signature);
@@ -351,6 +366,10 @@ pub struct Verdict {
     pub result: TransferResult,
     pub resumed: bool,
     pub files: Vec<VerdictFile>,
+    /// Windows account names as reported by the devices. Not verified by anything.
+    pub sender_accounts: Vec<String>,
+    pub receiver_accounts: Vec<String>,
+    pub account_note_invalid: bool,
 }
 
 /// Checks a receipt file.
@@ -444,13 +463,18 @@ pub fn check(file_json: &str) -> Result<Verdict> {
         })
         .collect();
 
+    let accounts = accounts::read(file.solo_reason, &file.statements);
+
     // The receiver knows who accepted; the times shown are those of the sender, if present.
     let main = sender.or(receiver).expect("at least one statement");
     Ok(Verdict {
         signed_by_both,
         broken,
         solo_role: (opened.len() == 1).then(|| main.role),
-        solo_reason: file.solo_reason,
+        solo_reason: accounts.reason,
+        sender_accounts: accounts.sender,
+        receiver_accounts: accounts.receiver,
+        account_note_invalid: accounts.invalid,
         transfer_id: main.transfer_id.clone(),
         sender_id: main.sender_id.to_uppercase(),
         receiver_id: main.receiver_id.to_uppercase(),

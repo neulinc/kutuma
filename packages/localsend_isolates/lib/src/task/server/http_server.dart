@@ -26,6 +26,7 @@ class HttpServerService {
     required WebParams web,
     required String? showToken,
     required String? resumeDir,
+    String? receiptAccount,
   }) async {
     if (_server != null) {
       throw StateError('Server already running');
@@ -45,8 +46,14 @@ class HttpServerService {
       showToken: showToken,
       resumeDir: resumeDir,
     );
+    await server.setReceiptAccount(account: receiptAccount);
     _server = server;
     return server.listen();
+  }
+
+  /// Kutuma: see [HttpServerReceiptAccountTask]. Without a running server there is nothing to tell.
+  Future<void> setReceiptAccount(String? account) async {
+    await _server?.setReceiptAccount(account: account);
   }
 
   /// Answers a transfer receipt statement with this device's signed one;

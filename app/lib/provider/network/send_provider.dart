@@ -293,6 +293,8 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       peerName: target.alias,
       encrypted: true,
       peerSupports: answer.receipts,
+      peerAccounts: answer.accounts,
+      peerAccount: answer.account,
       files: [
         for (final file in files.values)
           RecordedFile(id: file.file.id, name: file.file.fileName, size: file.file.size, accepted: !declined.contains(file.file.id)),
@@ -493,6 +495,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       files: {
         for (final entry in requestState.files.entries) entry.key: entry.value.file.toRust(),
       },
+      neusendAccounts: 1,
     );
 
     rust_http.PrepareUploadResult? response;
@@ -708,6 +711,8 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
             peerName: target.alias,
             encrypted: target.https,
             peerSupports: response.response?.neusendReceipt == 1,
+            peerAccounts: response.response?.neusendAccounts == 1,
+            peerAccount: response.response?.neusendAccount,
             files: [
               for (final file in sendingFiles.values)
                 RecordedFile(id: file.file.id, name: file.file.fileName, size: file.file.size, accepted: file.token != null),

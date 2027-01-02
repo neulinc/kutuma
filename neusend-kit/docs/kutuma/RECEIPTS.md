@@ -137,6 +137,19 @@ One call is enough, because neither side signs the other's data.
 - **CSV export:** date, direction, other device, file name, size, SHA-256, result. Cells beginning with `=`, `+`, `-`, `@`, tab or carriage return (including full-width forms) get a leading `'`; all cells are quoted; UTF-8 with BOM.
 - No wording about legal proof or compliance.
 
+## Windows account names
+
+Off by default. Statements are unchanged, because 0.2.0 to 0.3.1 reject unknown fields. Each side instead signs an
+**account note** (prefix `kutuma-accounts-v1` and a zero byte): `version`, `role`, `transferId`, both device IDs,
+`statementSha256` of its own statement, `senderAccount`, `receiverAccount`.
+
+- In the file, `soloReason` holds `kutuma-accounts:{"reason": .., "notes": [{"note", "signature"}]}`. Older versions
+  do not know that reason and show none. A note is checked with the certificate of the statement it names.
+- A note can be removed without breaking the receipt. The README says so.
+- On the wire, `neusendAccounts: 1` in the prepare-upload or resume request and answer says that a side understands
+  notes. The receiver's name is in that answer (`neusendAccount`), the sender's in its note, which rides along with its
+  statement as `accountNote`. Only over HTTPS, and only to a side that said it understands them.
+
 ## Untrusted input
 
 Applies to the receipt call, its answer and opened receipt files.

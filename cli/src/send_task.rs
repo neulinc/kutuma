@@ -125,6 +125,7 @@ async fn send_inner(
         info: identity.register_dto(),
         files: files.clone(),
         neusend_resume: None,
+        neusend_accounts: None,
     };
     let prepared = client
         .prepare_upload(
@@ -424,6 +425,7 @@ mod tests {
             },
             files: HashMap::new(),
             neusend_resume: None,
+            neusend_accounts: None,
         };
         LsHttpClientV2::try_new_without_cert()
             .unwrap()

@@ -26,6 +26,17 @@ Future<void> acceptReceipt({
   transferId: transferId,
 );
 
+/// Signs the Windows account names for this device's statement `envelope` and returns the note as JSON.
+Future<String> signAccountNote({required String envelope, String? senderAccount, String? receiverAccount, required String privateKey}) => RustLib
+    .instance
+    .api
+    .crateApiReceiptSignAccountNote(envelope: envelope, senderAccount: senderAccount, receiverAccount: receiverAccount, privateKey: privateKey);
+
+/// Returns `{"senderAccount": .., "receiverAccount": ..}` of a note, or fails unless it is signed by the
+/// device of `envelope` and belongs to its statement.
+Future<String> readAccountNote({required String note, required String envelope}) =>
+    RustLib.instance.api.crateApiReceiptReadAccountNote(note: note, envelope: envelope);
+
 /// Checks the content of a receipt file and returns the verdict as JSON.
 Future<String> checkReceipt({required String file}) => RustLib.instance.api.crateApiReceiptCheckReceipt(file: file);
 

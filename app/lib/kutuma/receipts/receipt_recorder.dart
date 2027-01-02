@@ -20,6 +20,12 @@ abstract class ReceiptSigner {
     required bool peerIsSender,
     required String transferId,
   });
+
+  /// Signs the Windows account names for the statement [envelope] of this device and returns the note as JSON.
+  Future<String> signAccounts({required String envelope, required String? senderAccount, required String? receiverAccount});
+
+  /// The names in the peer's [note]. Throws unless it is signed for the peer's statement [envelope].
+  Future<({String? sender, String? receiver})> readAccounts({required String note, required String envelope});
 }
 
 /// Why a receipt has this device's statement only.
@@ -72,6 +78,13 @@ class _Transfer {
   bool superseded = false;
   bool exchangeStarted = false;
   String? peerEnvelope;
+
+  /// The peer understands account notes. Only then is one sent to it.
+  bool peerAccounts;
+
+  /// The peer's Windows account, as it told it.
+  String? peerAccount;
+  String? peerNote;
   String? soloReason;
 
   /// Completes once every accepted file has a result, or the transfer is cancelled.
@@ -92,6 +105,8 @@ class _Transfer {
     required this.peerName,
     required this.encrypted,
     required this.peerSupports,
+    required this.peerAccounts,
+    required this.peerAccount,
     required this.acceptedBy,
     required this.startedAt,
     required List<RecordedFile> files,
@@ -106,6 +121,9 @@ class ReceiptRecorder {
   final ReceiptSigner Function() _signer;
   final Future<void> Function(StoredReceipt receipt) _save;
   final DateTime Function() _now;
+
+  /// This user's Windows account, if it is to be included.
+  final Future<String?> Function() _account;
   final Duration settleTimeout;
   final Map<String, _Transfer> _transfers = {};
 
@@ -114,7 +132,9 @@ class ReceiptRecorder {
     required Future<void> Function(StoredReceipt receipt) save,
     DateTime Function() now = DateTime.now,
     this.settleTimeout = const Duration(seconds: 30),
-  }) : _signer = signer,
+    Future<String?> Function()? account,
+  }) : _account = account ?? (() async => null),
+       _signer = signer,
        _save = save,
        _now = now;
 
@@ -130,6 +150,8 @@ class ReceiptRecorder {
     required String peerName,
     required bool encrypted,
     bool peerSupports = false,
+    bool peerAccounts = false,
+    String? peerAccount,
     String? acceptedBy,
     required List<RecordedFile> files,
     String? transferId,
@@ -160,6 +182,8 @@ class ReceiptRecorder {
       peerName: _limit(peerName, 64),
       encrypted: encrypted,
       peerSupports: peerSupports,
+      peerAccounts: peerAccounts,
+      peerAccount: _accountName(peerAccount),
       acceptedBy: acceptedBy,
       startedAt: _now(),
       files: files,
@@ -250,7 +274,9 @@ class ReceiptRecorder {
       transfer.soloReason = SoloReason.peerUnsupported;
     } else {
       try {
-        final answer = await send(await _sign(transfer));
+        final statement = await _sign(transfer);
+        final note = transfer.peerAccounts ? await _accountNote(transfer, statement) : null;
+        final (answer, peerNote) = _split(await send(_join(statement, note)));
         await _signer().accept(
           envelope: answer,
           peerId: transfer.peerId,
@@ -259,6 +285,7 @@ class ReceiptRecorder {
           transferId: transfer.transferId,
         );
         transfer.peerEnvelope = answer;
+        await _takeNote(transfer, peerNote, answer);
       } catch (e) {
         _logger.warning('Could not exchange the receipt', e);
         transfer.soloReason = SoloReason.exchangeFailed;
@@ -275,16 +302,57 @@ class ReceiptRecorder {
       return null;
     }
     try {
-      await _signer().accept(envelope: envelope, peerId: transfer.peerId, ownId: transfer.ownId, peerIsSender: true, transferId: transfer.transferId);
+      final (statement, note) = _split(envelope);
+      await _signer().accept(
+        envelope: statement,
+        peerId: transfer.peerId,
+        ownId: transfer.ownId,
+        peerIsSender: true,
+        transferId: transfer.transferId,
+      );
+      // A sender that sends a note understands one in the answer.
+      transfer.peerAccounts = note != null;
+      await _takeNote(transfer, note, statement);
       // The result of the last file may still be on its way.
       await transfer.settled.future.timeout(settleTimeout, onTimeout: () {});
       final answer = await _sign(transfer);
-      transfer.peerEnvelope = envelope;
+      transfer.peerEnvelope = statement;
       await _write(transfer, own: answer);
-      return answer;
+      return _join(answer, transfer.peerAccounts ? await _accountNote(transfer, answer) : null);
     } catch (e) {
       _logger.warning('Could not countersign the receipt', e);
       return null;
+    }
+  }
+
+  /// This device's signed note on the account names, if it knows any.
+  Future<String?> _accountNote(_Transfer t, String envelope) async {
+    try {
+      final own = _accountName(await _account());
+      final sender = t.outgoing ? own : t.peerAccount;
+      final receiver = t.outgoing ? t.peerAccount : own;
+      if (sender == null && receiver == null) {
+        return null;
+      }
+      return await _signer().signAccounts(envelope: envelope, senderAccount: sender, receiverAccount: receiver);
+    } catch (e) {
+      // The receipt goes without names.
+      _logger.warning('Could not sign the account names', e);
+      return null;
+    }
+  }
+
+  /// Keeps the peer's note if it checks out.
+  Future<void> _takeNote(_Transfer t, String? note, String envelope) async {
+    if (note == null) {
+      return;
+    }
+    try {
+      final names = await _signer().readAccounts(note: note, envelope: envelope);
+      t.peerAccount = _accountName(t.outgoing ? names.receiver : names.sender) ?? t.peerAccount;
+      t.peerNote = note;
+    } catch (e) {
+      _logger.warning('Ignoring the account note of the other device', e);
     }
   }
 
@@ -339,6 +407,11 @@ class ReceiptRecorder {
         final mine = own ?? await _sign(transfer);
         final peer = transfer.peerEnvelope;
         final reason = peer != null ? null : transfer.soloReason ?? (!transfer.encrypted ? SoloReason.encryptionOff : SoloReason.waitingForPeer);
+        final ownNote = await _accountNote(transfer, mine);
+        final notes = [
+          if (ownNote != null) jsonDecode(ownNote),
+          if (transfer.peerNote case final String note) jsonDecode(note),
+        ];
         await _save(
           StoredReceipt(
             id: transfer.localId,
@@ -351,7 +424,8 @@ class ReceiptRecorder {
             receipt: {
               'format': 'neusend-receipt',
               'version': 1,
-              'soloReason': reason,
+              // Older versions reject unknown fields, so the notes travel in this free text.
+              'soloReason': notes.isEmpty ? reason : 'kutuma-accounts:${jsonEncode({'reason': reason, 'notes': notes})}',
               'statements': [jsonDecode(mine), if (peer != null) jsonDecode(peer)],
             },
             paths: {...transfer.paths},
@@ -383,6 +457,26 @@ class ReceiptRecorder {
     }
   }
 }
+
+/// On the wire an account note rides along with a statement envelope. This splits them again.
+(String, String?) _split(String message) {
+  try {
+    final json = jsonDecode(message);
+    if (json is Map<String, dynamic> && json.containsKey('accountNote')) {
+      final note = json.remove('accountNote');
+      return (jsonEncode(json), jsonEncode(note));
+    }
+  } on FormatException {
+    // Not an envelope: checking it will say so.
+  }
+  return (message, null);
+}
+
+String _join(String envelope, String? note) =>
+    note == null ? envelope : jsonEncode({...jsonDecode(envelope) as Map<String, dynamic>, 'accountNote': jsonDecode(note)});
+
+/// An account name from Windows or from the other device, within what can be signed.
+String? _accountName(String? name) => name == null || name.isEmpty ? null : _limit(name, 256);
 
 /// A device ID is the SHA-256 of a certificate. Without encryption a peer may claim anything else; that is recorded as zeros.
 String _deviceId(String id) => RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(id) ? id.toUpperCase() : '0' * 64;

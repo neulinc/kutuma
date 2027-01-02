@@ -98,6 +98,10 @@ pub struct PrepareUploadRequestDtoV2 {
     /// Set by Kutuma senders that can resume an interrupted transfer.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub neusend_resume: Option<u32>,
+
+    /// Set by Kutuma senders that understand Windows account notes on receipts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub neusend_accounts: Option<u32>,
 }
 
 /// Prepare upload response DTO for v2.2 protocol.
@@ -120,6 +124,14 @@ pub struct PrepareUploadResponseDtoV2 {
     /// Set by Kutuma receivers that keep what arrived, so that this session can be resumed.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub neusend_resume: Option<u32>,
+
+    /// Set by Kutuma receivers that understand Windows account notes, for a sender that does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub neusend_accounts: Option<u32>,
+
+    /// The receiver's Windows account, if its user chose to include it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub neusend_account: Option<String>,
 }
 
 /// Kutuma: `POST /api/neusend/v1/resume`.
@@ -129,6 +141,10 @@ pub struct ResumeRequestDto {
     /// The session ID of the first session of the transfer.
     pub transfer_id: String,
     pub files: Vec<ResumeRequestFileDto>,
+
+    /// Set by Kutuma senders that understand Windows account notes on receipts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub neusend_accounts: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -148,6 +164,14 @@ pub struct ResumeResponseDto {
     pub files: HashMap<String, ResumeFileStateDto>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub neusend_receipt: Option<u32>,
+
+    /// Set by Kutuma receivers that understand Windows account notes, for a sender that does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub neusend_accounts: Option<u32>,
+
+    /// The receiver's Windows account, if its user chose to include it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub neusend_account: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -310,6 +334,7 @@ mod tests {
                 },
             )]),
             neusend_resume: None,
+            neusend_accounts: None,
         };
 
         let json = serde_json::to_string(&request).unwrap();

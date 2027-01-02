@@ -88,6 +88,8 @@ pub struct RegisterResponseDto {
 pub struct PrepareUploadRequestDto {
     pub info: RegisterDto,
     pub files: HashMap<String, FileDto>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub neusend_accounts: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -99,6 +101,10 @@ pub struct PrepareUploadResponseDto {
     pub neusend_receipt: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub neusend_resume: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub neusend_accounts: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub neusend_account: Option<String>,
 }
 
 impl From<PrepareUploadRequestDto> for PrepareUploadRequestDtoV2 {
@@ -107,6 +113,7 @@ impl From<PrepareUploadRequestDto> for PrepareUploadRequestDtoV2 {
             info: v3.info.into(),
             files: v3.files,
             neusend_resume: None,
+            neusend_accounts: v3.neusend_accounts,
         }
     }
 }
@@ -123,6 +130,8 @@ impl From<PrepareUploadResponseDtoV2> for PrepareUploadResponseDto {
             files: v2.files,
             neusend_receipt: v2.neusend_receipt,
             neusend_resume: v2.neusend_resume,
+            neusend_accounts: v2.neusend_accounts,
+            neusend_account: v2.neusend_account,
         }
     }
 }

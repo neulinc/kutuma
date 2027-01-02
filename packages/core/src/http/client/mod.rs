@@ -609,6 +609,7 @@ mod tests {
                 has_web_interface: false,
             },
             files: Default::default(),
+            neusend_accounts: None,
         }
     }
 

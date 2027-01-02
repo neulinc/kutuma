@@ -1,11 +1,16 @@
 #include "kutuma_title_bar.h"
 
+#define SECURITY_WIN32
 #include <dwmapi.h>
 #include <flutter/method_channel.h>
 #include <flutter/standard_method_codec.h>
 
 #include <memory>
 #include <string>
+
+#include <security.h>
+
+#include "utils.h"
 
 namespace {
 
@@ -43,6 +48,19 @@ void RegisterTitleBarChannel(flutter::BinaryMessenger* messenger, HWND window) {
       BOOL enabled = TRUE;
       SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &enabled, 0);
       result->Success(flutter::EncodableValue(enabled != FALSE));
+      return;
+    }
+    // "DOMAIN\user" or "PC\user", for receipts.
+    if (call.method_name() == "accountName") {
+      wchar_t name[513] = {};
+      ULONG size = 513;
+      if (GetUserNameExW(NameSamCompatible, name, &size)) {
+        // Utf8FromUtf16 keeps the terminating zero, which must not become part of the name.
+        result->Success(flutter::EncodableValue(
+            std::string(Utf8FromUtf16(name).c_str())));
+      } else {
+        result->Success();
+      }
       return;
     }
     const auto* args = std::get_if<flutter::EncodableMap>(call.arguments());

@@ -201,6 +201,7 @@ fn prepare_upload_request(sender: &Identity, files: &[FileDto]) -> PrepareUpload
             .map(|file| (file.id.clone(), file.clone()))
             .collect(),
         neusend_resume: None,
+        neusend_accounts: None,
     }
 }
 

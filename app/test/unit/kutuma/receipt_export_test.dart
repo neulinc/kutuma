@@ -83,6 +83,14 @@ void main() {
     expect(recognize('ef', ownId: 'AB', pairedIds: ['CD']), DeviceRecognition.unknown);
   });
 
+  test('a Windows account is labelled as reported, not as identity', () {
+    expect(accountLine(const []), null);
+    expect(accountLine([r'CORP\jsmith']), r'Windows account (reported by that device): CORP\jsmith');
+    expect(accountLine([r'PC\a', r'PC\b']), endsWith(r'PC\a / PC\b (the two records differ)'));
+    // A name cannot reorder or break the line it is on.
+    expect(accountLine(['a\u202Eb\nc']), endsWith(r'a\u202eb\u000ac'));
+  });
+
   test('names cannot disguise themselves', () {
     expect(visibleText('invoice\u202Efdp.exe'), r'invoice\u202efdp.exe');
     expect(visibleText('a\nb'), r'a\u000ab');

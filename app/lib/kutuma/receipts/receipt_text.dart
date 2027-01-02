@@ -113,6 +113,17 @@ String signatureSummary(ReceiptVerdict verdict, {required bool own}) {
   return [own ? t.kutuma.receipts.signaturesOwn : t.kutuma.receipts.signaturesOne, ?reason].join(' ');
 }
 
+/// The line under a device that names its Windows account, or `null` without one. The label says who says so:
+/// nothing verifies the name.
+String? accountLine(List<String> accounts) {
+  if (accounts.isEmpty) {
+    return null;
+  }
+  final names = accounts.map(visibleText).join(' / ');
+  final line = '${t.kutuma.receipts.windowsAccount}: $names';
+  return accounts.length > 1 ? '$line (${t.kutuma.receipts.accountsDiffer})' : line;
+}
+
 String acceptedByText(ReceiptVerdict verdict) {
   final name = visibleText(verdict.receiverName);
   return switch (verdict.acceptedBy) {

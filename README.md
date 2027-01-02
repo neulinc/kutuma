@@ -54,6 +54,27 @@ When both devices run Kutuma 0.2.0 or later and encryption is on, both sign it.
 - With LocalSend on the other side, or with encryption off, only your own device records the transfer.
 - Text messages and "receive via link" transfers get no receipt. Turn off **Save to history** to store none.
 
+### Windows account names on receipts
+
+**Include my Windows account name on receipts** (in Settings, off by default) adds your account, as `DOMAIN\user` or
+`PC\user`, to the receipts of your transfers. The other device will see it, and so will anyone you give a receipt to.
+Receipts label it **Windows account (reported by that device)**.
+
+It is not a verified identity. A name on a receipt shows that the holder of that device's key claimed it for this
+transfer, and that the claim was not altered afterwards. It **cannot** show:
+
+- **That the name is true.** A device reports its own name. Anyone can pick one: a PC named `CORP` with a local user
+  `jsmith` reports `CORP\jsmith`. A changed build of Kutuma, or anyone who can read its settings file (which holds the
+  signing key), can sign any name.
+- **Who was at the keyboard.**
+- **The other side's account, independently.** What your signature says about the other device is only what that device
+  told yours.
+- **Anything by being absent.** The names are in a separately signed note that **can be removed** from a receipt file,
+  and the receipt still checks out. A missing account proves nothing.
+
+Setting the name needs Windows. Kutuma 0.3.1 and older exchange files and check these receipts as before, but show no
+account names.
+
 ## Resuming
 
 If a transfer breaks off (network, closed app, sleep, restart), open **History** on the sending PC and click

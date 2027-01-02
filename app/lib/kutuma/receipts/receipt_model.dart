@@ -122,6 +122,13 @@ class ReceiptVerdict {
   final bool resumed;
   final List<ReceiptFileVerdict> files;
 
+  /// Windows account names as the devices reported them; more than one if the two records differ.
+  final List<String> senderAccounts;
+  final List<String> receiverAccounts;
+
+  /// An account note was altered or belongs to another receipt. It is not shown.
+  final bool accountNoteInvalid;
+
   ReceiptVerdict.fromJson(Map<String, dynamic> json)
     : signedByBoth = json['signedByBoth'] as bool,
       broken = json['broken'] as bool,
@@ -136,6 +143,9 @@ class ReceiptVerdict {
       acceptedBy = json['acceptedBy'] as String?,
       result = json['result'] as String,
       resumed = json['resumed'] == true,
+      senderAccounts = [...?(json['senderAccounts'] as List?)?.cast<String>()],
+      receiverAccounts = [...?(json['receiverAccounts'] as List?)?.cast<String>()],
+      accountNoteInvalid = json['accountNoteInvalid'] == true,
       files = [for (final file in json['files'] as List) ReceiptFileVerdict.fromJson(file as Map<String, dynamic>)];
 
   int get totalSize => files.fold(0, (sum, file) => sum + file.size);

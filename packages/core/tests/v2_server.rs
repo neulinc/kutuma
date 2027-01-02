@@ -194,6 +194,7 @@ fn prepare_upload_request(files: &[FileDto]) -> PrepareUploadRequestDtoV2 {
             .map(|file| (file.id.clone(), file.clone()))
             .collect(),
         neusend_resume: None,
+        neusend_accounts: None,
     }
 }
 

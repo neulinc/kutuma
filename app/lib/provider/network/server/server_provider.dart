@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/kutuma/receipts/windows_account.dart';
 import 'package:localsend_app/kutuma/resume/resume_provider.dart';
 import 'package:localsend_app/model/cross_file.dart';
 import 'package:localsend_app/model/state/server/server_state.dart';
@@ -144,10 +145,12 @@ class ServerService extends Notifier<ServerState?> {
     // A custom error-403.html replaces the built-in 403 page even while no web
     // share is active; client certificates stay mandatory in that mode.
     final customWebPages = await loadCustomWebPages();
+    final receiptAccount = await ownReceiptAccount(ref);
     final events = ref
         .redux(parentIsolateProvider)
         .dispatchTakeResult(
           IsolateHttpServerStartAction(
+            receiptAccount: receiptAccount,
             resumeDir: https && resumeSupported() ? await resumeDirectory(ref, 'in') : null,
             pin: switch (web) {
               WebShareUpload(:final pin) => pin,

@@ -2080,6 +2080,21 @@ class Translations$kutuma$receipts$en {
   /// en: 'Transfer receipt'
   String get title => 'Transfer receipt';
 
+  /// en: 'Include my Windows account name on receipts'
+  String get includeAccount => 'Include my Windows account name on receipts';
+
+  /// en: 'The other device will see it, and so will anyone you give a receipt to.'
+  String get includeAccountHint => 'The other device will see it, and so will anyone you give a receipt to.';
+
+  /// en: 'Windows account (reported by that device)'
+  String get windowsAccount => 'Windows account (reported by that device)';
+
+  /// en: 'the two records differ'
+  String get accountsDiffer => 'the two records differ';
+
+  /// en: 'A Windows account note on this receipt does not match it and is not shown.'
+  String get accountNoteInvalid => 'A Windows account note on this receipt does not match it and is not shown.';
+
   /// en: 'View receipt'
   String get viewReceipt => 'View receipt';
 

@@ -25,6 +25,19 @@ class FakeSigner implements ReceiptSigner {
     }
     accepted++;
   }
+
+  @override
+  Future<String> signAccounts({required String envelope, required String? senderAccount, required String? receiverAccount}) async =>
+      jsonEncode({'for': envelope, 'sender': senderAccount, 'receiver': receiverAccount});
+
+  @override
+  Future<({String? sender, String? receiver})> readAccounts({required String note, required String envelope}) async {
+    final json = jsonDecode(note) as Map<String, dynamic>;
+    if (json['for'] != envelope) {
+      throw Exception('note is about another statement');
+    }
+    return (sender: json['sender'] as String?, receiver: json['receiver'] as String?);
+  }
 }
 
 final ownId = 'A' * 64;
@@ -181,6 +194,136 @@ void main() {
     await recorder.declined(peerName: 'Peer', fileCount: 2);
     expect(saved.single.declined, true);
     expect(saved.single.receipt, null);
+  });
+
+  group('Windows account names', () {
+    String? mine;
+    late List<String> wire;
+
+    setUp(() {
+      mine = null;
+      wire = [];
+      recorder = ReceiptRecorder(
+        signer: () => signer,
+        save: (receipt) async => saved.add(receipt),
+        settleTimeout: const Duration(milliseconds: 100),
+        account: () async => mine,
+      );
+    });
+
+    void start({required bool outgoing, bool peerAccounts = true, String? peerAccount, bool encrypted = true}) => recorder.begin(
+      sessionId: 's',
+      outgoing: outgoing,
+      ownId: ownId,
+      ownName: 'Me',
+      peerId: peerId,
+      peerName: 'Peer',
+      encrypted: encrypted,
+      peerSupports: true,
+      peerAccounts: peerAccounts,
+      peerAccount: peerAccount,
+      files: [RecordedFile(id: '1', name: 'a.txt', size: 1, accepted: true)],
+    );
+
+    final peerStatement = jsonEncode({'statement': 'peer'});
+    Map<String, dynamic> peerNote({String? sender, String? receiver}) => {'for': peerStatement, 'sender': sender, 'receiver': receiver};
+
+    Future<void> send({Map<String, dynamic>? answerNote}) => recorder.finishOutgoing(
+      sessionId: 's',
+      isFinal: true,
+      send: (message) async {
+        wire.add(message);
+        return jsonEncode({'statement': 'peer', 'accountNote': ?answerNote});
+      },
+    );
+
+    List<Map<String, dynamic>> notes() {
+      final packed = reason()!;
+      expect(packed, startsWith('kutuma-accounts:'));
+      return ((jsonDecode(packed.substring('kutuma-accounts:'.length)) as Map)['notes'] as List).cast();
+    }
+
+    Map<String, dynamic>? sentNote() => (jsonDecode(wire.single) as Map<String, dynamic>)['accountNote'] as Map<String, dynamic>?;
+
+    test('with the setting off and none from the other side, nothing changes', () async {
+      start(outgoing: true);
+      await result();
+      await send();
+
+      expect(sentNote(), null);
+      expect(reason(), null);
+      expect(statements(), hasLength(2));
+    });
+
+    test('a sender covers both names and keeps both notes', () async {
+      mine = r'PC1\ann';
+      start(outgoing: true, peerAccount: r'CORP\bo');
+      await result();
+      await send(
+        answerNote: peerNote(sender: r'PC1\ann', receiver: r'CORP\bo'),
+      );
+
+      expect((sentNote()!['sender'], sentNote()!['receiver']), (r'PC1\ann', r'CORP\bo'));
+      expect(notes(), hasLength(2));
+      // The statements themselves are as older versions know them.
+      expect(statements().every((s) => (s as Map).keys.single == 'statement'), true);
+    });
+
+    test('an older receiver is sent no note, and the sender keeps its own', () async {
+      mine = r'PC1\ann';
+      start(outgoing: true, peerAccounts: false);
+      await result();
+      await send();
+
+      expect(sentNote(), null);
+      expect(notes().single['sender'], r'PC1\ann');
+    });
+
+    test('a receiver answers a note with its own', () async {
+      mine = r'CORP\bo';
+      start(outgoing: false);
+      await result();
+      final answer = await recorder.onSenderStatement('s', jsonEncode({'statement': 'peer', 'accountNote': peerNote(sender: r'PC1\ann')}));
+
+      final note = (jsonDecode(answer!) as Map<String, dynamic>)['accountNote'] as Map<String, dynamic>;
+      expect((note['sender'], note['receiver']), (r'PC1\ann', r'CORP\bo'));
+      expect(notes(), hasLength(2));
+    });
+
+    test('an older sender gets a plain answer, which it can read', () async {
+      mine = r'CORP\bo';
+      start(outgoing: false);
+      await result();
+      final answer = await recorder.onSenderStatement('s', peerStatement);
+
+      expect((jsonDecode(answer!) as Map).keys, ['statement']);
+      expect(notes().single['receiver'], r'CORP\bo');
+    });
+
+    test('a note that does not check out is dropped', () async {
+      start(outgoing: false);
+      await result();
+      await recorder.onSenderStatement(
+        's',
+        jsonEncode({
+          'statement': 'peer',
+          'accountNote': {'for': 'something else', 'sender': 'X'},
+        }),
+      );
+
+      expect(reason(), null);
+      expect(statements(), hasLength(2));
+    });
+
+    test('with encryption off the name is recorded but not sent', () async {
+      mine = r'PC1\ann';
+      start(outgoing: true, encrypted: false);
+      await result();
+      await send();
+
+      expect(wire, isEmpty);
+      expect(notes().single['sender'], r'PC1\ann');
+    });
   });
 
   test('times carry their offset', () {

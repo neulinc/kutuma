@@ -78,6 +78,7 @@ const _multicastGroupKey = 'ls_multicast_group';
 const _destinationKey = 'ls_destination';
 const _saveToGallery = 'ls_save_to_gallery';
 const _saveToHistory = 'ls_save_to_history';
+const _includeWindowsAccount = 'ls_include_windows_account';
 const _quickSave = 'ls_quick_save'; // a QuickSaveMode; was a bool until storage version 2 ('ls_quick_save_from_favorites' is merged into this key)
 const _receivePin = 'ls_receive_pin';
 const _autoFinish = 'ls_auto_finish';
@@ -419,6 +420,15 @@ class PersistenceService {
 
   Future<void> setSaveToGallery(bool saveToGallery) async {
     await _prefs.setBool(_saveToGallery, saveToGallery);
+  }
+
+  /// Kutuma: whether receipts name this user's Windows account.
+  bool isIncludeWindowsAccount() {
+    return _prefs.getBool(_includeWindowsAccount) ?? false;
+  }
+
+  Future<void> setIncludeWindowsAccount(bool include) async {
+    await _prefs.setBool(_includeWindowsAccount, include);
   }
 
   bool isSaveToHistory() {

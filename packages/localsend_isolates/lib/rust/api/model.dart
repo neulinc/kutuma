@@ -70,18 +70,25 @@ class FileMetadata {
 class PrepareUploadRequestDto {
   final RegisterDto info;
   final Map<String, FileDto> files;
+  final int? neusendAccounts;
 
   const PrepareUploadRequestDto({
     required this.info,
     required this.files,
+    this.neusendAccounts,
   });
 
   @override
-  int get hashCode => info.hashCode ^ files.hashCode;
+  int get hashCode => info.hashCode ^ files.hashCode ^ neusendAccounts.hashCode;
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) || other is PrepareUploadRequestDto && runtimeType == other.runtimeType && info == other.info && files == other.files;
+      identical(this, other) ||
+      other is PrepareUploadRequestDto &&
+          runtimeType == other.runtimeType &&
+          info == other.info &&
+          files == other.files &&
+          neusendAccounts == other.neusendAccounts;
 }
 
 class PrepareUploadResponseDto {
@@ -89,16 +96,21 @@ class PrepareUploadResponseDto {
   final Map<String, String> files;
   final int? neusendReceipt;
   final int? neusendResume;
+  final int? neusendAccounts;
+  final String? neusendAccount;
 
   const PrepareUploadResponseDto({
     required this.sessionId,
     required this.files,
     this.neusendReceipt,
     this.neusendResume,
+    this.neusendAccounts,
+    this.neusendAccount,
   });
 
   @override
-  int get hashCode => sessionId.hashCode ^ files.hashCode ^ neusendReceipt.hashCode ^ neusendResume.hashCode;
+  int get hashCode =>
+      sessionId.hashCode ^ files.hashCode ^ neusendReceipt.hashCode ^ neusendResume.hashCode ^ neusendAccounts.hashCode ^ neusendAccount.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -108,7 +120,9 @@ class PrepareUploadResponseDto {
           sessionId == other.sessionId &&
           files == other.files &&
           neusendReceipt == other.neusendReceipt &&
-          neusendResume == other.neusendResume;
+          neusendResume == other.neusendResume &&
+          neusendAccounts == other.neusendAccounts &&
+          neusendAccount == other.neusendAccount;
 }
 
 enum ProtocolType {
